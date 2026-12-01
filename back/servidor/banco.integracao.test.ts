@@ -10,7 +10,7 @@ import { lerPlanilha } from "@/front/planilha/ler";
 import { importar as lerCarga } from "@/front/planilha/importar";
 import { bancoPostgres } from "./banco";
 import { assinatura } from "@/back/dominio/assinatura";
-import { importar, listarPacotes, salvarResumo } from "./repositorio";
+import { importar, listarPacotes, salvarResumo } from "@/back/testes/servicos";
 
 let db: PGlite;
 let servidor: PGLiteSocketServer;

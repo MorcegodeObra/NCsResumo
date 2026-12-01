@@ -3,7 +3,7 @@ import { cookie, prepararRotas, requisicao } from "@/back/testes/rotas";
 import { gerarXlsx } from "@/compartilhado/testes/planilha";
 import { lerPlanilha } from "@/front/planilha/ler";
 import { importar as lerCarga } from "@/front/planilha/importar";
-import { importar } from "@/back/servidor/repositorio";
+import { importar } from "@/back/testes/servicos";
 import { GET } from "./pacotes";
 
 let banco: Awaited<ReturnType<typeof prepararRotas>>;

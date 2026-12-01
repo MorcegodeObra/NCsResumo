@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ErroHttp, erroResposta } from "@/back/servidor/http";
-import { criarCookie, exigirPapel, NOME_COOKIE, opcoesCookie, papelDaSenha } from "@/back/servidor/sessao";
+import { rota } from "@/back/servidor/rota";
+import { criarCookie, NOME_COOKIE, opcoesCookie, papelDaSenha } from "@/back/servidor/sessao";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,13 +18,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET(req: NextRequest) {
-  try {
-    return NextResponse.json({ papel: exigirPapel(req, "equipe") });
-  } catch (e) {
-    return erroResposta(e);
-  }
-}
+export const GET = rota("equipe", async ({ papel }) => ({ papel }));
 
 export async function DELETE() {
   const r = NextResponse.json({ ok: true });

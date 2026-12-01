@@ -1,6 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import Botao from "./ui/Botao";
+import { estadoDaCarga } from "./ui/Estado";
+import CartaoPacote from "./CartaoPacote";
 import Ficha from "./Ficha";
 import { usePapel } from "./Moldura";
 import { usePacotes } from "@/front/lib/usePacotes";
@@ -15,19 +18,22 @@ export default function PaginaFicha({ codigo }: { codigo: string }) {
   return (
     <>
       <p className="no-print">
-        <button type="button" className="botao" onClick={voltar}>
-          <ArrowLeft aria-hidden size={16} /> Voltar
-        </button>
+        <Botao icone={ArrowLeft} onClick={voltar}>
+          Voltar
+        </Botao>
       </p>
-      {erro ? (
-        <p role="alert" className="erro">{erro}</p>
-      ) : !pacotes ? (
-        <p className="cinza">Carregando a ficha…</p>
-      ) : p ? (
-        <Ficha p={p} papel={papel} onMudou={trocar} onExcluido={tirar} />
-      ) : (
-        <p>Esta ficha não está no quadro.</p>
-      )}
+      {estadoDaCarga(erro, !!pacotes, "Carregando a ficha…") ??
+        (p ? (
+          <>
+            <Ficha p={p} papel={papel} onMudou={trocar} onExcluido={tirar} />
+            {/* No papel sai o card padrão de /cards, não a página; aria-hidden: na tela ele nem existe. */}
+            <div className="grade so-impressao" aria-hidden>
+              <CartaoPacote p={p} />
+            </div>
+          </>
+        ) : (
+          <p>Esta ficha não está no quadro.</p>
+        ))}
     </>
   );
 }

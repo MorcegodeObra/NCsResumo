@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Archive, FileUp, KanbanSquare, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, Table2, type LucideIcon } from "lucide-react";
 import Entrar from "./Entrar";
-import { papel as lerPapel, quandoSessaoExpirar, sair } from "@/front/lib/api";
+import { http, sessaoApi } from "@/front/lib/api";
 import { apagarNome, lerNome } from "@/front/lib/nome";
 import type { Papel } from "@/compartilhado/dominio/tipos";
 
@@ -30,10 +30,10 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
   const [recolhido, setRecolhido] = useState(false);
 
   useEffect(() => {
-    quandoSessaoExpirar(() => setPapel(null));
-    lerPapel().then(setPapel, () => setPapel(null));
+    http.quandoSessaoExpirar(() => setPapel(null));
+    sessaoApi.papel().then(setPapel, () => setPapel(null));
     setRecolhido(localStorage.getItem(CHAVE_MENU) === "1"); // depois da hidratação, para o HTML do servidor bater
-    return () => quandoSessaoExpirar(null);
+    return () => http.quandoSessaoExpirar(null);
   }, []);
 
   function alternarMenu() {
@@ -44,7 +44,7 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
   async function encerrar() {
     setErro("");
     try {
-      await sair();
+      await sessaoApi.sair();
       apagarNome();
       setPapel(null);
     } catch {

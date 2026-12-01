@@ -1,11 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, FileUp, Search } from "lucide-react";
 import CartaoKanban from "./CartaoKanban";
 import { NOME_COLUNA } from "./CartaoPacote";
 import { usePapel } from "./Moldura";
-import { definirCategoria } from "@/front/lib/api";
+import { pacotesApi } from "@/front/lib/api";
 import { buscar } from "@/front/lib/buscar";
 import { movimento } from "@/front/lib/mover";
 import { exigirNome } from "@/front/lib/nome";
@@ -13,6 +12,8 @@ import { useAcao } from "@/front/lib/useAcao";
 import { usePacotes } from "@/front/lib/usePacotes";
 import { useBusca } from "@/front/lib/useBusca";
 import Trava from "./Trava";
+import Botao from "./ui/Botao";
+import { estadoDaCarga } from "./ui/Estado";
 import type { Categoria, Coluna, PacoteVisao, Papel } from "@/compartilhado/dominio/tipos";
 
 /** Colunas do quadro: as situações e, entre Corrigido e Concluído, as categorias (specs/006). */
@@ -23,8 +24,8 @@ const naColuna = (p: PacoteVisao, c: ColunaQuadro) => (ehCategoria(c) ? p.catego
 
 /** O que soltar o card na coluna faz, se fizer algo: dar ou tirar a categoria, ou o movimento da situação. */
 function aoSoltar(p: PacoteVisao, c: ColunaQuadro, papel: Papel): (() => Promise<PacoteVisao>) | null {
-  if (ehCategoria(c)) return p.categoria !== c && p.coluna !== "concluido" ? () => definirCategoria(p.codigo, exigirNome(), c) : null;
-  if (p.categoria) return c === p.coluna ? () => definirCategoria(p.codigo, exigirNome(), null) : null;
+  if (ehCategoria(c)) return p.categoria !== c && p.coluna !== "concluido" ? () => pacotesApi.definirCategoria(p.codigo, exigirNome(), c) : null;
+  if (p.categoria) return c === p.coluna ? () => pacotesApi.definirCategoria(p.codigo, exigirNome(), null) : null;
   const mov = movimento(p, papel);
   return mov?.destino === c ? mov.executar : null;
 }
@@ -42,16 +43,16 @@ export default function Kanban() {
   const [busca, setBusca] = useBusca("kanban");
   const [mostrar, setMostrar] = useState<Partial<Record<ColunaQuadro, number>>>({});
   const [aba, setAba] = useState<ColunaQuadro>("aberto"); // no celular, uma coluna por vez
-  if (erro) return <p role="alert" className="erro">{erro}</p>;
-  if (!todos) return <p className="cinza">Carregando o kanban…</p>;
+  const estado = estadoDaCarga(erro, !!todos, "Carregando o kanban…");
+  if (estado || !todos) return estado;
   const pacotes = buscar(todos.filter((p) => !p.arquivadoEm), busca); // os arquivados ficam no Arquivo
   if (!todos.length)
     return (
       <p>
         Não há fichas no quadro.{" "}
-        <Link href="/importar" className="botao destaque">
-          <FileUp aria-hidden size={16} /> Importar a planilha
-        </Link>
+        <Botao href="/importar" variante="destaque" icone={FileUp}>
+          Importar a planilha
+        </Botao>
       </p>
     );
   const colunas: ColunaQuadro[] = ["aberto", "corrigido", "recorrente", "projeto", ...(papel === "dono" ? (["concluido"] as const) : [])];
@@ -99,9 +100,9 @@ export default function Kanban() {
                 ))}
                 {!lista.length && <p className="vazio">{busca ? "Nada encontrado." : "Nenhum card."}</p>}
                 {lista.length > limite && (
-                  <button type="button" className="botao ver-mais" onClick={() => setMostrar({ ...mostrar, [c]: limite + PASSO })}>
-                    <ChevronDown aria-hidden size={16} /> Ver mais ({lista.length - limite})
-                  </button>
+                  <Botao className="ver-mais" icone={ChevronDown} onClick={() => setMostrar({ ...mostrar, [c]: limite + PASSO })}>
+                    Ver mais ({lista.length - limite})
+                  </Botao>
                 )}
               </div>
             </section>

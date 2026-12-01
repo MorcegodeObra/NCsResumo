@@ -34,3 +34,15 @@ describe("<PaginaFicha/> Voltar (R7)", () => {
     expect(router.push).toHaveBeenCalledWith("/");
   });
 });
+
+describe("<PaginaFicha/> impressão", () => {
+  it("tem o card padrão de /cards só para a impressão, escondido do leitor de tela", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pacotes: [pacoteVisao()] })));
+    const { container } = render(<SessaoTeste><PaginaFicha codigo="100001" /></SessaoTeste>);
+    await screen.findByRole("article"); // o Voltar aparece antes de a ficha carregar
+    const copia = container.querySelector(".so-impressao")!;
+    expect(copia.getAttribute("aria-hidden")).toBe("true");
+    expect(copia.querySelector(".cartao .rodape")).toBeTruthy();
+    expect(screen.getAllByRole("article")).toHaveLength(1); // só a ficha
+  });
+});

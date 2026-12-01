@@ -5,7 +5,7 @@ import { lerPlanilha } from "@/front/planilha/ler";
 import { importar as lerCarga } from "@/front/planilha/importar";
 import type { CargaImportacao } from "@/compartilhado/dominio/tipos";
 import { assinatura } from "@/back/dominio/assinatura";
-import { ajustar, buscarPacote, definirResolucao, desmarcar, excluirPacote, historico, importar, listarPacotes, marcar, salvarResumo } from "./repositorio";
+import { ajustar, buscarPacote, definirResolucao, desmarcar, excluirPacote, historico, importar, listarPacotes, marcar, salvarResumo } from "@/back/testes/servicos";
 
 let banco: Awaited<ReturnType<typeof bancoDeTeste>>;
 beforeEach(async () => (banco = await bancoDeTeste()));

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { NOME_CATEGORIA, NOME_COLUNA } from "./CartaoPacote";
-import { usePapel } from "./Moldura";
+import { estadoDaCarga } from "./ui/Estado";
+import SoDono from "./ui/SoDono";
 import { usePacotes } from "@/front/lib/usePacotes";
 import { NOME_ORIGEM } from "@/compartilhado/dominio/agrupar";
 import { dataBR } from "@/compartilhado/dominio/datas";
@@ -11,12 +12,18 @@ const COLUNAS: Coluna[] = ["aberto", "corrigido", "concluido"];
 
 /** Todas as fichas por situação, só para o dono. */
 export default function Tabela() {
-  const papel = usePapel();
+  return (
+    <SoDono>
+      <TabelaDono />
+    </SoDono>
+  );
+}
+
+function TabelaDono() {
   const { pacotes: todos, erro } = usePacotes();
   const pacotes = todos && todos.filter((p) => !p.arquivadoEm); // os arquivados ficam no Arquivo
-  if (papel !== "dono") return <p>Só o dono vê esta página.</p>;
-  if (erro) return <p role="alert" className="erro">{erro}</p>;
-  if (!pacotes) return <p className="cinza">Carregando a tabela…</p>;
+  const estado = estadoDaCarga(erro, !!pacotes, "Carregando a tabela…");
+  if (estado || !pacotes) return estado;
   return (
     <>
       <p>{COLUNAS.map((c) => `${NOME_COLUNA[c]}: ${pacotes.filter((p) => p.coluna === c).length}`).join(" · ")}</p>

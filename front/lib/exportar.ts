@@ -17,6 +17,23 @@ function pacoteParaTexto(p: PacoteVisao): string {
 
 export const pacotesParaTexto = (ps: PacoteVisao[]) => exportaveis(ps).map(pacoteParaTexto).join("\n\n--------------------\n\n");
 
+/** Mensagem para o grupo de WhatsApp: *negrito* e _itálico_ do próprio WhatsApp, um bloco numerado por card. */
+export function pacotesParaWhatsApp(ps: PacoteVisao[], titulo: string, hoje = new Date()): string {
+  const lista = exportaveis(ps);
+  const urgentes = lista.length > 0 && lista.every((p) => p.urgente);
+  const cabecalho = [`${urgentes ? "🔥" : "📋"} *${titulo} — ${hoje.toLocaleDateString("pt-BR")}*`, `${lista.length} ${lista.length === 1 ? "card" : "cards"}`];
+  const cards = lista.map((p, i) =>
+    [
+      `*${i + 1}. ${p.bloco} · ${p.pavimento}*`,
+      `🔧 ${p.tarefa}${p.equipes ? ` · ${p.equipes}` : ""}`,
+      `📋 ${p.origem === "fvs" ? "Qualidade" : "Fiscalização"}${p.prazo ? ` · ⏰ prazo ${dataBR(p.prazo).slice(0, 5)}` : ""}`,
+      ...p.linhas.map((l) => `• ${l.texto}`),
+      ...(p.resolucao ? ["💡 _Possível resolução:_", p.resolucao] : []),
+    ].join("\n"),
+  );
+  return [cabecalho.join("\n"), ...cards].join("\n\n");
+}
+
 const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
 /** Colunas B a K da aba NCs da planilha de controle e, na L, a possível resolução (cole a partir de B2). */

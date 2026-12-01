@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contexto, cookie, importarFixture, prepararRotas, requisicao } from "@/back/testes/rotas";
-import { desmarcar, historico, importar, marcar } from "@/back/servidor/repositorio";
+import { desmarcar, historico, importar, marcar } from "@/back/testes/servicos";
 import { gerarXlsx } from "@/compartilhado/testes/planilha";
 import { importar as lerCarga } from "@/front/planilha/importar";
 import { lerPlanilha } from "@/front/planilha/ler";

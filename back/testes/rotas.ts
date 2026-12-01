@@ -33,6 +33,6 @@ export function requisicao(url: string, init: { method?: string; corpo?: unknown
 export const contexto = (codigo: string) => ({ params: Promise.resolve({ codigo }) });
 
 export async function importarFixture(banco: Banco) {
-  const { importar } = await import("@/back/servidor/repositorio");
+  const { importar } = await import("@/back/testes/servicos");
   await importar(banco, "Maria", lerCarga(lerPlanilha(gerarXlsx())));
 }

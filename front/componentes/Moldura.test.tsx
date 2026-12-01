@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import Moldura, { usePapel } from "./Moldura";
-import { chamar } from "@/front/lib/api";
+import { http } from "@/front/lib/api";
 
 const resposta = (status: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status });
 const Conteudo = () => <p>conteúdo do {usePapel()}</p>;
@@ -65,7 +65,7 @@ describe("<Moldura/>", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(resposta(200, { papel: "equipe" })).mockResolvedValue(resposta(401, { erro: "x" })));
     abrir();
     await screen.findByText(/conteúdo/);
-    await act(() => chamar("/api/pacotes").catch(() => {}));
+    await act(() => http.chamar("/api/pacotes").catch(() => {}));
     expect(await screen.findByLabelText("Senha")).toBeTruthy();
   });
 

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { entrar } from "@/front/lib/api";
+import { sessaoApi } from "@/front/lib/api";
 import { guardarNome, lerNome } from "@/front/lib/nome";
 import type { Papel } from "@/compartilhado/dominio/tipos";
 
@@ -16,7 +16,7 @@ export default function Entrar({ onEntrou }: { onEntrou: (papel: Papel) => void 
     if (!nome.trim()) return setErro("Informe o seu nome: ele aparece no histórico das mudanças.");
     setEnviando(true);
     try {
-      const papel = await entrar(senha);
+      const papel = await sessaoApi.entrar(senha);
       guardarNome(nome);
       onEntrou(papel);
     } catch (x) {

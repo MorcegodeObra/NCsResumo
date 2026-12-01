@@ -74,3 +74,23 @@ describe("<Cards/> revisão da 006", () => {
     expect(cards()).toEqual(["Pacote 100002"]);
   });
 });
+
+describe("<Cards/> urgentes para o grupo", () => {
+  it("Só urgentes filtra os cards, e o WhatsApp copia só eles", async () => {
+    const escrever = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
+    vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [pacotes[0], { ...pacotes[1], urgente: true }] })));
+    abrir();
+    const botao = await screen.findByRole("button", { name: "Só urgentes" });
+    expect(cards()).toHaveLength(2);
+    fireEvent.click(botao);
+    expect(botao.getAttribute("aria-pressed")).toBe("true");
+    expect(cards()).toEqual(["Pacote 100002"]);
+    fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
+    await screen.findByText(/cole no grupo/);
+    const texto = escrever.mock.calls[0][0] as string;
+    expect(texto).toMatch(/^🔥 \*NCs urgentes — /);
+    expect(texto).toContain("Bloco 2 · TÉRREO");
+    expect(texto).not.toContain("Bloco 1");
+  });
+});

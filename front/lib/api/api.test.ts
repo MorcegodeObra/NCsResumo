@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  ajustar, arquivar, arquivarNc, definirResolucao, definirUrgencia, desarquivar, desarquivarNc, desmarcar, entrar, enviarImportacao, ErroApi, excluir, historico, listarPacotes, marcar, papel, quandoSessaoExpirar, resumir, sair,
-} from "./api";
+import { ErroApi, http, importacaoApi, pacotesApi, sessaoApi } from ".";
 
 const resposta = (status: number, corpo: unknown) =>
   new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json" } });
@@ -13,13 +11,13 @@ const mockFetch = (...respostas: Response[]) => {
 };
 afterEach(() => {
   vi.unstubAllGlobals();
-  quandoSessaoExpirar(null);
+  http.quandoSessaoExpirar(null);
 });
 
 describe("cliente da API", () => {
   it("entrar: POST /api/sessao com a senha em JSON", async () => {
     const f = mockFetch(resposta(200, { papel: "equipe" }));
-    expect(await entrar("abc")).toBe("equipe");
+    expect(await sessaoApi.entrar("abc")).toBe("equipe");
     const [url, init] = f.mock.calls[0];
     expect(url).toBe("/api/sessao");
     expect(init.method).toBe("POST");
@@ -29,20 +27,20 @@ describe("cliente da API", () => {
 
   it("sair: DELETE /api/sessao", async () => {
     const f = mockFetch(resposta(200, { ok: true }));
-    await sair();
+    await sessaoApi.sair();
     expect(f.mock.calls[0][0]).toBe("/api/sessao");
     expect(f.mock.calls[0][1].method).toBe("DELETE");
   });
 
   it("papel: GET /api/sessao; 401 vira null", async () => {
     mockFetch(resposta(200, { papel: "dono" }), resposta(401, { erro: "Entre com a senha para continuar." }));
-    expect(await papel()).toBe("dono");
-    expect(await papel()).toBeNull();
+    expect(await sessaoApi.papel()).toBe("dono");
+    expect(await sessaoApi.papel()).toBeNull();
   });
 
   it("{ erro } vira ErroApi com status e a mensagem do servidor", async () => {
     mockFetch(resposta(401, { erro: "Senha incorreta." }));
-    const e = (await entrar("x").catch((x) => x)) as ErroApi;
+    const e = (await sessaoApi.entrar("x").catch((x) => x)) as ErroApi;
     expect(e).toBeInstanceOf(ErroApi);
     expect(e).toBeInstanceOf(Error);
     expect(e.status).toBe(401);
@@ -51,7 +49,7 @@ describe("cliente da API", () => {
 
   it("resposta sem JSON vira ErroApi com mensagem genérica", async () => {
     mockFetch(new Response("<html>", { status: 502 }));
-    const e = (await sair().catch((x) => x)) as ErroApi;
+    const e = (await sessaoApi.sair().catch((x) => x)) as ErroApi;
     expect(e).toBeInstanceOf(ErroApi);
     expect(e.status).toBe(502);
     expect(e.message).toMatch(/502/);
@@ -59,11 +57,11 @@ describe("cliente da API", () => {
 
   it("um 401 de chamada autenticada avisa a página que a sessão caiu (mas não no login)", async () => {
     const aviso = vi.fn();
-    quandoSessaoExpirar(aviso);
+    http.quandoSessaoExpirar(aviso);
     mockFetch(resposta(401, { erro: "Senha incorreta." }), resposta(401, { erro: "x" }));
-    await entrar("x").catch(() => {});
+    await sessaoApi.entrar("x").catch(() => {});
     expect(aviso).not.toHaveBeenCalled();
-    await sair().catch(() => {});
+    await sessaoApi.sair().catch(() => {});
     expect(aviso).toHaveBeenCalledTimes(1);
   });
 });
@@ -74,7 +72,7 @@ describe("importação e kanban", () => {
     const contagens = { pacotes: 1, novos: 1, saidos: 0, voltaram: 0, ncs: 0, ncsNovas: 0, ncsMudaram: 0 };
     const f = mockFetch(resposta(200, { contagens }));
     const carga = { pacotes: [{ codigo: "1", tarefa: "", bloco: "", pavimento: "", equipes: "" }], ncs: [] };
-    expect(await enviarImportacao("Maria", carga)).toEqual(contagens);
+    expect(await importacaoApi.enviar("Maria", carga)).toEqual(contagens);
     expect(f.mock.calls[0][0]).toBe("/api/importacoes");
     expect(f.mock.calls[0][1].method).toBe("POST");
     expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ autor: "Maria", ...carga });
@@ -82,17 +80,17 @@ describe("importação e kanban", () => {
 
   it("listarPacotes: GET /api/pacotes", async () => {
     const f = mockFetch(resposta(200, { pacotes: [{ codigo: "1" }] }));
-    expect(await listarPacotes()).toEqual([{ codigo: "1" }]);
+    expect(await pacotesApi.listar()).toEqual([{ codigo: "1" }]);
     expect(f.mock.calls[0][0]).toBe("/api/pacotes");
   });
 });
 
 describe("ações no pacote", () => {
   it.each([
-    ["marcar", () => marcar("100001", "Ana", ["1"]), "POST", "marcacoes", { autor: "Ana", ncs: ["1"] }],
-    ["desmarcar", () => desmarcar("100001", "Ana", ["1"]), "DELETE", "marcacoes", { autor: "Ana", ncs: ["1"] }],
-    ["ajustar", () => ajustar("100001", "Ana", { pacote: { equipes: "X" }, ncs: [] }), "PUT", "ajustes", { autor: "Ana", pacote: { equipes: "X" }, ncs: [] }],
-    ["definirResolucao", () => definirResolucao("100001", "refazer"), "PUT", "resolucao", { texto: "refazer" }],
+    ["marcar", () => pacotesApi.marcar("100001", "Ana", ["1"]), "POST", "marcacoes", { autor: "Ana", ncs: ["1"] }],
+    ["desmarcar", () => pacotesApi.desmarcar("100001", "Ana", ["1"]), "DELETE", "marcacoes", { autor: "Ana", ncs: ["1"] }],
+    ["ajustar", () => pacotesApi.ajustar("100001", "Ana", { pacote: { equipes: "X" }, ncs: [] }), "PUT", "ajustes", { autor: "Ana", pacote: { equipes: "X" }, ncs: [] }],
+    ["definirResolucao", () => pacotesApi.definirResolucao("100001", "refazer"), "PUT", "resolucao", { texto: "refazer" }],
   ] as const)("%s: devolve o pacote", async (_, acao, metodo, caminho, corpo) => {
     const f = mockFetch(resposta(200, { pacote: { codigo: "100001" } }));
     expect(await acao()).toEqual({ codigo: "100001" });
@@ -104,20 +102,20 @@ describe("ações no pacote", () => {
 
   it("historico: GET, devolve os eventos", async () => {
     const f = mockFetch(resposta(200, { eventos: [{ tipo: "comentario" }] }));
-    expect(await historico("100001")).toEqual([{ tipo: "comentario" }]);
+    expect(await pacotesApi.historico("100001")).toEqual([{ tipo: "comentario" }]);
     expect(f.mock.calls[0][0]).toBe("/api/pacotes/100001/historico");
   });
 
   it("resumir: POST sem corpo, devolve o pacote e o aviso", async () => {
     const f = mockFetch(resposta(200, { pacote: { codigo: "1" }, aviso: "falhou" }));
-    expect(await resumir("1")).toEqual({ pacote: { codigo: "1" }, aviso: "falhou" });
+    expect(await pacotesApi.resumir("1")).toEqual({ pacote: { codigo: "1" }, aviso: "falhou" });
     expect(f.mock.calls[0][0]).toBe("/api/pacotes/1/resumo");
     expect(f.mock.calls[0][1]).toMatchObject({ method: "POST", body: undefined });
   });
 
   it("excluir: DELETE no pacote", async () => {
     const f = mockFetch(resposta(200, { ok: true }));
-    await excluir("1");
+    await pacotesApi.excluir("1");
     expect(f.mock.calls[0][0]).toBe("/api/pacotes/1");
     expect(f.mock.calls[0][1].method).toBe("DELETE");
   });
@@ -125,11 +123,11 @@ describe("ações no pacote", () => {
   it("arquivo do card e da NC, e urgência: rota, método e corpo", async () => {
     const ok = () => resposta(200, { pacote: { codigo: "1" } });
     const f = mockFetch(ok(), ok(), ok(), ok(), ok());
-    await arquivar("1");
-    await desarquivar("1");
-    await arquivarNc("1", "9001");
-    await desarquivarNc("1", "9001");
-    await definirUrgencia("1", true);
+    await pacotesApi.arquivar("1");
+    await pacotesApi.desarquivar("1");
+    await pacotesApi.arquivarNc("1", "9001");
+    await pacotesApi.desarquivarNc("1", "9001");
+    await pacotesApi.definirUrgencia("1", true);
     expect(f.mock.calls.map(([url, init]) => `${init.method} ${url}`)).toEqual([
       "POST /api/pacotes/1/arquivo",
       "DELETE /api/pacotes/1/arquivo",

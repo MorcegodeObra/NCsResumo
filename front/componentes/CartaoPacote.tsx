@@ -11,8 +11,8 @@ export default function CartaoPacote({ p }: { p: PacoteVisao }) {
   return (
     <article className={`cartao fechado ${p.origem} ${p.coluna}`} aria-label={`Pacote ${p.codigo}`}>
       <header className="faixa">
-        <span>ORIGEM: {NOME_ORIGEM[p.origem]}</span>
-        <span>EMPRESA: {p.equipes || "________"}</span>
+        <span>{NOME_ORIGEM[p.origem]}</span>
+        <span title={p.equipes || undefined}>EMPRESA: {p.equipes || "________"}</span>
       </header>
       <div className="corpo">
         <h3>
@@ -30,25 +30,16 @@ export default function CartaoPacote({ p }: { p: PacoteVisao }) {
           ))}
         </ul>
       </div>
-      {/* Fora do corpo, que é cortado na tela: assim a resolução sempre aparece (até 3 linhas; inteira na impressão). */}
-      {p.resolucao && (
-        <div className="resolucao">
-          <strong>Possível resolução</strong>
-          <p>{p.resolucao}</p>
-        </div>
-      )}
+      {/* No rodapé, fora do corpo cortado na tela: a resolução sempre aparece (até 3 linhas; inteira na impressão).
+          Sem texto, o espaço fica em branco para escrever à mão no card impresso. */}
       <footer className="rodape">
         <div>
           <small>PRAZO</small>
           <strong>{p.prazo ? dataBR(p.prazo) : "__/__"}</strong>
         </div>
-        <div>
-          <small>RESPONSÁVEL</small>
-          <strong className="peq">{p.equipes || "________"}</strong>
-        </div>
-        <div>
-          <small>RECONFERIDA</small>
-          <strong>□ □ □</strong>
+        <div className="resolucao">
+          <small>POSSÍVEL RESOLUÇÃO</small>
+          <p>{p.resolucao}</p>
         </div>
       </footer>
       <div className="acoes no-print">

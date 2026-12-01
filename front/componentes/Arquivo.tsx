@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
-import { usePapel } from "./Moldura";
-import { desarquivar, desarquivarNc } from "@/front/lib/api";
+import Botao from "./ui/Botao";
+import { estadoDaCarga } from "./ui/Estado";
+import SoDono from "./ui/SoDono";
+import { ArchiveRestore } from "lucide-react";
+import { pacotesApi } from "@/front/lib/api";
 import { useAcao } from "@/front/lib/useAcao";
 import Trava from "./Trava";
 import { usePacotes } from "@/front/lib/usePacotes";
@@ -10,12 +13,18 @@ import type { PacoteVisao } from "@/compartilhado/dominio/tipos";
 
 /** O que não vai ser resolvido: cards arquivados e NCs arquivadas de cards que seguem no kanban. Só o dono. */
 export default function Arquivo() {
-  const papel = usePapel();
+  return (
+    <SoDono>
+      <ArquivoDono />
+    </SoDono>
+  );
+}
+
+function ArquivoDono() {
   const { pacotes, erro, trocar } = usePacotes();
   const acao = useAcao();
-  if (papel !== "dono") return <p>Só o dono vê esta página.</p>;
-  if (erro) return <p role="alert" className="erro">{erro}</p>;
-  if (!pacotes) return <p className="cinza">Carregando o arquivo…</p>;
+  const estado = estadoDaCarga(erro, !!pacotes, "Carregando o arquivo…");
+  if (estado || !pacotes) return estado;
   const cards = pacotes.filter((p) => p.arquivadoEm);
   const soltas = pacotes.filter((p) => !p.arquivadoEm && p.arquivadas.length);
   const fazer = (f: () => Promise<PacoteVisao>) => acao.fazer(async () => trocar(await f()));
@@ -34,9 +43,9 @@ export default function Arquivo() {
                 {local(p)}
                 <small>arquivado em {dataBR(p.arquivadoEm)} · {p.ncs.length + p.arquivadas.length} NCs</small>
               </span>
-              <button type="button" className="botao peq" aria-label={`Desarquivar card ${p.codigo}`} onClick={() => fazer(() => desarquivar(p.codigo))}>
+              <Botao variante="peq" icone={ArchiveRestore} aria-label={`Desarquivar card ${p.codigo}`} onClick={() => fazer(() => pacotesApi.desarquivar(p.codigo))}>
                 Desarquivar
-              </button>
+              </Botao>
             </li>
           ))}
         </ul>
@@ -53,9 +62,9 @@ export default function Arquivo() {
                   <strong> {n.sublocal}</strong> {n.descricao || n.item}
                   <small>arquivada em {dataBR(n.arquivadaEm)}</small>
                 </span>
-                <button type="button" className="botao peq" aria-label={`Desarquivar NC ${n.id}`} onClick={() => fazer(() => desarquivarNc(p.codigo, n.id))}>
+                <Botao variante="peq" icone={ArchiveRestore} aria-label={`Desarquivar NC ${n.id}`} onClick={() => fazer(() => pacotesApi.desarquivarNc(p.codigo, n.id))}>
                   Desarquivar
-                </button>
+                </Botao>
               </li>
             )),
           )}

@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, ClipboardList, Download, FileSearch, KanbanSquare, LoaderCircle, Package, Sparkles, Upload } from "lucide-react";
 import Importar from "./Importar";
+import Botao from "./ui/Botao";
 import { usePapel } from "./Moldura";
-import { enviarImportacao, listarPacotes } from "@/front/lib/api";
+import { importacaoApi, pacotesApi } from "@/front/lib/api";
 import { exigirNome } from "@/front/lib/nome";
 import { resumirFila } from "@/front/lib/resumirFila";
 import type { CargaImportacao, Contagens } from "@/compartilhado/dominio/tipos";
@@ -28,8 +28,8 @@ export default function PaginaImportar() {
     setResumos("");
     setAndamento("Gravando a importação…");
     try {
-      setGravada(await enviarImportacao(exigirNome(), carga));
-      if (papel === "dono") setResumos(await resumirFila(await listarPacotes(), setAndamento, () => {}));
+      setGravada(await importacaoApi.enviar(exigirNome(), carga));
+      if (papel === "dono") setResumos(await resumirFila(await pacotesApi.listar(), setAndamento, () => {}));
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível gravar a importação.");
     } finally {
@@ -70,9 +70,9 @@ export default function PaginaImportar() {
                 <small>{gravada.ncsNovas} novas · {gravada.ncsMudaram} mudaram de situação</small>
               </li>
             </ul>
-            <Link href="/" className="botao destaque">
-              <KanbanSquare aria-hidden size={16} /> Ver o kanban
-            </Link>
+            <Botao href="/" variante="destaque" icone={KanbanSquare}>
+              Ver o kanban
+            </Botao>
           </div>
         )}
         {resumos && (

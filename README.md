@@ -9,7 +9,7 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
 
 - **Kanban** (`/`): quadro que cabe na tela, com o local e o serviço de cada card; clicar abre a ficha, e arrastar ou o botão move. Cada coluna mostra os 10 cards mais recentes, com os urgentes no topo, e **Ver mais** traz mais 10; a busca procura em todos. No celular, uma coluna por vez, em abas. Só o dono vê Concluído.
   As colunas **Recorrentes** e **Projetos** guardam os cards com essa categoria; arrastar para lá dá a categoria, e arrastar de volta para a coluna da situação tira.
-- **Cards** (`/cards`): cards de Aberto e Corrigido em tamanho fixo, com a possível resolução (até 3 linhas na tela), selo de categoria, busca, exportação e **Resumir todos**. A busca aceita vários termos em qualquer ordem (ex.: "alvenaria bloco 1"). A busca do kanban e a de Cards ficam guardadas no aparelho: voltar de uma ficha ou recarregar não as apaga. Enquanto uma mudança grava, a tela fica travada com um círculo girando; o Voltar da ficha volta para a tela de onde se veio.
+- **Cards** (`/cards`): cards de Aberto e Corrigido em tamanho fixo, com a possível resolução (até 3 linhas na tela), selo de categoria, busca, exportação e **Resumir todos**. A busca aceita vários termos em qualquer ordem (ex.: "alvenaria bloco 1"). A busca do kanban e a de Cards ficam guardadas no aparelho: voltar de uma ficha ou recarregar não as apaga. Enquanto uma mudança grava, a tela fica travada com um círculo girando; o Voltar da ficha volta para a tela de onde se veio. **Só urgentes** filtra os urgentes, e **Copiar para WhatsApp** copia a mensagem pronta para o grupo diário de NCs.
 - **Ficha** (`/cards/<código>`): tudo de um pacote numa página: NCs, marcação, edição, possível resolução, histórico, impressão, IA, conclusão e exclusão.
 - **Tabela** (`/tabela`, só o dono): abertos, corrigidos e concluídos.
 - **Arquivo** (`/arquivo`, só o dono): cards e NCs que não vão ser resolvidos, com **Desarquivar**.
@@ -139,3 +139,17 @@ back/             servidor: rotas, banco, sessão, validação, IA, regras, db/s
 compartilhado/    tipos e regras que os dois lados usam, e a planilha fictícia dos testes
 specs/            especificação, plano e tarefas (Spec Kit)
 ```
+
+Por dentro (specs/007):
+
+```
+back/rotas/                  uma rota por arquivo, só o que ela tem de próprio; o resto fica em back/servidor/rota.ts
+back/servidor/servicos/      um serviço por assunto (importação, conclusão, arquivo, marcações, edição, resumo, exclusão),
+                             cada um recebe o Banco no construtor; index.ts liga tudo ao banco de produção
+back/servidor/pacotes/       LeituraPacotes (monta a PacoteVisao), RegistroEventos e Transacao (travar, registrar, coerência)
+front/lib/api/               ClienteHttp e um cliente por assunto: sessaoApi, importacaoApi, pacotesApi
+front/componentes/ui/        peças padrão: Botao, estadoDaCarga (carregando e erro), SoDono
+front/componentes/ficha/     partes da ficha: ações, NCs, NCs arquivadas, resolução
+```
+
+O domínio puro (`back/dominio`, `compartilhado/dominio`) continua em funções: não tem estado nem dependência.

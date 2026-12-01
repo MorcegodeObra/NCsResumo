@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { historico } from "@/front/lib/api";
+import { pacotesApi } from "@/front/lib/api";
 import { dataBR, dataHoraBR } from "@/compartilhado/dominio/datas";
 import type { EventoVisao, SituacaoNC } from "@/compartilhado/dominio/tipos";
 
@@ -51,7 +51,7 @@ export default function Historico({ codigo, versao }: { codigo: string; versao?:
 
   useEffect(() => {
     let vale = true;
-    historico(codigo).then(
+    pacotesApi.historico(codigo).then(
       (evs) => {
         if (!vale) return;
         setErro("");

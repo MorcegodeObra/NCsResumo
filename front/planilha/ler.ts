@@ -8,10 +8,16 @@ export class ErroPlanilha extends Error {}
 
 export function lerPlanilha(arquivo: ArrayBuffer): LinhaPlanilha[] {
   let wb: XLSX.WorkBook;
+  // O sistema de inspeção grava o .xlsx em streaming (tamanhos no fim de cada parte do zip). O SheetJS lê certo,
+  // mas escreve "Bad uncompressed size" no console a cada parte; só esse aviso é calado, e só durante a leitura (síncrona).
+  const erro = console.error;
+  console.error = (...a: unknown[]) => void (/^Bad (un)?compressed size/.test(String(a[0])) || erro(...a));
   try {
     wb = XLSX.read(arquivo, { type: "array", dense: true });
   } catch {
     throw new ErroPlanilha("O arquivo não é uma planilha .xlsx.");
+  } finally {
+    console.error = erro;
   }
   const ws = wb.Sheets[ABA];
   if (!ws) throw new ErroPlanilha(`A planilha não tem a aba "${ABA}".`);

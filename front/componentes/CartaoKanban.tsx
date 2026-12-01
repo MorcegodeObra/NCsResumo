@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { ArrowRight, Flame, MapPin, Undo2, Wrench } from "lucide-react";
 import { NOME_COLUNA } from "./CartaoPacote";
-import { definirUrgencia } from "@/front/lib/api";
+import { pacotesApi } from "@/front/lib/api";
 import { movimento } from "@/front/lib/mover";
 import { useAcao } from "@/front/lib/useAcao";
 import Trava from "./Trava";
+import Botao from "./ui/Botao";
 import type { PacoteVisao, Papel } from "@/compartilhado/dominio/tipos";
 
 interface Props {
@@ -50,10 +51,9 @@ export default function CartaoKanban({ p, papel, onMudou, onArrastar }: Props) {
       </p>
       <div className="acoes-card no-print">
         {mov && (
-          <button type="button" className="botao" onClick={() => fazer(async () => onMudou(await mov.executar()))}>
-            {mov.destino === "corrigido" && p.coluna === "concluido" ? <Undo2 aria-hidden size={15} /> : <ArrowRight aria-hidden size={15} />}
+          <Botao icone={mov.destino === "corrigido" && p.coluna === "concluido" ? Undo2 : ArrowRight} onClick={() => fazer(async () => onMudou(await mov.executar()))}>
             {mov.nome}
-          </button>
+          </Botao>
         )}
         {podeUrgir && (
           <button
@@ -62,7 +62,7 @@ export default function CartaoKanban({ p, papel, onMudou, onArrastar }: Props) {
             aria-label={p.urgente ? "Tirar urgência" : "Marcar como urgente"}
             aria-pressed={p.urgente}
             title={p.urgente ? "Tirar urgência" : "Marcar como urgente"}
-            onClick={() => fazer(async () => onMudou(await definirUrgencia(p.codigo, !p.urgente)))}
+            onClick={() => fazer(async () => onMudou(await pacotesApi.definirUrgencia(p.codigo, !p.urgente)))}
           >
             <Flame aria-hidden size={16} />
           </button>

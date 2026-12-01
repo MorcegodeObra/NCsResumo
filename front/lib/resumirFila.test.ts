@@ -33,6 +33,30 @@ describe("resumirFila", () => {
     expect(f).toHaveBeenCalledTimes(3);
   });
 
+  it("limite da IA (429): espera, avisa e tenta o mesmo card de novo, sem contar como falha", async () => {
+    const limite = resposta({ pacote: pacoteVisao(), aviso: "Falha na API de IA (429). O card não mudou." });
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(limite)
+      .mockResolvedValueOnce(resposta({ pacote: pacoteVisao({ resumoIA: true }) }));
+    vi.stubGlobal("fetch", f);
+    const esperas: number[] = [];
+    const progresso: string[] = [];
+    const texto = await resumirFila([pacoteVisao()], (t) => progresso.push(t), () => {}, async (ms) => void esperas.push(ms));
+    expect(texto).toBe("1 de 1 pacotes resumidos.");
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(esperas).toEqual([20_000]);
+    expect(progresso).toContain("Limite de uso da IA atingido; aguardando 20 s para continuar (1 de 1)…");
+  });
+
+  it("429 que não passa: desiste do card depois de 3 esperas", async () => {
+    const f = vi.fn(async () => resposta({ pacote: pacoteVisao(), aviso: "Falha na API de IA (429). O card não mudou." }));
+    vi.stubGlobal("fetch", f);
+    const texto = await resumirFila([pacoteVisao()], () => {}, () => {}, async () => {});
+    expect(f).toHaveBeenCalledTimes(4);
+    expect(texto).toMatch(/^0 de 1 pacotes resumidos/);
+  });
+
   it("nada a fazer", async () => {
     expect(await resumirFila([], () => {}, () => {})).toBe("Todos os cards já têm o resumo da IA.");
   });
