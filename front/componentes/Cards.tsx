@@ -1,12 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ArrowDownUp, Flame, PrinterCheck, Search, Sparkles, X } from "lucide-react";
 import CartaoPacote from "./CartaoPacote";
+import EscolherImpressao from "./EscolherImpressao";
 import Exportar from "./Exportar";
 import { usePapel } from "./Moldura";
 import Botao from "./ui/Botao";
 import { estadoDaCarga } from "./ui/Estado";
-import { Flame, Sparkles } from "lucide-react";
 import { buscar } from "@/front/lib/buscar";
+import { jaImpresso, lerImpressos, marcarImpressos, noPeriodo } from "@/front/lib/impressos";
+import { NOME_ORDEM, ehOrdem, ordenar, type Ordem } from "@/front/lib/ordenar";
 import { resumirFila } from "@/front/lib/resumirFila";
 import { usePacotes } from "@/front/lib/usePacotes";
 import { useBusca } from "@/front/lib/useBusca";
@@ -18,12 +21,33 @@ export default function Cards() {
   const [progresso, setProgresso] = useState("");
   const [aviso, setAviso] = useState("");
   const [soUrgentes, setSoUrgentes] = useState(false);
+  const [soNaoImpressos, setSoNaoImpressos] = useState(false);
+  const [de, setDe] = useState("");
+  const [ate, setAte] = useState("");
+  const [impressos, setImpressos] = useState(lerImpressos);
+  const [ordemSalva, setOrdem] = useBusca("cards-ordem"); // lembrada no aparelho, como a busca
+  const ordem: Ordem = ehOrdem(ordemSalva) ? ordemSalva : "recente";
+  const [escolhendo, setEscolhendo] = useState(false);
+  const [imprimindo, setImprimindo] = useState<string[] | null>(null);
+
+  // Só depois de a tela mostrar apenas os escolhidos é que abre a impressão.
+  useEffect(() => {
+    if (!imprimindo) return;
+    window.print();
+    if (confirm(`Marcar ${imprimindo.length === 1 ? "o card" : `os ${imprimindo.length} cards`} como impressos?`)) setImpressos(marcarImpressos(imprimindo));
+    setImprimindo(null);
+  }, [imprimindo]);
 
   const estado = estadoDaCarga(erro, !!pacotes, "Carregando os cards…");
   if (estado || !pacotes) return estado;
 
   // As concluídas ficam no kanban e na tabela do dono; as arquivadas, no Arquivo.
-  const achados = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && (!soUrgentes || p.urgente)), busca);
+  const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, de, ate)), busca);
+  const naoImpressos = base.filter((p) => !jaImpresso(p, impressos));
+  const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => !soUrgentes || p.urgente), ordem);
+  const naTela = imprimindo ? achados.filter((p) => imprimindo.includes(p.codigo)) : achados;
+  const impressoEm = (p: (typeof achados)[number]) => (jaImpresso(p, impressos) ? impressos[p.codigo] : undefined);
+  const filtrando = soUrgentes || soNaoImpressos || de || ate;
 
   async function resumirTodos() {
     setAviso("");
@@ -31,33 +55,81 @@ export default function Cards() {
     setProgresso("");
   }
 
+  function limpar() {
+    setSoUrgentes(false);
+    setSoNaoImpressos(false);
+    setDe("");
+    setAte("");
+  }
+
   return (
     <>
-      <div className="barra no-print">
-        <div className="campo">
-          <label htmlFor="busca">Buscar por código, local, serviço ou problema</label>
-          <input id="busca" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
+      <div className="barra-kanban no-print">
+        <div className="busca">
+          <Search aria-hidden size={16} />
+          <input type="search" aria-label="Buscar nos cards" placeholder="Buscar código, local, serviço, NC…" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <Botao icone={Flame} aria-pressed={soUrgentes} onClick={() => setSoUrgentes(!soUrgentes)}>
-          Só urgentes
-        </Botao>
+        <div className="filtros" role="group" aria-label="Filtros">
+          <Botao icone={PrinterCheck} aria-pressed={soNaoImpressos} onClick={() => setSoNaoImpressos(!soNaoImpressos)}>
+            Não impressos <span className="conta">{naoImpressos.length}</span>
+          </Botao>
+          <Botao icone={Flame} aria-pressed={soUrgentes} onClick={() => setSoUrgentes(!soUrgentes)}>
+            Urgentes <span className="conta">{base.filter((p) => p.urgente).length}</span>
+          </Botao>
+          <span className="periodo">
+            <label htmlFor="de">NC de</label>
+            <input id="de" type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
+            <label htmlFor="ate">até</label>
+            <input id="ate" type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
+          </span>
+          <span className="periodo">
+            <ArrowDownUp aria-hidden size={16} />
+            <label htmlFor="ordem">Ordenar por</label>
+            <select id="ordem" value={ordem} onChange={(e) => setOrdem(e.target.value)}>
+              {Object.entries(NOME_ORDEM).map(([o, nome]) => (
+                <option key={o} value={o}>{nome}</option>
+              ))}
+            </select>
+          </span>
+          {filtrando && (
+            <Botao variante="peq" icone={X} onClick={limpar}>
+              Limpar filtros
+            </Botao>
+          )}
+        </div>
+      </div>
+      <div className="barra-acoes no-print">
+        <p>
+          <strong>{achados.length}</strong> {achados.length === 1 ? "card na tela" : "cards na tela"} — é o que sai ao imprimir, copiar ou baixar.
+        </p>
+        <Exportar pacotes={achados} titulo={soUrgentes ? "NCs urgentes" : "NCs do dia"} onImprimir={() => setEscolhendo(true)} />
         {papel === "dono" && (
           <Botao icone={Sparkles} onClick={resumirTodos} disabled={!!progresso}>
             Resumir todos
           </Botao>
         )}
-        <Exportar pacotes={achados} titulo={soUrgentes ? "NCs urgentes" : "NCs do dia"} />
         {progresso && <p className="cinza" aria-live="polite">{progresso}</p>}
         {aviso && <p className="aviso" aria-live="polite">{aviso}</p>}
       </div>
-      {achados.length ? (
+      {escolhendo && (
+        <EscolherImpressao
+          pacotes={achados}
+          impressoEm={impressoEm}
+          onFechar={() => setEscolhendo(false)}
+          onImprimir={(codigos) => {
+            setEscolhendo(false);
+            setImprimindo(codigos);
+          }}
+        />
+      )}
+      {naTela.length ? (
         <div className="grade">
-          {achados.map((p) => (
-            <CartaoPacote key={p.codigo} p={p} />
+          {naTela.map((p) => (
+            <CartaoPacote key={p.codigo} p={p} impressoEm={impressoEm(p)} />
           ))}
         </div>
       ) : (
-        <p className="cinza">{soUrgentes ? "Nenhum card urgente." : "Nenhum card encontrado."}</p>
+        <p className="vazio">{filtrando || busca ? "Nenhum card com esses filtros." : "Nenhum card em Aberto ou Corrigido."}</p>
       )}
     </>
   );

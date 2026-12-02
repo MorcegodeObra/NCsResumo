@@ -125,8 +125,8 @@ button, input, textarea { font: inherit; }
 .cartao.fiscalizacao .faixa { background:var(--roxo); color:var(--roxo-t); }
 .corpo { padding:8px 10px; flex:1; }
 .corpo h3 { margin:0; font-size:20px; line-height:1.15; }
-.servico { margin:2px 0 6px; font-size:15px; color:#404040; display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
-.servico .situacao:first-of-type { margin-left:auto; }
+.servico { margin:2px 0 4px; font-size:15px; color:#404040; }
+.selos { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 6px; }
 .situacao { font-size:11px; font-weight:700; padding:2px 6px; border-radius:6px; background:#eee; color:#333; white-space:nowrap; }
 .situacao.aberto { background:#fde2e1; color:#8a1c1c; }
 .situacao.corrigido { background:#fff1c2; color:#6b4e00; }
@@ -254,3 +254,32 @@ a.botao { color:inherit; text-decoration:none; }
   .rodape { break-inside:avoid; }
   .rodape strong { font-size:13px; }
 }
+
+/* /cards: filtros na barra (como o kanban) e, embaixo, o que sai na impressão */
+.filtros { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.filtros .conta { font-weight:400; color:var(--cinza); }
+.periodo { display:inline-flex; align-items:center; gap:6px; font-size:14px; }
+.periodo input { padding:7px 8px; border:1px solid #767676; border-radius:8px; background:#fff; }
+.barra-acoes { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:12px 0 16px; padding:10px 14px; background:#fff; border:1px solid var(--borda); border-left:5px solid var(--azul-t); border-radius:10px; }
+.barra-acoes > p:first-child { margin:0; flex:1 1 220px; }
+.periodo select { padding:7px 8px; border:1px solid #767676; border-radius:8px; background:#fff; }
+
+/* Janela "O que imprimir?" */
+.fundo-janela { position:fixed; inset:0; z-index:90; display:grid; place-items:center; padding:16px; background:#0006; }
+.janela { display:flex; flex-direction:column; gap:10px; width:min(640px, 100%); max-height:90dvh; padding:16px; background:#fff; border-radius:12px; box-shadow:0 10px 30px #0004; }
+.janela header { display:flex; align-items:center; }
+.janela h2 { margin:0; }
+.janela footer { justify-content:flex-end; }
+.lista-impressao { flex:1; min-height:0; overflow-y:auto; margin:0; padding:0; list-style:none; border:1px solid var(--borda); border-radius:8px; }
+.lista-impressao li + li { border-top:1px solid var(--borda); }
+.lista-impressao label { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; cursor:pointer; }
+.lista-impressao input { margin-top:3px; width:18px; height:18px; flex:none; }
+.lista-impressao small { display:block; color:var(--cinza); font-size:13px; }
+h1 img { vertical-align:middle; margin-right:6px; }
+
+/* Aviso flutuante (ex.: "Mensagem copiada"); acima da barra de baixo no celular */
+.toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:95; display:flex; align-items:center; gap:8px; max-width:calc(100% - 32px); margin:0; padding:10px 16px; border-radius:10px; background:var(--escuro); color:#fff; box-shadow:0 6px 20px #0004; animation:surgir .2s ease-out; }
+.toast[hidden] { display:none; }
+@keyframes surgir { from { opacity:0; transform:translate(-50%, 8px); } }
+@media (max-width: 800px) { .toast { bottom:84px; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation:none; } }

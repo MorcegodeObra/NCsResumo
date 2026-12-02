@@ -7,7 +7,7 @@ export const NOME_COLUNA: Record<Coluna, string> = { aberto: "Aberto", corrigido
 export const NOME_CATEGORIA: Record<Categoria, string> = { recorrente: "Recorrente", projeto: "Projeto" };
 
 /** Card de /cards: tamanho fixo na tela e na íntegra na impressão. As ações ficam na ficha. */
-export default function CartaoPacote({ p }: { p: PacoteVisao }) {
+export default function CartaoPacote({ p, impressoEm }: { p: PacoteVisao; impressoEm?: string }) {
   return (
     <article className={`cartao fechado ${p.origem} ${p.coluna}`} aria-label={`Pacote ${p.codigo}`}>
       <header className="faixa">
@@ -19,10 +19,15 @@ export default function CartaoPacote({ p }: { p: PacoteVisao }) {
           {p.bloco} · {p.pavimento}
         </h3>
         <p className="servico">
-          {p.tarefa} <span className={`situacao ${p.coluna}`}>{NOME_COLUNA[p.coluna]}</span>
+          {p.tarefa}
+        </p>
+        {/* Selos numa linha própria: lado a lado com o serviço, espremiam o nome (uma letra por linha). */}
+        <p className="selos">
+          <span className={`situacao ${p.coluna}`}>{NOME_COLUNA[p.coluna]}</span>
           {p.resumoIA && <span className="situacao no-print" title="Resumo gerado pela IA">IA</span>}
           {p.urgente && <span className="situacao urgente">Urgente</span>}
           {p.categoria && <span className={`situacao ${p.categoria}`}>{NOME_CATEGORIA[p.categoria]}</span>}
+          {impressoEm && <span className="situacao no-print" title="Já impresso neste aparelho">Impresso {dataBR(impressoEm).slice(0, 5)}</span>}
         </p>
         <ul className="resumo">
           {p.linhas.map((l, i) => (

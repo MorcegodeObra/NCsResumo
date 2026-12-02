@@ -151,14 +151,21 @@ describe("<Ficha/> — ações do dono", () => {
   });
 
   it("conclui o corrigido e desfaz a própria conclusão; a da planilha não", async () => {
+    localStorage.setItem("nc-nome", "Ana");
     const f = simularFetch(200, { pacote: pacoteVisao() });
     render(<Ficha p={pacoteVisao({ coluna: "corrigido" })} papel="dono" />);
     fireEvent.click(screen.getByRole("button", { name: "Mover para Concluído" }));
     await vi.waitFor(() => expect(f.mock.calls[0]).toMatchObject(["/api/pacotes/100001/conclusao", { method: "POST" }]));
     cleanup();
     render(<Ficha p={pacoteVisao({ coluna: "concluido", concluidoEm: "2026-11-25T15:00:00Z" })} papel="dono" />);
-    expect(screen.getByRole("button", { name: "Voltar para Corrigido" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar para Aberto" }));
+    await vi.waitFor(() => expect(f.mock.calls[1]).toMatchObject(["/api/pacotes/100001/marcacoes", { method: "DELETE" }]));
+    expect(JSON.parse(f.mock.calls[1][1].body)).toEqual({ autor: "Ana", ncs: ["9002"] });
     expect((screen.getAllByRole("checkbox") as HTMLInputElement[]).every((c) => c.disabled)).toBe(true);
+    cleanup();
+    const soPlanilha = pacoteVisao().ncs.map((n) => ({ ...n, marcadaPor: null }));
+    render(<Ficha p={pacoteVisao({ coluna: "concluido", concluidoEm: "2026-11-25T15:00:00Z", ncs: soPlanilha })} papel="dono" />);
+    expect(screen.getByRole("button", { name: "Voltar para Corrigido" })).toBeTruthy();
     cleanup();
     render(<Ficha p={pacoteVisao({ coluna: "concluido", saiuEm: "2026-11-20T13:00:00Z" })} papel="dono" />);
     expect(screen.queryByRole("button", { name: /Voltar/ })).toBeNull();

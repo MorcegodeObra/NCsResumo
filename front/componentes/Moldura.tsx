@@ -55,7 +55,7 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
   if (!papel)
     return (
       <main className="centro">
-        <h1>Resumo de NCs</h1>
+        <h1><img src="/icon.svg" alt="" width={28} height={28} /> NC Resumo</h1>
         {papel === undefined ? <p className="cinza">Carregando…</p> : <Entrar onEntrou={setPapel} />}
       </main>
     );
@@ -68,7 +68,7 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
             aria-label={recolhido ? "Abrir o menu" : "Recolher o menu"} title={recolhido ? "Abrir o menu" : "Recolher o menu"}>
             {recolhido ? <PanelLeftOpen aria-hidden size={20} /> : <PanelLeftClose aria-hidden size={20} />}
           </button>
-          <h1>Resumo de NCs</h1>
+          <h1><img src="/icon.svg" alt="" width={28} height={28} /> NC Resumo</h1>
         </div>
         <nav id="menu-paginas" aria-label="Páginas">
           {PAGINAS.filter(([, , , soDono]) => !soDono || papel === "dono").map(([href, nome, Icone]) => (

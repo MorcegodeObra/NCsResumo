@@ -16,6 +16,12 @@ export function movimento(p: PacoteVisao, papel: Papel): Movimento | null {
   if (papel !== "dono") return null;
   if (p.coluna === "corrigido") return { destino: "concluido", nome: "Mover para Concluído", executar: () => pacotesApi.concluir(p.codigo) };
   // Concluído pela planilha não tem conclusão do dono para desfazer.
-  if (p.concluidoEm && !p.saiuEm && p.ncs.length) return { destino: "corrigido", nome: "Voltar para Corrigido", executar: () => pacotesApi.reabrir(p.codigo) };
+  if (p.concluidoEm && !p.saiuEm && p.ncs.length) {
+    // Desmarcar derruba a conclusão no servidor; NC corrigida pela planilha não volta, e aí o card só volta a Corrigido.
+    const marcadas = p.ncs.filter((n) => n.marcadaPor).map((n) => n.id);
+    return marcadas.length
+      ? { destino: "aberto", nome: "Voltar para Aberto", executar: () => pacotesApi.desmarcar(p.codigo, exigirNome(), marcadas) }
+      : { destino: "corrigido", nome: "Voltar para Corrigido", executar: () => pacotesApi.reabrir(p.codigo) };
+  }
   return null;
 }

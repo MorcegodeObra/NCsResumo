@@ -1,13 +1,20 @@
 "use client";
-import { useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, MessageCircle } from "lucide-react";
 import { baixar, pacotesParaCSV, pacotesParaTexto, pacotesParaWhatsApp } from "@/front/lib/exportar";
 import type { PacoteVisao } from "@/compartilhado/dominio/tipos";
 
-/** Copia, baixa ou imprime os pacotes de Aberto e Corrigido. `titulo`: o da mensagem do WhatsApp. */
-export default function Exportar({ pacotes, titulo = "NCs do dia" }: { pacotes: PacoteVisao[]; titulo?: string }) {
+/** Copia, baixa ou imprime os pacotes de Aberto e Corrigido. `titulo`: o da mensagem do WhatsApp; `onImprimir`: troca o imprimir direto (ex.: abrir a escolha). */
+export default function Exportar({ pacotes, titulo = "NCs do dia", onImprimir }: { pacotes: PacoteVisao[]; titulo?: string; onImprimir?: () => void }) {
   const [copiado, setCopiado] = useState("");
   const [erro, setErro] = useState("");
+
+  // O aviso flutua sobre a página e some sozinho.
+  useEffect(() => {
+    if (!copiado) return;
+    const t = setTimeout(() => setCopiado(""), 3500);
+    return () => clearTimeout(t);
+  }, [copiado]);
 
   async function copiar(texto: string, aviso: string) {
     setErro("");
@@ -27,8 +34,10 @@ export default function Exportar({ pacotes, titulo = "NCs do dia" }: { pacotes: 
         <MessageCircle aria-hidden size={16} /> Copiar para WhatsApp
       </button>
       <button type="button" className="botao" onClick={() => baixar("ncs.csv", pacotesParaCSV(pacotes), "text/csv;charset=utf-8")}>Baixar CSV</button>
-      <button type="button" className="botao" onClick={() => window.print()}>Imprimir</button>
-      {copiado && <p className="cinza" aria-live="polite">{copiado}</p>}
+      <button type="button" className="botao" onClick={onImprimir ?? (() => window.print())}>Imprimir</button>
+      <p className="toast no-print" role="status" hidden={!copiado}>
+        <Check aria-hidden size={16} /> {copiado}
+      </p>
       {erro && <p role="alert" className="erro">{erro}</p>}
     </div>
   );

@@ -51,7 +51,7 @@ export default function CartaoKanban({ p, papel, onMudou, onArrastar }: Props) {
       </p>
       <div className="acoes-card no-print">
         {mov && (
-          <Botao icone={mov.destino === "corrigido" && p.coluna === "concluido" ? Undo2 : ArrowRight} onClick={() => fazer(async () => onMudou(await mov.executar()))}>
+          <Botao icone={p.coluna === "concluido" ? Undo2 : ArrowRight} onClick={() => fazer(async () => onMudou(await mov.executar()))}>
             {mov.nome}
           </Botao>
         )}

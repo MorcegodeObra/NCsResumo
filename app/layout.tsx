@@ -3,7 +3,7 @@ import Moldura from "@/front/componentes/Moldura";
 import "@/front/estilos/globals.css";
 
 export const metadata: Metadata = {
-  title: "Resumo de NCs",
+  title: "NC Resumo",
   description: "Resumo das não conformidades das fichas FVS e de fiscalização",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
