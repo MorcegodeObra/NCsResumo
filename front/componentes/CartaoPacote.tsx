@@ -7,9 +7,14 @@ export const NOME_COLUNA: Record<Coluna, string> = { aberto: "Aberto", corrigido
 export const NOME_CATEGORIA: Record<Categoria, string> = { recorrente: "Recorrente", projeto: "Projeto" };
 
 /** Card de /cards: tamanho fixo na tela e na íntegra na impressão. As ações ficam na ficha. */
-export default function CartaoPacote({ p, impressoEm }: { p: PacoteVisao; impressoEm?: string }) {
+export default function CartaoPacote({ p, impressoEm, marcado, onMarcar }: { p: PacoteVisao; impressoEm?: string; marcado?: boolean; onMarcar?: () => void }) {
   return (
-    <article className={`cartao fechado ${p.origem} ${p.coluna}`} aria-label={`Pacote ${p.codigo}`}>
+    <article
+      className={`cartao fechado ${p.origem} ${p.coluna}${onMarcar ? " escolhendo" : ""}${marcado ? " marcado" : ""}`}
+      aria-label={`Pacote ${p.codigo}`}
+      // Escolhendo o que imprimir: clicar em qualquer ponto do card marca (menos no link e na própria caixa).
+      onClick={onMarcar && ((e) => !(e.target as Element).closest("a, label") && onMarcar())}
+    >
       <header className="faixa">
         <span>{NOME_ORIGEM[p.origem]}</span>
         <span title={p.equipes || undefined}>EMPRESA: {p.equipes || "________"}</span>
@@ -48,6 +53,12 @@ export default function CartaoPacote({ p, impressoEm }: { p: PacoteVisao; impres
         </div>
       </footer>
       <div className="acoes no-print">
+        {onMarcar && (
+          <label className="marcar">
+            <input type="checkbox" checked={!!marcado} onChange={onMarcar} aria-label={`Imprimir o pacote ${p.codigo}`} />
+            Imprimir
+          </label>
+        )}
         <Link className="botao" href={`/cards/${p.codigo}`} aria-label={`Abrir a ficha do pacote ${p.codigo}`}>
           Abrir
         </Link>

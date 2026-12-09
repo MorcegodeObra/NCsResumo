@@ -20,7 +20,7 @@ const pacotes = [
 const abrir = (papel: "equipe" | "dono" = "dono") => render(<SessaoTeste papel={papel}><Kanban /></SessaoTeste>);
 
 describe("<Kanban/>", () => {
-  it("carrega GET /api/pacotes e mostra as 3 colunas com título e contagem", async () => {
+  it("carrega GET /api/pacotes e mostra Aberto e Corrigido; os concluídos saem do quadro", async () => {
     const f = vi.fn().mockResolvedValue(resposta(200, { pacotes }));
     vi.stubGlobal("fetch", f);
     abrir();
@@ -28,17 +28,54 @@ describe("<Kanban/>", () => {
     expect(f.mock.calls[0][0]).toBe("/api/pacotes");
     expect(within(aberto).getByRole("heading", { name: "Bloco 1 · 3º PAV." })).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Corrigido (1)" })).getByRole("heading", { name: "Bloco 2 · TÉRREO" })).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Concluído (1)" })).getByRole("heading", { name: "Bloco 3 · 2º PAV." })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /Concluído/ })).toBeNull();
+    expect(screen.queryByRole("article", { name: "Pacote 100003" })).toBeNull();
   });
 
   it("o card tem só o local e o serviço, com mover e abrir", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pacotes })));
     abrir();
     const card = await screen.findByRole("article", { name: "Pacote 100001" });
-    expect(card.textContent).toBe("Bloco 1 · 3º PAV.AlvenariaMover para Corrigido");
+    expect(card.textContent).toBe("Bloco 1 · 3º PAV.Alvenaria");
     expect(within(card).getByRole("link").getAttribute("href")).toBe("/cards/100001");
-    expect(within(screen.getByRole("article", { name: "Pacote 100002" })).getByRole("button", { name: "Mover para Concluído" })).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "Pacote 100003" })).queryByRole("button")).toBeNull();
+    const nomes = (codigo: string) => within(screen.getByRole("article", { name: `Pacote ${codigo}` })).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    expect(nomes("100001")).toEqual(["Mover para Corrigido", "Enviar para Recorrente", "Enviar para Projeto", "Arquivar card", "Marcar como urgente"]);
+    expect(nomes("100002")).toEqual(["Enviar para Recorrente", "Enviar para Projeto", "Mover para Concluído", "Arquivar card", "Marcar como urgente"]);
+  });
+
+  it("os ícones do card concluem e arquivam, com confirmação", async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(resposta(200, { pacotes }))
+      .mockResolvedValueOnce(resposta(200, { pacote: pacoteVisao({ codigo: "100002", coluna: "concluido" }) }))
+      .mockResolvedValueOnce(resposta(200, { pacote: pacoteVisao({ arquivadoEm: "2026-12-09T10:00:00Z" }) }));
+    vi.stubGlobal("fetch", f);
+    const confirmar = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    vi.stubGlobal("confirm", confirmar);
+    abrir();
+    const concluir = await screen.findByRole("button", { name: "Mover para Concluído" });
+    fireEvent.click(concluir); // cancelou
+    expect(f).toHaveBeenCalledTimes(1);
+    fireEvent.click(concluir);
+    expect(await screen.findByRole("region", { name: "Corrigido (0)" })).toBeTruthy();
+    expect(f.mock.calls[1]).toMatchObject(["/api/pacotes/100002/conclusao", { method: "POST" }]);
+    fireEvent.click(screen.getByRole("button", { name: "Arquivar card" }));
+    expect(await screen.findByRole("region", { name: "Aberto (0)" })).toBeTruthy();
+    expect(f.mock.calls[2]).toMatchObject(["/api/pacotes/100001/arquivo", { method: "POST" }]);
+  });
+
+  it("o ícone de Recorrente envia o card para a coluna", async () => {
+    localStorage.setItem("nc-nome", "Ana");
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(resposta(200, { pacotes: [pacoteVisao()] }))
+      .mockResolvedValueOnce(resposta(200, { pacote: pacoteVisao({ categoria: "recorrente" }) }));
+    vi.stubGlobal("fetch", f);
+    abrir("equipe");
+    fireEvent.click(await screen.findByRole("button", { name: "Enviar para Recorrente" }));
+    expect(await screen.findByRole("region", { name: "Recorrentes (1)" })).toBeTruthy();
+    expect(JSON.parse(f.mock.calls[1][1].body)).toEqual({ autor: "Ana", categoria: "recorrente" });
+    expect(screen.getByRole("button", { name: "Tirar de Recorrente" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("a equipe não vê Concluído nem pode concluir", async () => {
@@ -50,21 +87,21 @@ describe("<Kanban/>", () => {
   });
 
   it("arrastar para a coluna certa move; para outra, não", async () => {
+    localStorage.setItem("nc-nome", "Ana");
     const f = vi
       .fn()
       .mockResolvedValueOnce(resposta(200, { pacotes }))
-      .mockResolvedValueOnce(resposta(200, { pacote: pacoteVisao({ codigo: "100002", coluna: "concluido" }) }));
+      .mockResolvedValueOnce(resposta(200, { pacote: pacoteVisao({ coluna: "corrigido" }) }));
     vi.stubGlobal("fetch", f);
     abrir();
     const card = await screen.findByRole("article", { name: "Pacote 100002" });
-    const pegar = () => fireEvent.dragStart(card, { dataTransfer: { setData() {} } });
-    pegar();
+    fireEvent.dragStart(card, { dataTransfer: { setData() {} } });
     fireEvent.drop(screen.getByRole("region", { name: /Aberto/ }));
     expect(f).toHaveBeenCalledTimes(1);
-    pegar();
-    fireEvent.drop(screen.getByRole("region", { name: /Concluído/ }));
-    expect(await screen.findByRole("region", { name: "Concluído (2)" })).toBeTruthy();
-    expect(f.mock.calls[1]).toMatchObject(["/api/pacotes/100002/conclusao", { method: "POST" }]);
+    fireEvent.dragStart(screen.getByRole("article", { name: "Pacote 100001" }), { dataTransfer: { setData() {} } });
+    fireEvent.drop(screen.getByRole("region", { name: /^Corrigido/ }));
+    expect(await screen.findByRole("region", { name: "Corrigido (2)" })).toBeTruthy();
+    expect(f.mock.calls[1]).toMatchObject(["/api/pacotes/100001/marcacoes", { method: "POST" }]);
   });
 
   it("sem nome: pede antes de gravar; o erro aparece no card", async () => {

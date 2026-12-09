@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowDownUp, Flame, PrinterCheck, Search, Sparkles, X } from "lucide-react";
+import { ArrowDownUp, DraftingCompass, Flame, PrinterCheck, Repeat, Search, Sparkles, X } from "lucide-react";
 import CartaoPacote from "./CartaoPacote";
 import EscolherImpressao from "./EscolherImpressao";
 import Exportar from "./Exportar";
@@ -12,7 +12,14 @@ import { jaImpresso, lerImpressos, marcarImpressos, noPeriodo } from "@/front/li
 import { NOME_ORDEM, ehOrdem, ordenar, type Ordem } from "@/front/lib/ordenar";
 import { resumirFila } from "@/front/lib/resumirFila";
 import { usePacotes } from "@/front/lib/usePacotes";
+import type { Categoria } from "@/compartilhado/dominio/tipos";
 import { useBusca } from "@/front/lib/useBusca";
+
+function alternar(s: Set<string>, codigo: string) {
+  const novo = new Set(s);
+  if (!novo.delete(codigo)) novo.add(codigo);
+  return novo;
+}
 
 export default function Cards() {
   const papel = usePapel();
@@ -22,12 +29,13 @@ export default function Cards() {
   const [aviso, setAviso] = useState("");
   const [soUrgentes, setSoUrgentes] = useState(false);
   const [soNaoImpressos, setSoNaoImpressos] = useState(false);
+  const [soCategoria, setSoCategoria] = useState<Categoria | null>(null);
   const [de, setDe] = useState("");
   const [ate, setAte] = useState("");
   const [impressos, setImpressos] = useState(lerImpressos);
   const [ordemSalva, setOrdem] = useBusca("cards-ordem"); // lembrada no aparelho, como a busca
   const ordem: Ordem = ehOrdem(ordemSalva) ? ordemSalva : "recente";
-  const [escolhendo, setEscolhendo] = useState(false);
+  const [marcados, setMarcados] = useState<Set<string> | null>(null); // não nulo: escolhendo o que imprimir
   const [imprimindo, setImprimindo] = useState<string[] | null>(null);
 
   // Só depois de a tela mostrar apenas os escolhidos é que abre a impressão.
@@ -44,10 +52,13 @@ export default function Cards() {
   // As concluídas ficam no kanban e na tabela do dono; as arquivadas, no Arquivo.
   const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, de, ate)), busca);
   const naoImpressos = base.filter((p) => !jaImpresso(p, impressos));
-  const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => !soUrgentes || p.urgente), ordem);
+  const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => (!soUrgentes || p.urgente) && (!soCategoria || p.categoria === soCategoria)), ordem);
+  const naoImpressosNaTela = achados.filter((p) => naoImpressos.includes(p));
   const naTela = imprimindo ? achados.filter((p) => imprimindo.includes(p.codigo)) : achados;
   const impressoEm = (p: (typeof achados)[number]) => (jaImpresso(p, impressos) ? impressos[p.codigo] : undefined);
-  const filtrando = soUrgentes || soNaoImpressos || de || ate;
+  const filtrando = soUrgentes || soNaoImpressos || soCategoria || de || ate;
+  // Título da mensagem do WhatsApp conforme os filtros: "NCs urgentes", "NCs recorrentes", "NCs urgentes de projeto"…
+  const titulo = soUrgentes || soCategoria ? `NCs${soUrgentes ? " urgentes" : ""}${soCategoria ? (soCategoria === "recorrente" ? " recorrentes" : " de projeto") : ""}` : "NCs do dia";
 
   async function resumirTodos() {
     setAviso("");
@@ -58,6 +69,7 @@ export default function Cards() {
   function limpar() {
     setSoUrgentes(false);
     setSoNaoImpressos(false);
+    setSoCategoria(null);
     setDe("");
     setAte("");
   }
@@ -76,6 +88,11 @@ export default function Cards() {
           <Botao icone={Flame} aria-pressed={soUrgentes} onClick={() => setSoUrgentes(!soUrgentes)}>
             Urgentes <span className="conta">{base.filter((p) => p.urgente).length}</span>
           </Botao>
+          {(["recorrente", "projeto"] as const).map((c) => (
+            <Botao key={c} icone={c === "recorrente" ? Repeat : DraftingCompass} aria-pressed={soCategoria === c} onClick={() => setSoCategoria(soCategoria === c ? null : c)}>
+              {c === "recorrente" ? "Recorrentes" : "Projetos"} <span className="conta">{base.filter((p) => p.categoria === c).length}</span>
+            </Botao>
+          ))}
           <span className="periodo">
             <label htmlFor="de">NC de</label>
             <input id="de" type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
@@ -102,7 +119,7 @@ export default function Cards() {
         <p>
           <strong>{achados.length}</strong> {achados.length === 1 ? "card na tela" : "cards na tela"} — é o que sai ao imprimir, copiar ou baixar.
         </p>
-        <Exportar pacotes={achados} titulo={soUrgentes ? "NCs urgentes" : "NCs do dia"} onImprimir={() => setEscolhendo(true)} />
+        <Exportar pacotes={achados} titulo={titulo} onImprimir={() => setMarcados(new Set((naoImpressosNaTela.length ? naoImpressosNaTela : achados).map((p) => p.codigo)))} />
         {papel === "dono" && (
           <Botao icone={Sparkles} onClick={resumirTodos} disabled={!!progresso}>
             Resumir todos
@@ -111,13 +128,15 @@ export default function Cards() {
         {progresso && <p className="cinza" aria-live="polite">{progresso}</p>}
         {aviso && <p className="aviso" aria-live="polite">{aviso}</p>}
       </div>
-      {escolhendo && (
+      {marcados && (
         <EscolherImpressao
           pacotes={achados}
-          impressoEm={impressoEm}
-          onFechar={() => setEscolhendo(false)}
+          naoImpressos={naoImpressosNaTela}
+          marcados={marcados}
+          onMarcar={setMarcados}
+          onFechar={() => setMarcados(null)}
           onImprimir={(codigos) => {
-            setEscolhendo(false);
+            setMarcados(null);
             setImprimindo(codigos);
           }}
         />
@@ -125,7 +144,13 @@ export default function Cards() {
       {naTela.length ? (
         <div className="grade">
           {naTela.map((p) => (
-            <CartaoPacote key={p.codigo} p={p} impressoEm={impressoEm(p)} />
+            <CartaoPacote
+              key={p.codigo}
+              p={p}
+              impressoEm={impressoEm(p)}
+              marcado={marcados?.has(p.codigo)}
+              onMarcar={marcados ? () => setMarcados(alternar(marcados, p.codigo)) : undefined}
+            />
           ))}
         </div>
       ) : (

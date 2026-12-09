@@ -76,6 +76,21 @@ describe("<Cards/> revisão da 006", () => {
 });
 
 describe("<Cards/> urgentes para o grupo", () => {
+  it("Recorrentes e Projetos filtram os cards, e o WhatsApp leva o título deles", async () => {
+    const escrever = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
+    vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [{ ...pacotes[0], categoria: "projeto" }, { ...pacotes[1], categoria: "recorrente" }] })));
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /Recorrentes/ }));
+    expect(cards()).toEqual(["Pacote 100002"]);
+    fireEvent.click(screen.getByRole("button", { name: /Projetos/ })); // troca: um de cada vez
+    expect(cards()).toEqual(["Pacote 100001"]);
+    expect(screen.getByRole("button", { name: /Recorrentes/ }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
+    await screen.findByText(/cole no grupo/);
+    expect(escrever.mock.calls[0][0]).toMatch(/^📋 \*NCs de projeto — /);
+  });
+
   it("Só urgentes filtra os cards, e o WhatsApp copia só eles", async () => {
     const escrever = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
@@ -103,12 +118,14 @@ describe("<Cards/> impressão", () => {
     vi.stubGlobal("confirm", vi.fn(() => true));
     abrir();
     fireEvent.click(await screen.findByRole("button", { name: "Imprimir" }));
-    const janela = screen.getByRole("dialog", { name: "O que imprimir?" });
-    fireEvent.click(within(janela).getByRole("button", { name: "Nenhum" }));
-    fireEvent.click(within(janela).getByRole("checkbox", { name: /Bloco 2/ }));
-    fireEvent.click(within(janela).getByRole("button", { name: "Imprimir 1 card" }));
+    const barra = screen.getByRole("region", { name: "Escolher o que imprimir" });
+    fireEvent.click(within(barra).getByRole("button", { name: "Nenhum" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /100001/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /100001/ })); // desmarca
+    fireEvent.click(screen.getByRole("article", { name: "Pacote 100002" })); // clicar no card também marca
+    fireEvent.click(within(barra).getByRole("button", { name: "Imprimir 1 card" }));
     await vi.waitFor(() => expect(imprimir).toHaveBeenCalledOnce());
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Escolher o que imprimir" })).toBeNull();
     expect(cards()).toHaveLength(2);
     expect(screen.getByText(/^Impresso/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Não impressos/ }));
@@ -117,7 +134,7 @@ describe("<Cards/> impressão", () => {
     fireEvent.click(screen.getByRole("button", { name: /Não impressos/ }));
     fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
     expect(screen.getByRole("button", { name: "Imprimir 1 card" })).toBeTruthy();
-    expect((screen.getByRole("checkbox", { name: /Bloco 1/ }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: /100001/ }) as HTMLInputElement).checked).toBe(true);
   });
 
   it("ordena por bloco e pavimento e lembra a escolha", async () => {

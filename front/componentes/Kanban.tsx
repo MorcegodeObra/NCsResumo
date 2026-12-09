@@ -16,11 +16,11 @@ import Botao from "./ui/Botao";
 import { estadoDaCarga } from "./ui/Estado";
 import type { Categoria, Coluna, PacoteVisao, Papel } from "@/compartilhado/dominio/tipos";
 
-/** Colunas do quadro: as situações e, entre Corrigido e Concluído, as categorias (specs/006). */
-type ColunaQuadro = Coluna | Categoria;
-const NOME_QUADRO: Record<ColunaQuadro, string> = { ...NOME_COLUNA, recorrente: "Recorrentes", projeto: "Projetos" };
+/** Colunas do quadro: Aberto, Corrigido e as categorias (specs/006). Os concluídos saem do quadro; ficam na Tabela. */
+type ColunaQuadro = Exclude<Coluna, "concluido"> | Categoria;
+const NOME_QUADRO: Record<ColunaQuadro, string> = { aberto: NOME_COLUNA.aberto, corrigido: NOME_COLUNA.corrigido, recorrente: "Recorrentes", projeto: "Projetos" };
 const ehCategoria = (c: ColunaQuadro): c is Categoria => c === "recorrente" || c === "projeto";
-const naColuna = (p: PacoteVisao, c: ColunaQuadro) => (ehCategoria(c) ? p.categoria === c : p.coluna === c && (c === "concluido" || !p.categoria));
+const naColuna = (p: PacoteVisao, c: ColunaQuadro) => (ehCategoria(c) ? p.categoria === c : p.coluna === c && !p.categoria);
 
 /** O que soltar o card na coluna faz, se fizer algo: dar ou tirar a categoria, ou o movimento da situação. */
 function aoSoltar(p: PacoteVisao, c: ColunaQuadro, papel: Papel): (() => Promise<PacoteVisao>) | null {
@@ -45,7 +45,7 @@ export default function Kanban() {
   const [aba, setAba] = useState<ColunaQuadro>("aberto"); // no celular, uma coluna por vez
   const estado = estadoDaCarga(erro, !!todos, "Carregando o kanban…");
   if (estado || !todos) return estado;
-  const pacotes = buscar(todos.filter((p) => !p.arquivadoEm), busca); // os arquivados ficam no Arquivo
+  const pacotes = buscar(todos.filter((p) => !p.arquivadoEm && p.coluna !== "concluido"), busca); // os arquivados ficam no Arquivo
   if (!todos.length)
     return (
       <p>
@@ -55,7 +55,7 @@ export default function Kanban() {
         </Botao>
       </p>
     );
-  const colunas: ColunaQuadro[] = ["aberto", "corrigido", "recorrente", "projeto", ...(papel === "dono" ? (["concluido"] as const) : [])];
+  const colunas: ColunaQuadro[] = ["aberto", "corrigido", "recorrente", "projeto"];
   const listas = Object.fromEntries(colunas.map((c) => [c, pacotes.filter((p) => naColuna(p, c)).sort(ordem)])) as Record<ColunaQuadro, PacoteVisao[]>;
   return (
     <div className="pagina-kanban">

@@ -169,7 +169,8 @@ button, input, textarea { font: inherit; }
 .enxuto h3 a::after { content:""; position:absolute; inset:0; }
 .acoes-card { display:flex; gap:6px; width:100%; align-items:center; }
 .enxuto .botao { position:relative; display:inline-flex; align-items:center; gap:4px; padding:6px 10px; font-size:13px; }
-.botao.icone { margin-left:auto; padding:6px; color:var(--cinza); }
+.acoes-card .icones { display:flex; gap:4px; margin-left:auto; }
+.botao.icone { padding:6px; color:var(--cinza); }
 .botao.icone.ligado, .botao.icone:hover { color:#e4572e; border-color:#e4572e; }
 .botao[aria-pressed="true"]:not(.icone) { background:#fff1ec; color:#b4361a; border-color:#e4572e; font-weight:700; }
 .selo-urgente, .situacao.urgente { display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; background:#e4572e; color:#fff; }
@@ -264,17 +265,12 @@ a.botao { color:inherit; text-decoration:none; }
 .barra-acoes > p:first-child { margin:0; flex:1 1 220px; }
 .periodo select { padding:7px 8px; border:1px solid #767676; border-radius:8px; background:#fff; }
 
-/* Janela "O que imprimir?" */
-.fundo-janela { position:fixed; inset:0; z-index:90; display:grid; place-items:center; padding:16px; background:#0006; }
-.janela { display:flex; flex-direction:column; gap:10px; width:min(640px, 100%); max-height:90dvh; padding:16px; background:#fff; border-radius:12px; box-shadow:0 10px 30px #0004; }
-.janela header { display:flex; align-items:center; }
-.janela h2 { margin:0; }
-.janela footer { justify-content:flex-end; }
-.lista-impressao { flex:1; min-height:0; overflow-y:auto; margin:0; padding:0; list-style:none; border:1px solid var(--borda); border-radius:8px; }
-.lista-impressao li + li { border-top:1px solid var(--borda); }
-.lista-impressao label { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; cursor:pointer; }
-.lista-impressao input { margin-top:3px; width:18px; height:18px; flex:none; }
-.lista-impressao small { display:block; color:var(--cinza); font-size:13px; }
+/* Escolher o que imprimir: barra presa no topo e cards clicáveis */
+.barra-impressao { position:sticky; top:0; z-index:5; border-left-color:var(--roxo-t); }
+.cartao.escolhendo { cursor:pointer; }
+.cartao.marcado { outline:3px solid var(--roxo-t); outline-offset:2px; }
+.acoes .marcar { display:inline-flex; align-items:center; gap:6px; margin-right:8px; cursor:pointer; }
+.acoes .marcar input { width:18px; height:18px; }
 h1 img { vertical-align:middle; margin-right:6px; }
 
 /* Aviso flutuante (ex.: "Mensagem copiada"); acima da barra de baixo no celular */
