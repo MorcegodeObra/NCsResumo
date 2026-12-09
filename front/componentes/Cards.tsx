@@ -10,6 +10,7 @@ import { estadoDaCarga } from "./ui/Estado";
 import { buscar } from "@/front/lib/buscar";
 import { jaImpresso, lerImpressos, marcarImpressos, noPeriodo } from "@/front/lib/impressos";
 import { NOME_ORDEM, ehOrdem, ordenar, type Ordem } from "@/front/lib/ordenar";
+import { grupoDoServico } from "@/front/lib/servicos";
 import { resumirFila } from "@/front/lib/resumirFila";
 import { usePacotes } from "@/front/lib/usePacotes";
 import type { Categoria } from "@/compartilhado/dominio/tipos";
@@ -30,6 +31,7 @@ export default function Cards() {
   const [soUrgentes, setSoUrgentes] = useState(false);
   const [soNaoImpressos, setSoNaoImpressos] = useState(false);
   const [soCategoria, setSoCategoria] = useState<Categoria | null>(null);
+  const [soServico, setSoServico] = useState("");
   const [de, setDe] = useState("");
   const [ate, setAte] = useState("");
   const [impressos, setImpressos] = useState(lerImpressos);
@@ -52,13 +54,17 @@ export default function Cards() {
   // As concluídas ficam no kanban e na tabela do dono; as arquivadas, no Arquivo.
   const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, de, ate)), busca);
   const naoImpressos = base.filter((p) => !jaImpresso(p, impressos));
-  const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => (!soUrgentes || p.urgente) && (!soCategoria || p.categoria === soCategoria)), ordem);
+  const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => (!soUrgentes || p.urgente) && (!soCategoria || p.categoria === soCategoria) && (!soServico || grupoDoServico(p.tarefa) === soServico)), ordem);
   const naoImpressosNaTela = achados.filter((p) => naoImpressos.includes(p));
   const naTela = imprimindo ? achados.filter((p) => imprimindo.includes(p.codigo)) : achados;
   const impressoEm = (p: (typeof achados)[number]) => (jaImpresso(p, impressos) ? impressos[p.codigo] : undefined);
-  const filtrando = soUrgentes || soNaoImpressos || soCategoria || de || ate;
+  const filtrando = soUrgentes || soNaoImpressos || soCategoria || soServico || de || ate;
+  const servicos = [...new Set(base.map((p) => grupoDoServico(p.tarefa)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   // Título da mensagem do WhatsApp conforme os filtros: "NCs urgentes", "NCs recorrentes", "NCs urgentes de projeto"…
-  const titulo = soUrgentes || soCategoria ? `NCs${soUrgentes ? " urgentes" : ""}${soCategoria ? (soCategoria === "recorrente" ? " recorrentes" : " de projeto") : ""}` : "NCs do dia";
+  const titulo =
+    soUrgentes || soCategoria || soServico
+      ? `NCs${soUrgentes ? " urgentes" : ""}${soCategoria ? (soCategoria === "recorrente" ? " recorrentes" : " de projeto") : ""}${soServico ? ` — ${soServico}` : ""}`
+      : "NCs do dia";
 
   async function resumirTodos() {
     setAviso("");
@@ -70,6 +76,7 @@ export default function Cards() {
     setSoUrgentes(false);
     setSoNaoImpressos(false);
     setSoCategoria(null);
+    setSoServico("");
     setDe("");
     setAte("");
   }
@@ -93,6 +100,15 @@ export default function Cards() {
               {c === "recorrente" ? "Recorrentes" : "Projetos"} <span className="conta">{base.filter((p) => p.categoria === c).length}</span>
             </Botao>
           ))}
+          <span className="periodo">
+            <label htmlFor="servico">Serviço</label>
+            <select id="servico" value={soServico} onChange={(e) => setSoServico(e.target.value)}>
+              <option value="">Todos</option>
+              {servicos.map((s) => (
+                <option key={s} value={s}>{s} ({base.filter((p) => grupoDoServico(p.tarefa) === s).length})</option>
+              ))}
+            </select>
+          </span>
           <span className="periodo">
             <label htmlFor="de">NC de</label>
             <input id="de" type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />

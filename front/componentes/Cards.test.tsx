@@ -91,6 +91,18 @@ describe("<Cards/> urgentes para o grupo", () => {
     expect(escrever.mock.calls[0][0]).toMatch(/^📋 \*NCs de projeto — /);
   });
 
+  it("Serviço filtra pelo grupo (elétrica junta chumbamento e tubulações), e o WhatsApp leva o nome dele", async () => {
+    const escrever = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
+    vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [{ ...pacotes[0], tarefa: "Instalações elétricas" }, pacotes[1]] })));
+    abrir();
+    fireEvent.change(await screen.findByLabelText("Serviço"), { target: { value: "Elétrica" } });
+    expect(cards()).toEqual(["Pacote 100001"]);
+    fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
+    await screen.findByText(/cole no grupo/);
+    expect(escrever.mock.calls[0][0]).toMatch(/^📋 \*NCs — Elétrica — /);
+  });
+
   it("Só urgentes filtra os cards, e o WhatsApp copia só eles", async () => {
     const escrever = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
