@@ -6,8 +6,8 @@ import { pacoteVisao } from "@/front/testes/visao";
 import GerenciarNcs from "./GerenciarNcs";
 
 const RESOLVIDAS = [
-  { codigo: "100001", tarefa: "Alvenaria", bloco: "Bloco 1", pavimento: "3º PAV.", saiu: false, ncs: [{ id: "9001", item: "Esquadro", descricao: "esquadro incompatível", sublocal: "AP 01", por: "importação" }] },
-  { codigo: "100002", tarefa: "Reboco", bloco: "Bloco 2", pavimento: "TÉRREO", saiu: true, ncs: [{ id: "9102", item: "Limpeza", descricao: "entulho", sublocal: "Apto 4", por: "Ana" }] },
+  { codigo: "100001", tarefa: "Alvenaria", bloco: "Bloco 1", pavimento: "3º PAV." },
+  { codigo: "100002", tarefa: "Reboco", bloco: "Bloco 2", pavimento: "TÉRREO" },
 ];
 const abrir = (papel: "equipe" | "dono") => {
   const f = vi.fn(async (url: string) =>
@@ -38,16 +38,15 @@ describe("<GerenciarNcs/>", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("R23: Resolvidas lista os cards resumidos, avisando quando sai o card inteiro", async () => {
+  it("R23: Concluídos lista só os pacotes inteiros, resumidos, com link para a ficha", async () => {
     const f = abrir("equipe");
-    fireEvent.click(screen.getByRole("button", { name: "Resolvidas" }));
-    const janela = screen.getByRole("dialog", { name: "Resolvidas" });
+    fireEvent.click(screen.getByRole("button", { name: "Concluídos" }));
+    const janela = screen.getByRole("dialog", { name: "Pacotes concluídos" });
     const cards = await within(janela).findAllByRole("article");
     expect(f).toHaveBeenCalledWith("/api/pacotes/resolvidas", expect.anything());
     expect(cards.map((c) => c.getAttribute("aria-label"))).toEqual(["Pacote 100001", "Pacote 100002"]);
-    expect(cards[0].textContent).toMatch(/AP 01.*esquadro incompatível.*planilha/);
-    expect(cards[1].textContent).toMatch(/Tirar o card inteiro/);
-    expect(cards[1].textContent).toMatch(/entulho.*Ana/);
+    expect(cards[0].textContent).toMatch(/Bloco 1 · 3º PAV\..*Alvenaria · 100001/);
     expect(within(cards[0]).getByRole("link").getAttribute("href")).toBe("/cards/100001");
+    expect(within(janela).queryAllByRole("listitem")).toHaveLength(0);
   });
 });

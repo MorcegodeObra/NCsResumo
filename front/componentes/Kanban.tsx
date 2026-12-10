@@ -16,7 +16,7 @@ import Botao from "./ui/Botao";
 import { estadoDaCarga } from "./ui/Estado";
 import type { Categoria, Coluna, PacoteVisao, Papel } from "@/compartilhado/dominio/tipos";
 
-/** Colunas do quadro: Aberto, Corrigido e as categorias (specs/006). Os concluídos saem do quadro; os recentes ficam em Resolvidas, na página Cards. */
+/** Colunas do quadro: Aberto, Corrigido e as categorias (specs/006). Os concluídos saem do quadro; os recentes ficam em Concluídos, na página Cards. */
 type ColunaQuadro = Exclude<Coluna, "concluido"> | Categoria;
 const NOME_QUADRO: Record<ColunaQuadro, string> = { aberto: NOME_COLUNA.aberto, corrigido: NOME_COLUNA.corrigido, recorrente: "Recorrentes", projeto: "Projetos" };
 const ehCategoria = (c: ColunaQuadro): c is Categoria => c === "recorrente" || c === "projeto";

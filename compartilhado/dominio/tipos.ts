@@ -75,14 +75,12 @@ export interface PacoteVisao {
   resolucao: string;
 }
 
-/** Card com NC resolvida desde a penúltima importação, para tirar do quadro (specs/008 R23). */
+/** Pacote inteiro concluído desde a penúltima importação, para tirar do quadro (specs/008 R23). */
 export interface PacoteResolvido {
   codigo: string;
   tarefa: string;
   bloco: string;
   pavimento: string;
-  saiu: boolean; // o card inteiro: saiu da planilha ou foi concluído pelo dono
-  ncs: { id: string; item: string; descricao: string; sublocal: string; por: string }[];
 }
 
 export const idsAbertas = (p: PacoteVisao) => p.ncs.filter((n) => n.situacao === "aberta").map((n) => n.id);

@@ -327,10 +327,8 @@ h1 img { vertical-align:middle; margin-right:6px; }
 .janela::backdrop { background:#0006; }
 .janela > .cabeca { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
 .janela > .cabeca h2 { margin:0; }
-/* Resolvidas: cards resumidos para tirar do quadro (R23) */
+/* Concluídos: pacotes inteiros, resumidos, para tirar do quadro (R23) */
 .resolvidas { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
 .resolvido { display:flex; flex-direction:column; gap:4px; padding:10px 12px; background:#fff; border:1px solid var(--borda); border-left:5px solid #2e7d32; border-radius:10px; overflow-wrap:anywhere; }
 .resolvido h3 { margin:0; font-size:14px; }
-.resolvido p, .resolvido ul { margin:0; font-size:13px; }
-.resolvido ul { padding-left:16px; }
-.resolvido .selo { align-self:flex-start; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; background:#2e7d32; color:#fff; }
+.resolvido p { margin:0; font-size:13px; }

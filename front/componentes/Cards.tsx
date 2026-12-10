@@ -52,7 +52,7 @@ export default function Cards() {
   const estado = estadoDaCarga(erro, !!pacotes, "Carregando os cards…");
   if (estado || !pacotes) return estado;
 
-  // As concluídas aparecem em Resolvidas; as arquivadas, no Arquivo.
+  // Os concluídos aparecem em Concluídos; as arquivadas, no Arquivo.
   const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, de, ate)), busca);
   const naoImpressos = base.filter((p) => !jaImpresso(p, impressos));
   const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => (!soUrgentes || p.urgente) && (!soCategoria || p.categoria === soCategoria) && (!soServico || grupoDoServico(p.tarefa) === soServico)), ordem);
