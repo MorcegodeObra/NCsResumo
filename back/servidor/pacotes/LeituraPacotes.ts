@@ -1,6 +1,6 @@
 import "server-only";
 import { montarVisao } from "@/back/dominio/visao";
-import type { CampoPacote, Categoria, EventoVisao, LinhaCard, PacoteVisao } from "@/compartilhado/dominio/tipos";
+import type { CampoPacote, Categoria, EventoVisao, LinhaCard, PacoteResolvido, PacoteVisao } from "@/compartilhado/dominio/tipos";
 import type { Consultor } from "../banco";
 import { ErroHttp } from "../http";
 import { COLUNAS_NC, ISO_UTC, paraNC, type LinhaNC } from "./sql";
@@ -12,6 +12,21 @@ type LinhaPacote = {
   arquivado_em: string | null; arquivado_ncs: string[]; urgente: boolean; categoria: Categoria | null;
   ajustes: Partial<Record<CampoPacote, string>>;
 };
+
+// Eventos de resolução depois da penúltima importação (os dela ficam de fora), que ainda valem hoje.
+const RESOLVIDAS = `
+  WITH desde AS (SELECT coalesce((SELECT em FROM importacoes ORDER BY id DESC OFFSET 1 LIMIT 1), '-infinity') AS em)
+  SELECT e.codigo_pacote AS codigo, e.id_nc AS id, n.item, e.autor,
+    coalesce(n.ajustes->>'descricao', n.descricao) AS descricao, coalesce(n.ajustes->>'sublocal', n.sublocal) AS sublocal
+  FROM eventos e CROSS JOIN desde
+  JOIN pacotes p ON p.codigo = e.codigo_pacote
+  LEFT JOIN ncs n ON n.id = e.id_nc
+  WHERE e.em > desde.em AND (
+    (e.tipo = 'pacote_saiu' AND p.saiu_em IS NOT NULL)
+    OR (e.tipo = 'pacote_concluido' AND p.concluido_em IS NOT NULL)
+    OR (e.tipo = 'nc_situacao_mudou' AND e.detalhe->>'depois' <> 'aberta' AND n.id IS NOT NULL)
+    OR (e.tipo = 'nc_marcada' AND EXISTS (SELECT 1 FROM marcacoes m WHERE m.id_nc = e.id_nc)))
+  ORDER BY e.id DESC LIMIT 1000`;
 
 /** Monta a PacoteVisao a partir das tabelas (data-model.md). Só lê. */
 export class LeituraPacotes {
@@ -36,6 +51,21 @@ export class LeituraPacotes {
     );
     if (!evs.length) throw new ErroHttp(404, "Pacote não encontrado.");
     return evs;
+  }
+
+  /** Cards com NC resolvida desde a penúltima importação, o mais recente primeiro (specs/008 R23). */
+  async resolvidas(): Promise<PacoteResolvido[]> {
+    const evs = await this.db.consulta<{ codigo: string; id: string | null; item: string; descricao: string; sublocal: string; autor: string }>(RESOLVIDAS);
+    const visoes = new Map((await this.filtrar("WHERE codigo = ANY($1::text[])", [[...new Set(evs.map((e) => e.codigo))]])).map((v) => [v.codigo, v]));
+    const r = new Map<string, PacoteResolvido>();
+    for (const e of evs) {
+      const v = visoes.get(e.codigo)!;
+      if (!r.has(e.codigo)) r.set(e.codigo, { codigo: v.codigo, tarefa: v.tarefa, bloco: v.bloco, pavimento: v.pavimento, saiu: false, ncs: [] });
+      const p = r.get(e.codigo)!;
+      if (!e.id) p.saiu = true;
+      else if (!p.ncs.some((n) => n.id === e.id)) p.ncs.push({ id: e.id, item: e.item, descricao: e.descricao, sublocal: e.sublocal, por: e.autor });
+    }
+    return [...r.values()];
   }
 
   async filtrar(filtro = "", params: unknown[] = []): Promise<PacoteVisao[]> {

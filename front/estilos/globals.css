@@ -38,6 +38,7 @@ button, input, textarea { font: inherit; }
   .marca, .menu .quem { display:none; }
   .menu nav { flex-direction:row; justify-content:space-around; gap:0; }
   .menu nav a, .menu .sair { flex:1 1 0; min-width:0; flex-direction:column; gap:2px; padding:6px 2px; font-size:11px; margin:0; }
+  /* Mais (R19): no máximo 5 itens na barra; os outros sobem numa linha acima dela quando Mais abre */
   .recolhido .menu .rotulo { position:static; width:auto; height:auto; clip-path:none; }
 }
 
@@ -85,7 +86,9 @@ button, input, textarea { font: inherit; }
 .busca svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--cinza); }
 .busca input { width:100%; padding:9px 10px 9px 34px; border:1px solid #767676; border-radius:20px; background:#fff; }
 .abas { display:none; }
-.kanban { flex:1; min-height:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 340px); gap:14px; padding:14px; border-radius:14px; background:linear-gradient(135deg, #2f5d8c, #3d7ab8); overflow-x:auto; }
+.quadro-ncs { flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:14px; background:linear-gradient(135deg, #2f5d8c, #3d7ab8); }
+.quadro-ncs .erro { color:#fff; font-weight:700; }
+.kanban { flex:1; min-height:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 340px); gap:14px; overflow-x:auto; }
 .coluna { display:flex; flex-direction:column; min-width:0; min-height:0; padding:10px 4px 10px 10px; border-radius:12px; background:#ebecf0; border-top:5px solid #c94c4c; }
 .coluna.corrigido { border-top-color:#d4a017; }
 .coluna.concluido { border-top-color:#3c9a5a; }
@@ -106,7 +109,8 @@ button, input, textarea { font: inherit; }
   .aba span { font-weight:400; color:var(--cinza); }
   .aba[aria-pressed="true"] { background:var(--escuro); color:#fff; border-color:var(--escuro); }
   .aba[aria-pressed="true"] span { color:#dfe7f3; }
-  .kanban { display:flex; padding:8px; overflow:hidden; }
+  .quadro-ncs { padding:8px; gap:8px; }
+  .kanban { display:flex; overflow:hidden; }
   .coluna { flex:1; }
   .coluna:not(.ativa) { display:none; }
 }
@@ -241,7 +245,7 @@ a.botao { color:inherit; text-decoration:none; }
   .barra-kanban { display:none; }
   h1, .coluna > h2, .cartao.concluido, .no-print { display:none !important; }
   .so-impressao { display:block; }
-  .kanban, .coluna, .cards { display:block; max-height:none; overflow:visible; padding:0; background:none; }
+  .quadro-ncs, .kanban, .coluna, .cards { display:block; max-height:none; overflow:visible; padding:0; background:none; }
   .enxuto.concluido { display:none; }
   .ficha { display:none; } /* a ficha imprime o card padrão (PaginaFicha) */
   .grade { display:block; columns:2; column-gap:5mm; padding:0 1px; }
@@ -279,3 +283,52 @@ h1 img { vertical-align:middle; margin-right:6px; }
 @keyframes surgir { from { opacity:0; transform:translate(-50%, 8px); } }
 @media (max-width: 800px) { .toast { bottom:84px; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation:none; } }
+
+/* Agenda (specs/008) */
+.agenda { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+.lancar { display:flex; flex-direction:column; gap:10px; padding:14px; background:#fff; border:1px solid var(--borda); border-radius:10px; }
+.lancar label { font-weight:700; color:var(--escuro); }
+.lancar .linha { display:flex; gap:8px; }
+.lancar .linha input { flex:1; min-width:0; padding:10px; border:1px solid var(--borda); border-radius:8px; font-size:16px; }
+.entendi { display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-left:5px solid #2e7d32; background:#f3faf3; border-radius:6px; }
+.entendi.desfeita { border-left-color:var(--cinza); background:#f4f4f4; }
+.aviso-agenda { display:flex; flex-direction:column; gap:6px; align-items:flex-start; padding:10px 12px; border-left:5px solid #e4572e; background:#fff1ec; border-radius:6px; }
+.aviso-agenda p, .aviso-agenda ul { margin:0; }
+.acoes { display:flex; flex-wrap:wrap; gap:6px; }
+.form-horario { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:6px 10px; align-items:center; }
+.form-horario input, .form-horario select { min-width:0; padding:8px; border:1px solid var(--borda); border-radius:8px; font-size:16px; }
+.form-horario .acoes { grid-column:1 / -1; }
+.abas-agenda { display:flex; gap:6px; }
+.abas-agenda .aba { flex:1; padding:8px 4px; border:1px solid var(--borda); border-radius:20px; background:#fff; cursor:pointer; font-weight:700; color:var(--escuro); }
+.abas-agenda .aba[aria-pressed="true"] { background:var(--escuro); color:#fff; border-color:var(--escuro); }
+.dia .cabeca { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.dia h2 { margin:0; }
+.dia h2::first-letter { text-transform:uppercase; }
+.tarefas { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:8px; }
+/* Cartão da agenda: a cor da borda diz a base; A fazer pede atenção (specs/008 R24) */
+.tarefa { display:flex; flex-direction:column; gap:6px; padding:10px 12px; background:#fff; border:1px solid var(--borda); border-left:5px solid var(--azul-t); border-radius:10px; box-shadow:0 1px 2px #0000000f; overflow-wrap:anywhere; }
+.tarefa.fiscalizacoes { border-left-color:var(--roxo-t); }
+.tarefa h3 { margin:0; font-size:15px; }
+.tarefa p { margin:0; font-size:13px; }
+.tarefa.a-fazer { border-left-color:#e4572e; background:#fffaf7; }
+.tarefa .status { font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; background:#eee; color:#333; white-space:nowrap; }
+.tarefa.a-fazer .status { background:#e4572e; color:#fff; }
+.turno { margin-top:12px; }
+.turno h3 { display:flex; align-items:center; gap:6px; margin:0; padding-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--cinza); border-bottom:1px solid var(--borda); }
+.turno h3 .conta { margin-left:auto; font-size:12px; }
+.turno.manha h3 svg { color:#d98a00; }
+.turno.tarde h3 svg { color:#e4572e; }
+/* Atalhos do kanban para os sistemas (R21) */
+.atalhos { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+/* Janela (popup) por cima da página (R22) */
+.janela { width:min(900px, 96vw); max-height:90vh; padding:16px; border:0; border-radius:12px; box-shadow:0 10px 40px #0005; }
+.janela::backdrop { background:#0006; }
+.janela > .cabeca { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.janela > .cabeca h2 { margin:0; }
+/* Resolvidas: cards resumidos para tirar do quadro (R23) */
+.resolvidas { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
+.resolvido { display:flex; flex-direction:column; gap:4px; padding:10px 12px; background:#fff; border:1px solid var(--borda); border-left:5px solid #2e7d32; border-radius:10px; overflow-wrap:anywhere; }
+.resolvido h3 { margin:0; font-size:14px; }
+.resolvido p, .resolvido ul { margin:0; font-size:13px; }
+.resolvido ul { padding-left:16px; }
+.resolvido .selo { align-self:flex-start; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; background:#2e7d32; color:#fff; }

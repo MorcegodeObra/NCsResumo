@@ -114,6 +114,16 @@ describe("<Kanban/>", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
+  it("R21: atalhos para os sistemas; a equipe não vê a Agenda", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes })));
+    abrir("dono");
+    const atalhos = await screen.findByRole("navigation", { name: "Sistemas" });
+    expect(within(atalhos).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Gerenciar NCs", "/cards"], ["Agenda", "/agenda"]]);
+    cleanup();
+    abrir("equipe");
+    expect(within(await screen.findByRole("navigation", { name: "Sistemas" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Gerenciar NCs"]);
+  });
+
   it("sem pacotes, leva para a importação", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pacotes: [] })));
     abrir();

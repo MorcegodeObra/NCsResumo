@@ -15,6 +15,8 @@ export interface Pedido {
   servicos: Servicos;
   codigo(): Promise<string>;
   idNc(): Promise<string>;
+  /** Parâmetros crus da URL, para a rota validar. */
+  params: Promise<any>;
   corpo(limite?: number, mensagem?: string): Promise<any>;
 }
 
@@ -36,6 +38,7 @@ export function rota(papelMinimo: Papel, fazer: (p: Pedido) => Promise<unknown>)
         },
         codigo: () => codigoDaRota(ctx),
         idNc: () => idNcDaRota(ctx),
+        params: ctx.params,
         corpo: (limite, mensagem) => lerCorpo(req, limite, mensagem),
       });
       return r instanceof Response ? r : NextResponse.json(r);

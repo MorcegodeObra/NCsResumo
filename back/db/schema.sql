@@ -79,3 +79,14 @@ CREATE TABLE IF NOT EXISTS importacoes (
   em        timestamptz NOT NULL DEFAULT now(),
   contagens jsonb NOT NULL
 );
+
+-- (e) controle de envio da agenda; as tarefas ficam no Notion (specs/008)
+CREATE TABLE IF NOT EXISTS agenda_lancamentos (
+  id        uuid PRIMARY KEY,
+  titulo    text NOT NULL,
+  base      text NOT NULL CHECK (base IN ('fiscalizacoes', 'administrativas')),
+  inicio    timestamptz NOT NULL,
+  fim       timestamptz NOT NULL,
+  pagina_id text,
+  em        timestamptz NOT NULL DEFAULT now()
+);

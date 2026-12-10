@@ -3,8 +3,8 @@ import Moldura from "@/front/componentes/Moldura";
 import "@/front/estilos/globals.css";
 
 export const metadata: Metadata = {
-  title: "NC Resumo",
-  description: "Resumo das não conformidades das fichas FVS e de fiscalização",
+  title: "App Obra",
+  description: "Agenda, NCs e acompanhamento da obra",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

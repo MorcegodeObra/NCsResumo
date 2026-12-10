@@ -1,0 +1,106 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { fetchAgenda, patches, tarefa } from "@/front/testes/agenda";
+import Hoje from "./Hoje";
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-10T10:30:00-03:00"));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const GRAUTE = tarefa({ pagina: "pag-2", base: "fiscalizacoes", titulo: "Graute bloco 8", status: "Agendada", inicio: "2026-12-10T08:00:00-03:00", fim: "2026-12-10T09:15:00-03:00", duracao: 75 });
+const FICHA = tarefa();
+
+describe("<Hoje/>", () => {
+  it("R16: lista as duas bases de hoje por horário, com o status", async () => {
+    const f = fetchAgenda(() => [GRAUTE, FICHA]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    const itens = await screen.findAllByRole("listitem");
+    expect(itens.map((li) => within(li).getByRole("heading").textContent)).toEqual(["Graute bloco 8", "Montar ficha do bloco 3"]);
+    expect(itens[0].textContent).toMatch(/08:00–09:15.*Fiscalizações.*Agendada/);
+    expect(f.mock.calls[0][0]).toBe("/api/agenda?de=2026-12-10&ate=2026-12-10");
+  });
+
+  it("R24: separa Manhã, Tarde e Dia todo, sem grupo vazio", async () => {
+    const VISTORIA = tarefa({ pagina: "pag-3", titulo: "Vistoria", inicio: "2026-12-10", fim: null, duracao: null });
+    fetchAgenda(() => [GRAUTE, FICHA, VISTORIA]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    const titulos = async (turno: string) => within(await screen.findByRole("region", { name: turno })).getAllByRole("listitem").map((li) => within(li).getByRole("heading").textContent);
+    expect(await titulos("Manhã")).toEqual(["Graute bloco 8"]);
+    expect(await titulos("Tarde")).toEqual(["Montar ficha do bloco 3"]);
+    expect(await titulos("Dia todo")).toEqual(["Vistoria"]);
+    cleanup();
+    fetchAgenda(() => [GRAUTE]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    await screen.findByRole("region", { name: "Manhã" });
+    expect(screen.queryByRole("region", { name: "Tarde" })).toBeNull();
+  });
+
+  it("Atualizar mostra que está lendo até o Notion responder", async () => {
+    let soltar!: (r: Response) => void;
+    const lista = () => new Response(JSON.stringify({ tarefas: [FICHA] }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(lista()).mockReturnValueOnce(new Promise<Response>((ok) => (soltar = ok))));
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Atualizar" }));
+    expect(await screen.findByRole("button", { name: "Atualizando…" })).toBeTruthy();
+    soltar(lista());
+    expect(await screen.findByRole("button", { name: "Atualizar" })).toBeTruthy();
+  });
+
+  it("enquanto grava no Notion, avisa na tela", async () => {
+    let soltar!: () => void;
+    fetchAgenda(() => [FICHA], (c) => new Promise((ok) => (soltar = () => ok({ tarefa: tarefa({ status: "Concluída", ...c }) }))));
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir Montar ficha do bloco 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect((await screen.findByRole("status")).textContent).toMatch(/Falando com o Notion/);
+    soltar();
+    await vi.waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+  });
+
+  it("concluir fiscalização: sugere a duração planejada e pede o resultado", async () => {
+    const f = fetchAgenda(() => [GRAUTE]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir Graute bloco 8" }));
+    expect((screen.getByLabelText("Tempo real (min)") as HTMLInputElement).value).toBe("75");
+    fireEvent.change(screen.getByLabelText("Tempo real (min)"), { target: { value: "80" } });
+    fireEvent.change(screen.getByLabelText("Resultado"), { target: { value: "Com ressalvas" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-2", { acao: "concluir", tempoReal: 80, resultado: "Com ressalvas" }]]));
+  });
+
+  it("concluir atividade administrativa não pede resultado", async () => {
+    const f = fetchAgenda(() => [FICHA]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir Montar ficha do bloco 3" }));
+    expect(screen.queryByLabelText("Resultado")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-1", { acao: "concluir", tempoReal: 30 }]]));
+  });
+
+  it("R17: Atualizar mostra o que mudou no Notion", async () => {
+    let inicio = "2026-12-10T15:15:00-03:00";
+    fetchAgenda(() => [tarefa({ inicio, fim: null })]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    expect(await screen.findByText(/15:15/)).toBeTruthy();
+    inicio = "2026-12-10T16:00:00-03:00";
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar" }));
+    expect(await screen.findByText(/16:00/)).toBeTruthy();
+  });
+
+  it("dia vazio e erro", async () => {
+    fetchAgenda(() => []);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    expect(await screen.findByText("Nada marcado para hoje.")).toBeTruthy();
+    cleanup();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ erro: "A agenda não está ligada ao Notion." }), { status: 503 })));
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    expect((await screen.findByRole("alert")).textContent).toBe("A agenda não está ligada ao Notion.");
+  });
+});

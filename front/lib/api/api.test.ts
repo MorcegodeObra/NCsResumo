@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ErroApi, http, importacaoApi, pacotesApi, sessaoApi } from ".";
+import { agendaApi, ErroApi, http, importacaoApi, pacotesApi, sessaoApi } from ".";
 
 const resposta = (status: number, corpo: unknown) =>
   new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json" } });
@@ -136,5 +136,27 @@ describe("ações no pacote", () => {
       "PUT /api/pacotes/1/urgencia",
     ]);
     expect(JSON.parse(f.mock.calls[4][1].body)).toEqual({ urgente: true });
+  });
+});
+
+describe("ApiAgenda", () => {
+  it("listar: GET /api/agenda com de e ate", async () => {
+    const f = mockFetch(resposta(200, { tarefas: [{ titulo: "T" }] }));
+    expect(await agendaApi.listar("2026-12-10", "2026-12-11")).toEqual([{ titulo: "T" }]);
+    expect(f.mock.calls[0][0]).toBe("/api/agenda?de=2026-12-10&ate=2026-12-11");
+  });
+
+  it("lancar: POST com o pedido; devolve a situação", async () => {
+    const f = mockFetch(resposta(200, { situacao: "conflito", proposta: {}, com: [] }));
+    expect(await agendaApi.lancar({ id: "u", texto: "reunião às 14h" })).toMatchObject({ situacao: "conflito" });
+    expect(f.mock.calls[0][0]).toBe("/api/agenda");
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ id: "u", texto: "reunião às 14h" });
+  });
+
+  it("mudar: PATCH /api/agenda/:pagina com a ação", async () => {
+    const f = mockFetch(resposta(200, { tarefa: { status: "Agendada" } }));
+    expect(await agendaApi.mudar("pag 1", { acao: "confirmar" })).toEqual({ tarefa: { status: "Agendada" } });
+    expect(f.mock.calls[0][0]).toBe("/api/agenda/pag%201");
+    expect(f.mock.calls[0][1].method).toBe("PATCH");
   });
 });

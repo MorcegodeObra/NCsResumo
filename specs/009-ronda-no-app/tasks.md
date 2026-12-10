@@ -1,0 +1,38 @@
+# Tarefas 009
+
+Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/api.md), [referencia/](referencia/). Teste primeiro.
+
+## Preparação
+
+- [ ] T001 [Gabriel] 008 em uso e aprovada
+- [ ] T002 [Gabriel] Aprovar a emenda 1.8.0 com `/speckit-constitution`
+- [ ] T003 Criar a branch `009-ronda-no-app` e apontar `.specify/feature.json`
+
+## Regras puras
+
+- [ ] T004 Teste e `compartilhado/obra/{tipos,catalogo}.ts`: 1.224 células, iguais às de `referencia/catalogo.json`
+- [ ] T005 Testes C1 a C8 e `compartilhado/obra/cadeia.ts`; um teste compara com `referencia/logica-cadeia.js` em 500 estados sorteados com semente fixa
+- [ ] T006 Testes e `back/dominio/ronda/ler-redis.ts`: três dígitos, formato novo, chave ausente com FVS padrão 0 e 1, e chave desconhecida
+
+## Servidor
+
+- [ ] T007 `ronda_celulas` e `ronda_eventos` em `back/db/schema.sql`
+- [ ] T008 Testes e `ServicoRonda`: mudar um campo, mesmo valor, contador até 9, célula ausente e dois campos ao mesmo tempo (R3, R8, R9)
+- [ ] T009 Testes e rotas de `contracts/api.md` (C10)
+- [ ] T010 Testes e `back/scripts/migrar-ronda.mjs`: simula por padrão, `--gravar`, recusa com chave desconhecida ou com uso real (R11). Conferir: backup vazio resulta em 260 células com FVS OK
+
+## Telas
+
+- [ ] T011 Testes e `front/lib/api/ApiRonda.ts`
+- [ ] T012 Testes e `Ronda.tsx`, `GrupoCelulas.tsx` e `Celula.tsx`: abas, totais, filtros, toque com volta em caso de erro e rótulo acessível em cada botão (R1 a R3, R5, R9, R10)
+- [ ] T013 Testes e `Liberados.tsx` (R4)
+- [ ] T014 Testes e `FolhaRonda.tsx`, com o CSS de impressão (R6)
+- [ ] T015 Testes e `front/lib/ronda/exportar.ts` (R7)
+- [ ] T016 `app/ronda/page.tsx` e Ronda no menu do dono, respeitando o limite de 5 itens no celular
+
+## Virada
+
+- [ ] T017 README e portões, um de cada vez
+- [ ] T018 [Gabriel] Migrar o esquema do Neon e publicar
+- [ ] T019 [Gabriel] Seguir o roteiro da virada do plano e conferir C9
+- [ ] T020 [Gabriel] Usar por uma semana e desligar o site antigo

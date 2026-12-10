@@ -13,6 +13,12 @@ describe("Banco", () => {
     await expect(banco.aplicarSchema()).resolves.toBeUndefined();
   });
 
+  it("agenda_lancamentos aceita só as duas bases", async () => {
+    const ins = "INSERT INTO agenda_lancamentos (id, titulo, base, inicio, fim) VALUES (gen_random_uuid(), 'T', $1, now(), now())";
+    await banco.consulta(ins, ["fiscalizacoes"]);
+    await expect(banco.consulta(ins, ["outra"])).rejects.toThrow();
+  });
+
   it("consulta com parâmetros", async () => {
     await banco.consulta(inserirPacote, pacote);
     const linhas = await banco.consulta<{ codigo: string }>("SELECT codigo FROM pacotes WHERE bloco = $1", ["Bloco 1"]);

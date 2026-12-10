@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { Archive, FileUp, KanbanSquare, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, Table2, type LucideIcon } from "lucide-react";
+import { CalendarClock, KanbanSquare, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 import Entrar from "./Entrar";
 import { http, sessaoApi } from "@/front/lib/api";
 import { apagarNome, lerNome } from "@/front/lib/nome";
@@ -12,12 +12,11 @@ export const ContextoPapel = createContext<Papel>("equipe");
 export const usePapel = () => useContext(ContextoPapel);
 
 const NOME_PAPEL: Record<Papel, string> = { equipe: "Equipe", dono: "Dono" };
+// No celular, a barra tem no máximo 5 itens contando o Sair (R19); a 009 acrescenta a Ronda.
 const PAGINAS: [href: string, nome: string, icone: LucideIcon, soDono?: boolean][] = [
   ["/", "Kanban", KanbanSquare],
   ["/cards", "Cards", LayoutGrid],
-  ["/tabela", "Tabela", Table2, true],
-  ["/arquivo", "Arquivo", Archive, true],
-  ["/importar", "Importar", FileUp],
+  ["/agenda", "Agenda", CalendarClock, true],
 ];
 const CHAVE_MENU = "nc-menu-recolhido";
 
@@ -55,10 +54,11 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
   if (!papel)
     return (
       <main className="centro">
-        <h1><img src="/icon.svg" alt="" width={28} height={28} /> NC Resumo</h1>
+        <h1><img src="/icon.svg" alt="" width={28} height={28} /> App Obra</h1>
         {papel === undefined ? <p className="cinza">Carregando…</p> : <Entrar onEntrou={setPapel} />}
       </main>
     );
+  const paginas = PAGINAS.filter(([, , , soDono]) => !soDono || papel === "dono");
   return (
     <div className={`app${recolhido ? " recolhido" : ""}`}>
       {/* No PC, menu lateral que recolhe; no celular, barra fixa embaixo (só CSS). */}
@@ -68,10 +68,10 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
             aria-label={recolhido ? "Abrir o menu" : "Recolher o menu"} title={recolhido ? "Abrir o menu" : "Recolher o menu"}>
             {recolhido ? <PanelLeftOpen aria-hidden size={20} /> : <PanelLeftClose aria-hidden size={20} />}
           </button>
-          <h1><img src="/icon.svg" alt="" width={28} height={28} /> NC Resumo</h1>
+          <h1><img src="/icon.svg" alt="" width={28} height={28} /> App Obra</h1>
         </div>
         <nav id="menu-paginas" aria-label="Páginas">
-          {PAGINAS.filter(([, , , soDono]) => !soDono || papel === "dono").map(([href, nome, Icone]) => (
+          {paginas.map(([href, nome, Icone]) => (
             <Link key={href} href={href} aria-current={atual === href ? "page" : undefined} title={nome}>
               <Icone aria-hidden size={20} />
               <span className="rotulo">{nome}</span>

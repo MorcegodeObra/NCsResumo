@@ -1,4 +1,4 @@
-import type { AjustesPacote, Categoria, EventoVisao, PacoteVisao } from "@/compartilhado/dominio/tipos";
+import type { AjustesPacote, Categoria, EventoVisao, PacoteResolvido, PacoteVisao } from "@/compartilhado/dominio/tipos";
 import { json, type ClienteHttp } from "./ClienteHttp";
 
 /** Leitura e ações no pacote. As que são só do dono o servidor recusa com 403 para a equipe. */
@@ -7,6 +7,10 @@ export class ApiPacotes {
 
   async listar(): Promise<PacoteVisao[]> {
     return (await this.http.chamar<{ pacotes: PacoteVisao[] }>("/api/pacotes")).pacotes;
+  }
+
+  async resolvidas(): Promise<PacoteResolvido[]> {
+    return (await this.http.chamar<{ pacotes: PacoteResolvido[] }>("/api/pacotes/resolvidas")).pacotes;
   }
 
   async historico(codigo: string): Promise<EventoVisao[]> {

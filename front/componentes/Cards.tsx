@@ -4,6 +4,7 @@ import { ArrowDownUp, DraftingCompass, Flame, PrinterCheck, Repeat, Search, Spar
 import CartaoPacote from "./CartaoPacote";
 import EscolherImpressao from "./EscolherImpressao";
 import Exportar from "./Exportar";
+import GerenciarNcs from "./GerenciarNcs";
 import { usePapel } from "./Moldura";
 import Botao from "./ui/Botao";
 import { estadoDaCarga } from "./ui/Estado";
@@ -51,7 +52,7 @@ export default function Cards() {
   const estado = estadoDaCarga(erro, !!pacotes, "Carregando os cards…");
   if (estado || !pacotes) return estado;
 
-  // As concluídas ficam no kanban e na tabela do dono; as arquivadas, no Arquivo.
+  // As concluídas aparecem em Resolvidas; as arquivadas, no Arquivo.
   const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, de, ate)), busca);
   const naoImpressos = base.filter((p) => !jaImpresso(p, impressos));
   const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => (!soUrgentes || p.urgente) && (!soCategoria || p.categoria === soCategoria) && (!soServico || grupoDoServico(p.tarefa) === soServico)), ordem);
@@ -83,6 +84,7 @@ export default function Cards() {
 
   return (
     <>
+      <GerenciarNcs aoMudar={trocar} />
       <div className="barra-kanban no-print">
         <div className="busca">
           <Search aria-hidden size={16} />

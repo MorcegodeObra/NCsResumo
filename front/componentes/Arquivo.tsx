@@ -11,23 +11,31 @@ import { usePacotes } from "@/front/lib/usePacotes";
 import { dataBR } from "@/compartilhado/dominio/datas";
 import type { PacoteVisao } from "@/compartilhado/dominio/tipos";
 
-/** O que não vai ser resolvido: cards arquivados e NCs arquivadas de cards que seguem no kanban. Só o dono. */
-export default function Arquivo() {
+/**
+ * O que não vai ser resolvido: cards arquivados e NCs arquivadas de cards que seguem no kanban. Só o dono.
+ * Abre numa janela da página Cards; `aoMudar` avisa a página do card desarquivado.
+ */
+export default function Arquivo({ aoMudar }: { aoMudar?: (p: PacoteVisao) => void }) {
   return (
     <SoDono>
-      <ArquivoDono />
+      <ArquivoDono aoMudar={aoMudar} />
     </SoDono>
   );
 }
 
-function ArquivoDono() {
+function ArquivoDono({ aoMudar }: { aoMudar?: (p: PacoteVisao) => void }) {
   const { pacotes, erro, trocar } = usePacotes();
   const acao = useAcao();
   const estado = estadoDaCarga(erro, !!pacotes, "Carregando o arquivo…");
   if (estado || !pacotes) return estado;
   const cards = pacotes.filter((p) => p.arquivadoEm);
   const soltas = pacotes.filter((p) => !p.arquivadoEm && p.arquivadas.length);
-  const fazer = (f: () => Promise<PacoteVisao>) => acao.fazer(async () => trocar(await f()));
+  const fazer = (f: () => Promise<PacoteVisao>) =>
+    acao.fazer(async () => {
+      const p = await f();
+      trocar(p);
+      aoMudar?.(p);
+    });
   const local = (p: PacoteVisao) => <Link href={`/cards/${p.codigo}`}>{p.bloco} · {p.pavimento} — {p.tarefa}</Link>;
   return (
     <div className="arquivo" aria-busy={acao.ocupado}>

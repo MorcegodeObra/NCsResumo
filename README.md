@@ -1,21 +1,35 @@
-# Resumo de NCs
+# App Obra
 
-Site para acompanhar as não conformidades (NCs) da obra a partir da planilha diária de inspeções.
+Site da obra: acompanha as não conformidades (NCs) a partir da planilha diária de inspeções e
+encaixa as tarefas do dono na agenda do Notion. Pode ser instalado no celular (abre na agenda).
 
 A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-resolucao-descricao/`,
-`specs/003-kanban-enxuto-edicao-impressao/`, `specs/004-ficha-conclusao-quadro/`, `specs/005-arquivo-urgencia-visual/` e `specs/006-recorrentes-projetos/`.
+`specs/003-kanban-enxuto-edicao-impressao/`, `specs/004-ficha-conclusao-quadro/`, `specs/005-arquivo-urgencia-visual/`, `specs/006-recorrentes-projetos/` e `specs/008-agenda-notion/`.
 
 ## Páginas
 
-- **Kanban** (`/`): quadro que cabe na tela, com o local e o serviço de cada card; clicar abre a ficha, e arrastar ou o botão move. Cada coluna mostra os 10 cards mais recentes, com os urgentes no topo, e **Ver mais** traz mais 10; a busca procura em todos. No celular, uma coluna por vez, em abas. Só o dono vê Concluído.
+- **Kanban** (`/`): a página inicial, painel das NCs e porta para os sistemas (atalhos **Gerenciar NCs** e, para o dono, **Agenda**). Quadro que cabe na tela, com o local e o serviço de cada card; clicar abre a ficha, e arrastar ou o botão move. Cada coluna mostra os 10 cards mais recentes, com os urgentes no topo, e **Ver mais** traz mais 10; a busca procura em todos. No celular, uma coluna por vez, em abas. Só o dono vê Concluído.
   As colunas **Recorrentes** e **Projetos** guardam os cards com essa categoria; arrastar para lá dá a categoria, e arrastar de volta para a coluna da situação tira.
 - **Cards** (`/cards`): cards de Aberto e Corrigido em tamanho fixo, com a possível resolução (até 3 linhas na tela), selo de categoria, busca, exportação e **Resumir todos**. A busca aceita vários termos em qualquer ordem (ex.: "alvenaria bloco 1"). A busca do kanban e a de Cards ficam guardadas no aparelho: voltar de uma ficha ou recarregar não as apaga. Enquanto uma mudança grava, a tela fica travada com um círculo girando; o Voltar da ficha volta para a tela de onde se veio. **Só urgentes** filtra os urgentes, e **Copiar para WhatsApp** copia a mensagem pronta para o grupo diário de NCs.
+  É também onde se gerencia as NCs: **Importar planilha**, **Resolvidas** (os cards com NC que a planilha concluiu ou corrigiu, ou que a equipe marcou, desde a penúltima importação, e os cards que saíram ou foram concluídos, resumidos para tirar do quadro; a lista vale até a próxima importação) e, só para o dono, o **Arquivo** numa janela: cards e NCs que não vão ser resolvidos, com **Desarquivar**.
 - **Ficha** (`/cards/<código>`): tudo de um pacote numa página: NCs, marcação, edição, possível resolução, histórico, impressão, IA, conclusão e exclusão.
-- **Tabela** (`/tabela`, só o dono): abertos, corrigidos e concluídos.
-- **Arquivo** (`/arquivo`, só o dono): cards e NCs que não vão ser resolvidos, com **Desarquivar**.
-- **Importar** (`/importar`): passo a passo e resultado da importação.
+- **Importar** (`/importar`, aberto pela página Cards): passo a passo e resultado da importação.
+- **Agenda** (`/agenda`, só o dono): o dono dita a tarefa (o microfone do teclado do celular serve) e
+  toca **Lançar**. O site entende o tipo e, se ditos, o dia, a hora e a duração; sem duração, usa o
+  tempo das tarefas parecidas já lançadas (com as correções do Alterar) ou, sem nenhuma, o tempo
+  padrão (`back/dominio/agenda/tempos.ts`), e mostra o tempo previsto para você alterar. A tarefa entra como **A fazer** no primeiro espaço
+  livre entre 8h e 17h, de segunda a sexta, fora do almoço, em **Fiscalizações** (campo) ou
+  **Atividades administrativas** (escritório). Hora dita com conflito ou fora da jornada só grava
+  depois de confirmar. **Alterar** e **Desfazer** corrigem o lançamento; se o Notion falhar, o texto
+  fica na tela com **Tentar de novo**, que não duplica a tarefa.
+  As abas **Hoje** e **Planejar** separam as tarefas em **Manhã**, **Tarde** e **Dia todo**.
+  A aba **Hoje** lista as duas bases por horário, com **Concluir** (tempo real e, em fiscalização, o
+  resultado). A aba **Planejar** mostra o próximo dia útil para confirmar, mover ou cancelar, e
+  **Ficou para trás** traz o que não foi concluído nos últimos 7 dias. Cancelar não apaga: tira a data
+  e anota em Observações. Mudanças feitas no Notion aparecem ao abrir ou ao tocar em **Atualizar**.
 
-O menu fica na lateral no computador (o botão do topo recolhe e a escolha fica salva) e numa barra embaixo no celular.
+O menu fica na lateral no computador (o botão do topo recolhe e a escolha fica salva) e numa barra embaixo no celular,
+com **Kanban**, **Cards** e, para o dono, **Agenda** (no máximo 5 itens contando o Sair).
 Ele mostra o nome, o papel e o botão **Sair**, que apaga a sessão e o nome guardado no aparelho.
 
 ## Importar a planilha
@@ -42,7 +56,7 @@ O dono também pode **Mover para Concluído** um pacote em Corrigido, e desfazer
 quando aparece NC nova ou alguma NC volta a ficar aberta. A equipe não recebe os pacotes concluídos.
 
 Só o dono **arquiva** (na ficha) o que não vai ser resolvido: o card inteiro ou NC por NC. O card arquivado sai do
-kanban, de `/cards`, da tabela, da exportação e da impressão, e volta sozinho se a planilha trouxer NC nova. A NC
+kanban, de `/cards`, da exportação e da impressão, e volta sozinho se a planilha trouxer NC nova. A NC
 arquivada sai do card e fica arquivada até o dono desfazer; card com todas as NCs arquivadas vai para o Arquivo. O
 dono também marca um card como **urgente**: o selo aparece para todos e o card sobe para o topo da coluna.
 
@@ -68,6 +82,11 @@ local, o prazo, a data real de correção e a situação e a data da inspeção 
 **Não saem** os nomes de inspetores e colaboradores (`Usuário Inspeção`, `Colaborador NC`), o
 endereço, as ações tomadas, nem os itens sem NC. Além disso vão o nome que a pessoa informou, para
 o histórico, e a possível resolução escrita pelo dono e as edições dos cards.
+
+Na agenda, saem do navegador o texto ditado, o identificador do lançamento e as mudanças da tarefa
+(horário, duração, tempo real e resultado). O servidor manda ao Notion o título, a data, a duração, o
+status, o resultado e a anotação do cancelamento, e guarda no Postgres só o controle de envio
+(`agenda_lancamentos`): o identificador, o título e o horário propostos e a página criada.
 
 ## Exportar
 
@@ -96,7 +115,7 @@ Há dois níveis, verificados no servidor:
 
 - **Equipe**: senha compartilhada (`SENHA_EQUIPE`). Antes da primeira mudança, a pessoa informa o
   nome, que vai para o histórico (não é conferido).
-- **Dono**: senha própria (`SENHA_DONO`), que libera também a IA, a conclusão, a tabela e a exclusão definitiva.
+- **Dono**: senha própria (`SENHA_DONO`), que libera também a IA, a conclusão, o arquivo e a exclusão definitiva.
 
 A sessão fica num cookie assinado com `SEGREDO_SESSAO` e dura 12 horas. Se alguma dessas três
 variáveis faltar, se o segredo tiver menos de 32 caracteres ou se as duas senhas forem iguais,
@@ -123,6 +142,7 @@ npm test                     # testes (Vitest)
 | `LLM_API_KEY` | Chave da IA do dono (opcional) |
 | `LLM_BASE_URL` | API compatível com a da OpenAI (opcional; padrão: Groq) |
 | `LLM_MODEL` | Modelo (opcional; padrão: `openai/gpt-oss-120b`) |
+| `NOTION_TOKEN` | Token da conexão interna **App Obra** do Notion, com acesso à página das bases (opcional: sem ele, só a agenda avisa que falta configurar) |
 
 No Vercel, crie o banco pelo marketplace (**Storage → Neon**) e ligue ao projeto: isso cria a
 `DATABASE_URL`. Rode `npm run db:migrar` com essa URL uma vez (e de novo sempre que o
