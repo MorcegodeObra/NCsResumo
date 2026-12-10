@@ -43,5 +43,5 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/](contracts/). Teste
 - [X] T027 Testes e `GET /api/pacotes/resolvidas` e o botão **Resolvidas** na página Cards (R23)
 - [X] T028 Testes e Manhã, Tarde e Dia todo em Hoje e Planejar, com o cartão novo (R24)
 - [X] T029 README e portões
-- [ ] T021 [Gabriel] Migrar o Neon (`npm run db:migrar`) **antes** do deploy, cadastrar `NOTION_TOKEN` no Vercel e publicar
+- [ ] T021 [Gabriel] Migrar o Neon (`npm run db:migrar`) **antes** do deploy, cadastrar `NOTION_TOKEN` no Vercel e publicar (migração feita em 10/12)
 - [ ] T022 [Gabriel] Conferir A1 a A10 no celular, com tarefas de teste, e usar por uma semana

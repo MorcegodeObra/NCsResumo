@@ -51,7 +51,7 @@ O dono dita o que precisa fazer, e o site encaixa a tarefa entre 8h e 17h no cal
 - **R21** O menu tem só **Kanban** (início, o painel das NCs), **Cards** (o gerenciamento das NCs) e **Agenda** (só o dono). O kanban tem atalhos para os sistemas: Cards e, para o dono, Agenda. O Apontamento entra com a 009.
 - **R22** A página **Tabela** sai do site. O **Arquivo** vira uma janela aberta pela página Cards (só o dono), e **Importar** passa a ser aberto pela página Cards.
 - **R23** A página Cards tem o botão **Resolvidas**: os cards com NC resolvida desde a penúltima importação (a que a planilha concluiu ou corrigiu, e a que a equipe marcou e continua marcada), e os cards que saíram da planilha ou foram concluídos pelo dono. Cada card aparece resumido, para tirar do quadro. A lista vale até a próxima importação.
-- **R24** Em **Hoje** e **Planejar**, as tarefas ficam separadas em **Manhã** (antes das 12h), **Tarde** e **Dia todo**, cada cartão com a hora em destaque.
+- **R24** Em **Hoje** e **Planejar**, as tarefas ficam em duas colunas lado a lado, **Manhã** (antes das 12h) e **Tarde**, e embaixo **Dia todo**, só quando houver tarefa sem hora.
 
 ## Tempos padrão
 

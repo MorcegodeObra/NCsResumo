@@ -27,7 +27,7 @@ describe("<Hoje/>", () => {
     expect(f.mock.calls[0][0]).toBe("/api/agenda?de=2026-12-10&ate=2026-12-10");
   });
 
-  it("R24: separa Manhã, Tarde e Dia todo, sem grupo vazio", async () => {
+  it("R24: Manhã e Tarde em colunas, sempre; Dia todo só quando houver", async () => {
     const VISTORIA = tarefa({ pagina: "pag-3", titulo: "Vistoria", inicio: "2026-12-10", fim: null, duracao: null });
     fetchAgenda(() => [GRAUTE, FICHA, VISTORIA]);
     render(<Hoje versao={0} aoMudar={() => {}} />);
@@ -39,7 +39,8 @@ describe("<Hoje/>", () => {
     fetchAgenda(() => [GRAUTE]);
     render(<Hoje versao={0} aoMudar={() => {}} />);
     await screen.findByRole("region", { name: "Manhã" });
-    expect(screen.queryByRole("region", { name: "Tarde" })).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Tarde" })).getByText("Nada à tarde.")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Dia todo" })).toBeNull();
   });
 
   it("Atualizar mostra que está lendo até o Notion responder", async () => {

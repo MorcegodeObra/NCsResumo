@@ -22,7 +22,7 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
   **Atividades administrativas** (escritório). Hora dita com conflito ou fora da jornada só grava
   depois de confirmar. **Alterar** e **Desfazer** corrigem o lançamento; se o Notion falhar, o texto
   fica na tela com **Tentar de novo**, que não duplica a tarefa.
-  As abas **Hoje** e **Planejar** separam as tarefas em **Manhã**, **Tarde** e **Dia todo**.
+  As abas **Hoje** e **Planejar** mostram **Manhã** e **Tarde** em duas colunas lado a lado e, embaixo, **Dia todo**.
   A aba **Hoje** lista as duas bases por horário, com **Concluir** (tempo real e, em fiscalização, o
   resultado). A aba **Planejar** mostra o próximo dia útil para confirmar, mover ou cancelar, e
   **Ficou para trás** traz o que não foi concluído nos últimos 7 dias. Cancelar não apaga: tira a data
