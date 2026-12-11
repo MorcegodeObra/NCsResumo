@@ -21,9 +21,9 @@ O que acontece numa parte aparece nas outras: NC corrigida vira sugestão de rec
 
 ### Sugestões na agenda
 
-- **R6** A agenda do dono ganha **Sugestões**, em dois grupos de até 10:
+- **R6** A agenda do dono ganha **Sugestões**, numa coluna ao lado das tarefas (no celular, embaixo), em dois grupos de até 10:
   - **Reconferir**: pacotes em Corrigido, um item por bloco e pavimento, pelo prazo mais próximo.
-  - **Fazer FVS**: células aguardando qualidade, das mais antigas para as mais novas.
+  - **Fazer FVS**: células da Ronda com a obra **em andamento ou pronta** e a FVS ainda **pendente ou não conforme**, das mais antigas para as mais novas (pedido do dono em 11/12/2026: "se está em andamento ou concluído e não tem FVS ou tem NC, fica disponível para pôr na agenda").
 - **R7** **Agendar** abre o lançamento preenchido. Se o horário encontrado passa do prazo, avisa.
 - **R8** O que já tem tarefa em aberto na agenda não é sugerido de novo. **Agora não** esconde a sugestão até o dia seguinte, só naquele aparelho.
 - **R9** A ficha do pacote e a célula da Ronda também têm **Agendar**, só para o dono.
