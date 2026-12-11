@@ -1,7 +1,7 @@
 "use client";
 import { useId } from "react";
 import { Moon, Sun, Sunrise } from "lucide-react";
-import type { Tarefa } from "@/compartilhado/agenda/tipos";
+import { FECHADAS, type Tarefa } from "@/compartilhado/agenda/tipos";
 import { turno, type Turno } from "@/front/lib/agenda";
 
 const TURNOS: [Turno, string, typeof Sun, string][] = [
@@ -17,7 +17,8 @@ export default function PorTurno({ tarefas, vazio, cartao }: { tarefas: Tarefa[]
   return (
     <div className="turnos">
       {TURNOS.map(([t, nome, Icone, nada]) => {
-        const ts = tarefas.filter((x) => turno(x) === t);
+        // pendentes em cima, fechadas embaixo (R27); o sort é estável e mantém a ordem por horário
+        const ts = tarefas.filter((x) => turno(x) === t).sort((a, b) => +FECHADAS.includes(a.status) - +FECHADAS.includes(b.status));
         if (t === "dia" && !ts.length) return null;
         return (
           <section key={t} className={`turno ${t}`} aria-labelledby={`${id}-${t}`}>

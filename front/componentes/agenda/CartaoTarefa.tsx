@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { NOME_BASE, RESULTADOS, type RespostaLancar, type Resultado, type Tarefa } from "@/compartilhado/agenda/tipos";
+import { FECHADAS, NOME_BASE, RESULTADOS, type RespostaLancar, type Resultado, type Tarefa } from "@/compartilhado/agenda/tipos";
 import { agendaApi } from "@/front/lib/api";
 import { quando } from "@/front/lib/agenda";
 import { useAcao } from "@/front/lib/useAcao";
@@ -32,7 +32,7 @@ export default function CartaoTarefa({ tarefa: t, acoes, aoMudar }: { tarefa: Ta
   const mover = (h: Horario, confirmarConflito = false) => mudar({ acao: "mover", inicio: h.inicio, duracao: h.duracao, ...(confirmarConflito ? { confirmarConflito } : {}) });
 
   return (
-    <li className={`tarefa ${t.base}${t.status === "A fazer" ? " a-fazer" : ""}`} aria-busy={acao.ocupado}>
+    <li className={`tarefa ${t.base}${t.status === "A fazer" ? " a-fazer" : ""}${t.status === "Cancelada" ? "" : FECHADAS.includes(t.status) ? " feita" : " pendente"}`} aria-busy={acao.ocupado}>
       <Trava ativa={acao.ocupado} texto="Falando com o Notion…" />
       <h3>{t.titulo}</h3>
       <p className="cinza">

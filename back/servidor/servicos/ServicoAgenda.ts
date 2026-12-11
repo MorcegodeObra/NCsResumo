@@ -1,7 +1,7 @@
 import "server-only";
-import type { PedidoLancar, PedidoMudar, Proposta, RespostaLancar, Tarefa } from "@/compartilhado/agenda/tipos";
+import { FECHADAS, type PedidoLancar, type PedidoMudar, type Proposta, type RespostaLancar, type Tarefa } from "@/compartilhado/agenda/tipos";
 import { dataBR, dataHoraBR } from "@/compartilhado/dominio/datas";
-import { conferir, encaixar, type Intervalo } from "@/back/dominio/agenda/encaixar";
+import { conferir, encaixar, horarioReal, type Intervalo } from "@/back/dominio/agenda/encaixar";
 import { DIA, deData, deIso, diaIso, paraIso } from "@/compartilhado/agenda/fuso";
 import { interpretar } from "@/back/dominio/agenda/interpretar";
 import { duracaoParecida } from "@/back/dominio/agenda/parecidas";
@@ -121,7 +121,11 @@ export class ServicoAgenda {
       case "concluir": {
         if (t.base === "fiscalizacoes" && !p.resultado) throw new ErroHttp(400, "Informe o resultado da fiscalização.");
         const status = p.resultado === "Com ressalvas" ? "Com ressalvas" : "Concluída";
-        return { tarefa: await this.agenda.mudar(t, { status, tempoReal: p.tempoReal, ...(t.base === "fiscalizacoes" ? { resultado: p.resultado } : {}) }) };
+        const agora = deData(this.agora());
+        const dia = diaIso(agora);
+        const fims = (await this.agenda.listar(dia, dia)).filter((o) => o.pagina !== t.pagina && FECHADAS.includes(o.status) && o.fim?.includes("T")).map((o) => deIso(o.fim!));
+        const h = horarioReal(agora, p.tempoReal, fims);
+        return { tarefa: await this.agenda.mudar(t, { status, tempoReal: p.tempoReal, inicio: paraIso(h.inicio), fim: paraIso(h.fim), ...(t.base === "fiscalizacoes" ? { resultado: p.resultado } : {}) }) };
       }
       case "mover": {
         const inicio = deIso(p.inicio);

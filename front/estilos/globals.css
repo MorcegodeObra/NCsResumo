@@ -263,7 +263,9 @@ a.botao { color:inherit; text-decoration:none; }
 /* /cards: filtros na barra (como o kanban) e, embaixo, o que sai na impressão */
 .filtros { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .filtros .conta { font-weight:400; color:var(--cinza); }
-.periodo { display:inline-flex; align-items:center; gap:6px; font-size:14px; }
+/* wrap: no celular, as duas datas lado a lado passavam da tela e o navegador encolhia a página toda */
+.periodo { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:14px; max-width:100%; }
+.periodo input, .periodo select { min-width:0; max-width:100%; }
 .periodo input { padding:7px 8px; border:1px solid #767676; border-radius:8px; background:#fff; }
 .barra-acoes { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:12px 0 16px; padding:10px 14px; background:#fff; border:1px solid var(--borda); border-left:5px solid var(--azul-t); border-radius:10px; }
 .barra-acoes > p:first-child { margin:0; flex:1 1 220px; }
@@ -310,12 +312,20 @@ h1 img { vertical-align:middle; margin-right:6px; }
 .tarefa.fiscalizacoes { border-left-color:var(--roxo-t); }
 .tarefa h3 { margin:0; font-size:15px; }
 .tarefa p { margin:0; font-size:13px; }
+/* Verde feita, vermelho pendente: mostra de longe o que falta (R26) */
+.tarefa.pendente { background:#fdf1f1; }
+.tarefa.pendente .status { background:#c62828; color:#fff; }
+.tarefa.feita { background:#eef7ee; }
+.tarefa.feita .status { background:#2e7d32; color:#fff; }
 .tarefa.a-fazer { border-left-color:#e4572e; background:#fffaf7; }
 .tarefa .status { font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; background:#eee; color:#333; white-space:nowrap; }
 .tarefa.a-fazer .status { background:#e4572e; color:#fff; }
 .turnos { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:12px; align-items:start; }
 .turno { min-width:0; padding:8px; border-radius:10px; background:#ebecf0; }
 .turno.dia { grid-column:1 / -1; }
+/* Coluna estreita (celular em pé): rótulo em cima do campo, senão não sobra lugar para digitar */
+.turno .form-horario { grid-template-columns:minmax(0, 1fr); }
+.turno .form-horario input, .turno .form-horario select { width:100%; }
 .turno h3 { display:flex; align-items:center; gap:6px; margin:0; padding-bottom:4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--cinza); border-bottom:1px solid var(--borda); }
 .turno h3 .conta { margin-left:auto; font-size:12px; }
 .turno.manha h3 svg { color:#d98a00; }

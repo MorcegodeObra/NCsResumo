@@ -43,6 +43,15 @@ describe("<Hoje/>", () => {
     expect(screen.queryByRole("region", { name: "Dia todo" })).toBeNull();
   });
 
+  it("R26/R27: pendentes em cima, feitas embaixo; verde para feita, vermelho para pendente", async () => {
+    const FEITA = tarefa({ pagina: "pag-4", titulo: "Reunião", status: "Concluída", inicio: "2026-12-10T07:00:00-03:00", fim: "2026-12-10T08:00:00-03:00" });
+    fetchAgenda(() => [FEITA, GRAUTE]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    const itens = within(await screen.findByRole("region", { name: "Manhã" })).getAllByRole("listitem");
+    expect(itens.map((li) => within(li).getByRole("heading").textContent)).toEqual(["Graute bloco 8", "Reunião"]);
+    expect(itens.map((li) => li.classList.contains("feita") ? "feita" : li.classList.contains("pendente") ? "pendente" : "")).toEqual(["pendente", "feita"]);
+  });
+
   it("Atualizar mostra que está lendo até o Notion responder", async () => {
     let soltar!: (r: Response) => void;
     const lista = () => new Response(JSON.stringify({ tarefas: [FICHA] }));
