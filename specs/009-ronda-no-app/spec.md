@@ -43,6 +43,8 @@ Na migração, Radier e Laje herdam o estado da concretagem; os outros serviços
 
 ## Migração
 
+> **11/12/2026:** o site antigo foi apagado e o backup se perdeu. Não haverá migração: a Ronda começa zerada. O roteiro (R11) fica no repositório, sem uso.
+
 - **R11** As marcações do Redis passam para o Postgres por um roteiro que o dono executa. Ele aceita os dois formatos, simula antes de gravar e mostra o que não reconheceu.
 - **R12** O site antigo fica no ar, só para consulta, até a conferência terminar. Depois da virada, ninguém marca nele.
 

@@ -43,5 +43,5 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 
 - [X] T017 README e portões, um de cada vez
 - [ ] T018 [Gabriel] Migrar o esquema do Neon e publicar
-- [ ] T019 [Gabriel] Seguir o roteiro da virada do plano e conferir C9
-- [ ] T020 [Gabriel] Usar por uma semana e desligar o site antigo
+- [X] T019 ~~Roteiro da virada~~ cancelada em 11/12/2026: o site antigo foi apagado e o backup se perdeu; a Ronda começa zerada e o dono marca tudo de novo
+- [ ] T020 [Gabriel] Usar por uma semana
