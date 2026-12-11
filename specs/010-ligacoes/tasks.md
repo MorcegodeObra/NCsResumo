@@ -11,7 +11,7 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 ## A mesma célula
 
 - [X] T004 Testes e `compartilhado/obra/mapa.ts`: uma tarefa fictícia para cada regra do contrato, os dois formatos de pavimento e os casos sem ligação (L2, L3)
-- [ ] T005 Colunas e tabela novas em `back/db/schema.sql` (colunas feitas; a tabela `agenda_ligacoes` entra com a T009)
+- [X] T005 Colunas e tabela novas em `back/db/schema.sql`
 - [X] T006 Testes e `tarefaCompleta` em `front/planilha/importar.ts`, `back/servidor/validar.ts` e `ServicoImportacao`: carga sem o campo mantém o valor gravado (R2, L7)
 - [X] T007 Testes e `celula` na `PacoteVisao`, com bloco e pavimento editados (R1, R3)
 
@@ -26,8 +26,8 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 
 ## Agenda
 
-- [ ] T009 Testes e ligação no `ServicoAgenda` e nas rotas: grava, encerra ao concluir ou cancelar, e reavalia o que mudou no Notion (R8, L5, L8)
-- [ ] T010 Testes e `back/dominio/sugestoes.ts`, `ServicoSugestoes` e a rota (R6, R8, L4)
+- [X] T009 Testes e ligação em `ServicoLigacoes` (envolve o `ServicoAgenda`, que ficou sem mudança) e nas rotas: grava, encerra ao concluir ou cancelar, e reavalia o que mudou no Notion (R8, L5, L8)
+- [X] T010 Testes e `back/dominio/sugestoes.ts`, `ServicoSugestoes` e a rota (R6, R8, L4)
 - [ ] T011 Testes e `Sugestoes.tsx`, com **Agendar**, aviso de prazo e **Agora não** (R6 a R8)
 - [ ] T012 Testes e **Agendar** na ficha e na célula, só para o dono (R9)
 - [ ] T013 Testes e pergunta da FVS ao concluir, com aviso se a Ronda falhar (R10, R11, L6)

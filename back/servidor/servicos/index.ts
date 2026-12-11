@@ -9,6 +9,7 @@ import { ServicoConclusao } from "./ServicoConclusao";
 import { ServicoEdicao } from "./ServicoEdicao";
 import { ServicoExclusao } from "./ServicoExclusao";
 import { ServicoImportacao } from "./ServicoImportacao";
+import { ServicoLigacoes } from "./ServicoLigacoes";
 import { ServicoMarcacoes } from "./ServicoMarcacoes";
 import { ServicoResumo } from "./ServicoResumo";
 import { ServicoRonda } from "./ServicoRonda";
@@ -24,7 +25,8 @@ export function servicos(banco: Banco = bancoProducao(), agenda: RepositorioAgen
     edicao: new ServicoEdicao(banco),
     resumo: new ServicoResumo(banco),
     exclusao: new ServicoExclusao(banco),
-    agenda: new ServicoAgenda(banco, agenda),
+    // A agenda das rotas é a ligada à Ronda e às NCs (specs/010); ela usa o ServicoAgenda por dentro.
+    agenda: new ServicoLigacoes(banco, new ServicoAgenda(banco, agenda), agenda, new ServicoRonda(banco), new LeituraPacotes(banco)),
     ronda: new ServicoRonda(banco),
   };
 }

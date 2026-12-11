@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cookie, prepararRotas, requisicao } from "@/back/testes/rotas";
 import { notionFicticio, paginaFicticia } from "@/back/testes/notion";
 import { GET, POST } from "./agenda";
+import { GET as SUGESTOES } from "./agendaSugestoes";
 import { PATCH } from "./agendaTarefa";
 
 let banco: Awaited<ReturnType<typeof prepararRotas>>;
@@ -61,6 +62,9 @@ describe("/api/agenda", () => {
     ["duração zero", { id: ID, texto: "x", duracao: 0 }],
     ["duração quebrada", { id: ID, texto: "x", duracao: 1.5 }],
     ["base desconhecida", { id: ID, texto: "x", base: "pessoal" }],
+    ["ligação com célula fora do catálogo", { id: ID, texto: "x", ligacao: { celula: { bloco: 1, pavimento: "Cobertura", servico: "Gás" } } }],
+    ["ligação com código que não é número", { id: ID, texto: "x", ligacao: { codigos: ["abc"] } }],
+    ["ligação vazia", { id: ID, texto: "x", ligacao: {} }],
   ])("POST 400: %s", async (_, corpo) => expect((await post(corpo)).status).toBe(400));
 
   it("POST lança e repetir não duplica", async () => {
@@ -75,10 +79,19 @@ describe("/api/agenda", () => {
     n.paginas.push(p);
     expect((await patch("nao-existe", { acao: "confirmar" })).status).toBe(404);
     expect((await patch("a.b", { acao: "confirmar" })).status).toBe(404);
-    for (const corpo of [{}, { acao: "apagar" }, { acao: "mover", inicio: "x", duracao: 30 }, { acao: "concluir", tempoReal: -1 }, { acao: "concluir", tempoReal: 10, resultado: "Ótimo" }, { acao: "concluir", tempoReal: 10, terminou: "25:00" }])
+    for (const corpo of [{}, { acao: "apagar" }, { acao: "mover", inicio: "x", duracao: 30 }, { acao: "concluir", tempoReal: -1 }, { acao: "concluir", tempoReal: 10, resultado: "Ótimo" }, { acao: "concluir", tempoReal: 10, terminou: "25:00" }, { acao: "concluir", tempoReal: 10, fvs: 3, autor: "Ana" }, { acao: "concluir", tempoReal: 10, fvs: 1 }])
       expect((await patch(p.id, corpo)).status, JSON.stringify(corpo)).toBe(400);
     const r = await patch(p.id, { acao: "confirmar" });
     expect(r.status).toBe(200);
     expect((await r.json()).tarefa.status).toBe("Agendada");
+  });
+
+  it("specs/010: POST grava a ligação; GET /sugestoes só para o dono", async () => {
+    const r = await post({ id: ID, texto: "FVS de Alvenaria no Bloco 3", base: "fiscalizacoes", ligacao: { celula: { bloco: 3, pavimento: "3º pav.", servico: "Alvenaria" } } });
+    expect((await r.json()).situacao).toBe("criada");
+    expect((await get("?de=2026-12-10&ate=2026-12-12").then((x) => x.json())).tarefas[0].ligacao).toEqual({ celula: { bloco: 3, pavimento: "3º pav.", servico: "Alvenaria" } });
+    expect((await SUGESTOES(requisicao("/api/agenda/sugestoes", { cookie: await cookie("equipe") }))).status).toBe(403);
+    const s = await SUGESTOES(requisicao("/api/agenda/sugestoes", { cookie: await cookie("dono") }));
+    expect(await s.json()).toEqual({ ncs: [], fvs: [] });
   });
 });

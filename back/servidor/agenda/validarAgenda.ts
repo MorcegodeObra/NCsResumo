@@ -1,5 +1,6 @@
 // Entrada das rotas da agenda (contracts/api.md): tudo validado e limitado antes de ir ao Notion.
-import { RESULTADOS, type BaseAgenda, type PedidoLancar, type PedidoMudar, type Resultado } from "@/compartilhado/agenda/tipos";
+import { RESULTADOS, type BaseAgenda, type Ligacao, type PedidoLancar, type PedidoMudar, type Resultado } from "@/compartilhado/agenda/tipos";
+import { noCatalogo } from "@/compartilhado/obra/catalogo";
 import { ErroHttp } from "../http";
 
 const invalido = (msg = "Pedido inválido.") => new ErroHttp(400, msg);
@@ -48,7 +49,22 @@ export function pedidoLancar(c: any): PedidoLancar {
     duracao: opcional(c.duracao, (v) => minutos(v, 1)),
     base: opcional(c.base, base),
     confirmarConflito: c.confirmarConflito === true,
+    ...(c.ligacao === undefined ? {} : { ligacao: ligacao(c.ligacao) }),
   };
+}
+
+/** Célula do catálogo ou códigos de pacote (specs/010); a ligação não muda NC nem Ronda. */
+function ligacao(v: any): Ligacao {
+  const c = v?.celula;
+  if (c !== undefined) {
+    const celula = { bloco: c?.bloco, pavimento: c?.pavimento, servico: c?.servico };
+    if (!noCatalogo(celula)) throw invalido("Célula da Ronda inválida.");
+    return { celula };
+  }
+  const codigos = v?.codigos;
+  if (!Array.isArray(codigos) || !codigos.length || codigos.length > 50 || !codigos.every((x) => typeof x === "string" && /^\d{1,20}$/.test(x)))
+    throw invalido("Pacotes da ligação inválidos.");
+  return { codigos };
 }
 
 export function pedidoMudar(c: any): PedidoMudar {
@@ -67,7 +83,10 @@ export function pedidoMudar(c: any): PedidoMudar {
         if (typeof v !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw invalido("Hora em que terminou inválida.");
         return v;
       });
-      return { acao: "concluir", tempoReal: minutos(c.tempoReal, 0), ...(terminou ? { terminou } : {}), resultado };
+      // FVS da célula ligada (specs/010 R10): 1 OK, 2 não conforme, com quem marcou
+      if (c.fvs !== undefined && ((c.fvs !== 1 && c.fvs !== 2) || typeof c.autor !== "string" || !c.autor.trim())) throw invalido("FVS inválida.");
+      const fvs = c.fvs === undefined ? {} : { fvs: c.fvs as 1 | 2, autor: c.autor.trim().slice(0, 60) };
+      return { acao: "concluir", tempoReal: minutos(c.tempoReal, 0), ...(terminou ? { terminou } : {}), resultado, ...fvs };
     }
     default:
       throw invalido();

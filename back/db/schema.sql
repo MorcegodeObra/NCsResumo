@@ -119,3 +119,14 @@ CREATE TABLE IF NOT EXISTS ronda_eventos (
   em        timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ronda_eventos_celula ON ronda_eventos (bloco, pavimento, servico, id DESC);
+
+-- (g) o que cada tarefa da agenda atende: célula da Ronda ou pacotes (specs/010)
+CREATE TABLE IF NOT EXISTS agenda_ligacoes (
+  pagina_id    text PRIMARY KEY,
+  bloco        smallint,
+  pavimento    text,
+  servico      text,
+  codigos      text[] NOT NULL DEFAULT '{}',
+  em           timestamptz NOT NULL DEFAULT now(),
+  encerrada_em timestamptz        -- concluída ou cancelada
+);
