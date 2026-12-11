@@ -1,11 +1,14 @@
 import "server-only";
-import { FECHADAS, type Ligacao, type PedidoLancar, type PedidoMudar, type RespostaLancar, type Sugestoes, type Tarefa } from "@/compartilhado/agenda/tipos";
+import { FECHADAS, type Sugestao, type Ligacao, type PedidoLancar, type PedidoMudar, type RespostaLancar, type Sugestoes, type Tarefa } from "@/compartilhado/agenda/tipos";
 import { sugerir } from "@/back/dominio/sugestoes";
+import { interpretar } from "@/back/dominio/agenda/interpretar";
+import { duracaoParecida } from "@/back/dominio/agenda/parecidas";
+import { deData } from "@/compartilhado/agenda/fuso";
 import type { Banco } from "../banco";
 import { ErroHttp } from "../http";
 import type { RepositorioAgenda } from "../agenda/RepositorioAgenda";
 import type { LeituraPacotes } from "../pacotes/LeituraPacotes";
-import type { ServicoAgenda } from "./ServicoAgenda";
+import { HISTORICO, type ServicoAgenda } from "./ServicoAgenda";
 import type { ServicoRonda } from "./ServicoRonda";
 
 type Linha = { pagina_id: string; bloco: number | null; pavimento: string | null; servico: string | null; codigos: string[] };
@@ -78,7 +81,16 @@ export class ServicoLigacoes {
       if (!t || FECHADAS.includes(t.status)) await this.encerrar(pagina_id);
     }
     const abertas = (await this.banco.consulta<Linha>(ABERTAS)).map(paraLigacao);
-    return sugerir(await this.leitura.listar(), await this.ronda.listar(), abertas);
+    const { ncs, fvs } = sugerir(await this.leitura.listar(), await this.ronda.listar(), abertas);
+    // Tempo previsto como no Lançar: a mediana das parecidas já lançadas ou, sem nenhuma, o tempo base.
+    const historico = await this.banco.consulta<{ titulo: string; duracao: number }>(HISTORICO);
+    const agora = deData(Date.now());
+    const prever = (s: Sugestao): Sugestao => {
+      const e = interpretar(s.texto, agora);
+      const p = duracaoParecida(e.titulo, historico);
+      return { ...s, previsao: p ?? { duracao: e.duracao, vezes: 0 } };
+    };
+    return { ncs: ncs.map(prever), fvs: fvs.map(prever) };
   }
 
   private encerrar(pagina: string) {

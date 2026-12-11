@@ -11,7 +11,7 @@ import { ErroHttp } from "../http";
 import type { RepositorioAgenda } from "../agenda/RepositorioAgenda";
 
 /** As últimas lançadas, com a duração em minutos (inclui as mudadas pelo Mover). */
-const HISTORICO = "SELECT titulo, (extract(epoch FROM fim - inicio) / 60)::int AS duracao FROM agenda_lancamentos WHERE pagina_id IS NOT NULL ORDER BY em DESC LIMIT 300";
+export const HISTORICO = "SELECT titulo, (extract(epoch FROM fim - inicio) / 60)::int AS duracao FROM agenda_lancamentos WHERE pagina_id IS NOT NULL ORDER BY em DESC LIMIT 300";
 type Ocupado = Intervalo & { tarefa: Tarefa };
 /** Só tarefa com hora ocupa; sem fim, ocupa 60 minutos (R9). Canceladas já não vêm do repositório. */
 const ocupados = (ts: Tarefa[], fora?: string): Ocupado[] =>

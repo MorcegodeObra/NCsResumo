@@ -35,7 +35,7 @@ it("dono: lançar em cima, Hoje aberto e Planejar a um toque", async () => {
   expect(await screen.findByRole("heading", { name: "Amanhã" })).toBeTruthy();
 });
 
-const NC = { texto: "Verificar NCs do Bloco 3 · 3º PAV. (Alvenaria)", prazo: "2026-12-11", ligacao: { codigos: ["100001"] } };
+const NC = { texto: "NCs Alvenaria · B3 3º pav", prazo: "2026-12-11", ligacao: { codigos: ["100001"] } };
 
 it("specs/010 R7: Agendar preenche o lançamento; lança com a ligação e avisa se passa do prazo", async () => {
   const f = fetchAgenda(() => [], undefined, { ncs: [NC], fvs: [] }, () => ({ situacao: "criada", tarefa: tarefa({ titulo: NC.texto, base: "fiscalizacoes", inicio: "2026-12-14T08:00:00-03:00", fim: "2026-12-14T08:45:00-03:00" }) }));

@@ -392,12 +392,19 @@ h1 img { vertical-align:middle; margin-right:6px; }
 .aberta { display:block; margin-top:2px; font-size:11px; color:var(--cinza); }
 /* Selo de NC da planilha na célula da Ronda (specs/010 R4) */
 .selo-nc { display:inline-block; padding:1px 8px; border-radius:10px; background:#fde8e8; color:#a4161a; font-size:12px; font-weight:700; text-decoration:none; }
-/* Agenda com a coluna de Sugestões ao lado; no celular, embaixo (specs/010 R6) */
-.agenda-colunas { display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:16px; align-items:start; }
-.sugestoes { padding:12px; background:#fff; border:1px solid var(--borda); border-radius:10px; }
+/* Agenda com a coluna de Sugestões ao lado, da altura das tarefas (pelo menos a da tela) e com rolagem;
+   contain:size faz a coluna não esticar a linha. No celular, um botão abre a lista numa janela (specs/010 R6). */
+.agenda-colunas { display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:16px; align-items:stretch; }
+.sugestoes { contain:size; min-height:calc(100dvh - 140px); display:flex; flex-direction:column; padding:12px; background:#fff; border:1px solid var(--borda); border-radius:10px; }
 .sugestoes h2 { margin:0 0 8px; font-size:18px; }
-.sugestoes h3 { margin:12px 0 6px; font-size:15px; }
-.sugestoes ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+.sugestoes-lista { flex:1; min-height:0; overflow-y:auto; }
+.sugestoes-lista h3 { margin:12px 0 6px; font-size:15px; }
+.sugestoes-lista ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
 .sugestao { display:flex; flex-direction:column; gap:4px; padding:8px; border:1px solid var(--borda); border-radius:8px; }
 .sugestao .acoes { display:flex; flex-wrap:wrap; gap:6px; }
-@media (max-width: 800px) { .agenda-colunas { grid-template-columns:minmax(0, 1fr); } }
+.so-celular { display:none; }
+@media (max-width: 800px) {
+  .agenda-colunas { grid-template-columns:minmax(0, 1fr); }
+  .so-computador { display:none; }
+  .so-celular { display:block; order:-1; }
+}

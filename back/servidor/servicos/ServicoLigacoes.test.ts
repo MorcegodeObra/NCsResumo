@@ -45,6 +45,16 @@ describe("ServicoLigacoes (specs/010)", () => {
     expect(await fvsSugeridas()).toEqual([CELULA]);
   });
 
+  it("cada sugestão traz o tempo previsto: a média das parecidas já lançadas ou o tempo base", async () => {
+    const [antes] = (await s.sugestoes()).fvs;
+    expect(antes.previsao).toEqual({ duracao: expect.any(Number), vezes: 0 });
+    await banco.consulta(
+      "INSERT INTO agenda_lancamentos (id, titulo, base, inicio, fim, pagina_id) VALUES ($1, 'FVS Alvenaria · B5 2º pav', 'fiscalizacoes', '2026-12-01T08:00:00-03:00', '2026-12-01T08:40:00-03:00', 'p-x')",
+      [id()],
+    );
+    expect((await s.sugestoes()).fvs[0].previsao).toEqual({ duracao: 40, vezes: 1 });
+  });
+
   it("L5: agendada, a sugestão some e a tarefa traz a ligação; cancelar a traz de volta", async () => {
     const t = await agendar("FVS de Alvenaria no Bloco 3, 3º pav.", { celula: CELULA });
     expect(await fvsSugeridas()).toEqual([]);

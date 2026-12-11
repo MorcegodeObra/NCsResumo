@@ -32,6 +32,8 @@ export interface Sugestao {
   texto: string;
   prazo: string | null; // aaaa-mm-dd
   ligacao: Ligacao;
+  /** Tempo previsto: mediana das parecidas já lançadas (vezes > 0) ou o tempo base (vezes = 0). */
+  previsao?: { duracao: number; vezes: number };
 }
 export interface Sugestoes {
   ncs: Sugestao[];

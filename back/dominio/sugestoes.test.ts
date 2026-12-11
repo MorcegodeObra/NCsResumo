@@ -17,9 +17,9 @@ describe("sugerir: NCs (specs/010 R6)", () => {
       pacoteVisao({ codigo: "4", bloco: "Bloco 9", pavimento: "TÉRREO", prazo: null }),
     ];
     expect(sugerir(pacotes, [], []).ncs).toEqual([
-      { texto: "Verificar NCs do Bloco 1 · TÉRREO (Alvenaria)", prazo: "2026-12-12", ligacao: { codigos: ["3"] } },
-      { texto: "Verificar NCs do Bloco 3 · 3º PAV. (Alvenaria, Elétrica)", prazo: "2026-12-15", ligacao: { codigos: ["1", "2"] } },
-      { texto: "Verificar NCs do Bloco 9 · TÉRREO (Alvenaria)", prazo: null, ligacao: { codigos: ["4"] } },
+      { texto: "NCs Alvenaria · B1 Térreo", prazo: "2026-12-12", ligacao: { codigos: ["3"] } },
+      { texto: "NCs Alvenaria e Elétrica · B3 3º pav", prazo: "2026-12-15", ligacao: { codigos: ["1", "2"] } },
+      { texto: "NCs Alvenaria · B9 Térreo", prazo: null, ligacao: { codigos: ["4"] } },
     ]);
   });
 
@@ -46,8 +46,8 @@ describe("sugerir: FVS (specs/010 R6)", () => {
     cs = com(cs, 2, "Térreo", "Alvenaria", { obra: 2, fvs: 1, mudouEm: "2026-11-01T10:00:00Z" }); // FVS OK: fica fora
     cs = com(cs, 4, "Térreo", "Alvenaria", { obra: 2, fvs: 2, mudouEm: "2026-11-01T10:00:00Z" }); // não conforme: fora
     expect(sugerir([], cs, []).fvs).toEqual([
-      { texto: "FVS de Radier no Bloco 1, Radier", prazo: null, ligacao: { celula: { bloco: 1, pavimento: "Radier", servico: "Radier" } } },
-      { texto: "FVS de Alvenaria no Bloco 3, 3º pav.", prazo: null, ligacao: { celula: { bloco: 3, pavimento: "3º pav.", servico: "Alvenaria" } } },
+      { texto: "FVS Radier · B1", prazo: null, ligacao: { celula: { bloco: 1, pavimento: "Radier", servico: "Radier" } } },
+      { texto: "FVS Alvenaria · B3 3º pav", prazo: null, ligacao: { celula: { bloco: 3, pavimento: "3º pav.", servico: "Alvenaria" } } },
     ]);
   });
 

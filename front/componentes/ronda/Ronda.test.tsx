@@ -151,6 +151,6 @@ describe("<Ronda/>", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Bloco 1 \d+$/ }));
     const link = screen.getByRole("link", { name: "Agendar FVS de Radier, Bloco 1, Radier" });
     const s = JSON.parse(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("agendar")!);
-    expect(s).toEqual({ texto: "FVS de Radier no Bloco 1, Radier", prazo: null, ligacao: { celula: { bloco: 1, pavimento: "Radier", servico: "Radier" } } });
+    expect(s).toEqual({ texto: "FVS Radier · B1", prazo: null, ligacao: { celula: { bloco: 1, pavimento: "Radier", servico: "Radier" } } });
   });
 });

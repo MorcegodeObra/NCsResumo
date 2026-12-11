@@ -144,7 +144,7 @@ describe("<Ficha/> — ações do dono", () => {
     render(<Ficha p={pacoteVisao({ bloco: "Bloco 3", pavimento: "3º PAV." })} papel="dono" />);
     const link = screen.getByRole("link", { name: "Agendar visita" });
     const s = JSON.parse(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("agendar")!);
-    expect(s).toEqual({ texto: "Verificar NCs do Bloco 3 · 3º PAV. (Alvenaria)", prazo: "2026-10-21", ligacao: { codigos: ["100001"] } });
+    expect(s).toEqual({ texto: "NCs Alvenaria · B3 3º pav", prazo: "2026-10-21", ligacao: { codigos: ["100001"] } });
     cleanup();
     render(<Ficha p={pacoteVisao()} />);
     expect(screen.queryByRole("link", { name: "Agendar visita" })).toBeNull();
