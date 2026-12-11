@@ -19,7 +19,7 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 - [X] T007 `ronda_celulas` e `ronda_eventos` em `back/db/schema.sql`
 - [X] T008 Testes e `ServicoRonda`: mudar um campo, mesmo valor, contador até 9, célula ausente e dois campos ao mesmo tempo (R3, R8, R9)
 - [X] T009 Testes e rotas de `contracts/api.md` (C10)
-- [ ] T010 Testes e `back/scripts/migrar-ronda.mjs`: simula por padrão, `--gravar`, recusa com chave desconhecida ou com uso real (R11). Conferir: backup vazio resulta em 260 células com FVS OK
+- [X] T010 Testes e `back/scripts/migrar-ronda.mjs`: simula por padrão, `--gravar`, recusa com chave desconhecida ou com uso real (R11). Conferir: backup vazio resulta em 260 células com FVS OK
 
 ## Telas
 

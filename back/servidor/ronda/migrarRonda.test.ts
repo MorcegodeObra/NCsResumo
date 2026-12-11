@@ -40,7 +40,7 @@ describe("migrarRonda (R11)", () => {
   it("o roteiro roda no Node e só simula sem --gravar, sem precisar do banco", () => {
     const pasta = mkdtempSync(join(tmpdir(), "ronda-"));
     writeFileSync(join(pasta, "backup.json"), JSON.stringify({ lixo: "1" }));
-    const saida = execFileSync("node", ["back/scripts/migrar-ronda.mjs", join(pasta, "backup.json")], { encoding: "utf8", env: { PATH: process.env.PATH } });
+    const saida = execFileSync("node", ["back/scripts/migrar-ronda.mjs", join(pasta, "backup.json")], { encoding: "utf8", env: { PATH: process.env.PATH, NODE_ENV: "test" } });
     expect(saida).toMatch(/Células com valor no backup: 0/);
     expect(saida).toMatch(/Padrões aplicados: 1224/);
     expect(saida).toMatch(/Chaves desconhecidas \(1\): lixo/);
