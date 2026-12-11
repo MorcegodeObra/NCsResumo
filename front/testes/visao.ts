@@ -15,6 +15,8 @@ export const pacoteVisao = (x: Partial<PacoteVisao> = {}): PacoteVisao => ({
   arquivadoEm: null,
   urgente: false,
   recenteEm: null,
+  abertoEm: null,
+  celula: null,
   categoria: null,
   arquivadas: [],
   resumoIA: false,

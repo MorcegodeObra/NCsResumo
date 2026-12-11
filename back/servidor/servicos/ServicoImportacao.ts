@@ -28,25 +28,29 @@ export class ServicoImportacao {
 
       const ps = carga.pacotes;
       await tx.consulta(
-        `INSERT INTO pacotes (codigo, tarefa, bloco, pavimento, equipes)
-         SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[])
+        // Sem tarefaCompleta (aba aberta antes da 010), fica a já gravada.
+        `INSERT INTO pacotes (codigo, tarefa, bloco, pavimento, equipes, tarefa_completa)
+         SELECT c, t, b, p, e, coalesce(tc, '') FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[]) AS x(c, t, b, p, e, tc)
          ON CONFLICT (codigo) DO UPDATE SET tarefa = excluded.tarefa, bloco = excluded.bloco,
-           pavimento = excluded.pavimento, equipes = excluded.equipes, saiu_em = NULL, atualizado_em = now()`,
-        [ps.map((p) => p.codigo), ps.map((p) => p.tarefa), ps.map((p) => p.bloco), ps.map((p) => p.pavimento), ps.map((p) => p.equipes)],
+           pavimento = excluded.pavimento, equipes = excluded.equipes, saiu_em = NULL, atualizado_em = now(),
+           tarefa_completa = CASE WHEN excluded.tarefa_completa = '' THEN pacotes.tarefa_completa ELSE excluded.tarefa_completa END`,
+        [ps.map((p) => p.codigo), ps.map((p) => p.tarefa), ps.map((p) => p.bloco), ps.map((p) => p.pavimento), ps.map((p) => p.equipes),
+         ps.map((p) => p.tarefaCompleta ?? null)],
       );
 
       const ns = carga.ncs;
       const col = <K extends keyof NCImportada>(k: K) => ns.map((n) => n[k]);
       await tx.consulta(
-        `INSERT INTO ncs (id, codigo_pacote, id_item, item, origem, tipo, descricao, sublocal, prazo, data_correcao, situacao_item, ultima_inspecao)
+        `INSERT INTO ncs (id, codigo_pacote, id_item, item, origem, tipo, descricao, sublocal, prazo, data_correcao, situacao_item, ultima_inspecao, aberta_em)
          SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[],
-                              $9::date[], $10::date[], $11::text[], $12::timestamp[])
+                              $9::date[], $10::date[], $11::text[], $12::timestamp[], $13::date[])
          ON CONFLICT (id) DO UPDATE SET codigo_pacote = excluded.codigo_pacote, id_item = excluded.id_item, item = excluded.item,
            origem = excluded.origem, tipo = excluded.tipo, descricao = excluded.descricao, sublocal = excluded.sublocal,
            prazo = excluded.prazo, data_correcao = excluded.data_correcao, situacao_item = excluded.situacao_item,
-           ultima_inspecao = excluded.ultima_inspecao, atualizado_em = now()`,
+           ultima_inspecao = excluded.ultima_inspecao, atualizado_em = now(),
+           aberta_em = CASE WHEN ncs.aberta_em IS NULL OR excluded.aberta_em < ncs.aberta_em THEN coalesce(excluded.aberta_em, ncs.aberta_em) ELSE ncs.aberta_em END`,
         [col("id"), col("codigoPacote"), col("idItem"), col("item"), col("origem"), col("tipo"), col("descricao"), col("sublocal"),
-         col("prazo"), col("dataCorrecao"), col("situacaoItem"), col("ultimaInspecao")],
+         col("prazo"), col("dataCorrecao"), col("situacaoItem"), col("ultimaInspecao"), ns.map((n) => n.abertaEm ?? null)],
       );
 
       const saidos = (

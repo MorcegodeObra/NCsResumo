@@ -115,5 +115,19 @@ describe("montarVisao", () => {
       expect(visao("100002", { criadas }).recenteEm).toBe("2026-11-05T10:00:00Z");
       expect(visao("100002").recenteEm).toBeNull();
     });
+
+    it("specs/010 R13: abertoEm é a abertura da NC visível mais antiga; sem a data, null", () => {
+      expect(visao("100001").abertoEm).toBe("2026-10-01");
+      expect(visao("100002").abertoEm).toBe("2026-10-03");
+      const semData = montarVisao({ ...carga.pacotes[0], saiuEm: null }, carga.ncs.filter((n) => n.codigoPacote === "100001").map((n) => ({ ...n, abertaEm: undefined })), {});
+      expect(semData.abertoEm).toBeNull();
+    });
+
+    it("specs/010 R1, R3, L7: celula pela tarefa completa, com bloco e pavimento editados; sem a tarefa completa, null", () => {
+      expect(visao("100001").celula).toEqual({ bloco: 1, pavimento: "3º pav.", servico: "Alvenaria" });
+      const p = { ...carga.pacotes[0], saiuEm: null };
+      expect(montarVisao({ ...p, bloco: "Bloco 9", pavimento: "4º PAV." }, [], {}).celula).toEqual({ bloco: 9, pavimento: "4º pav.", servico: "Alvenaria" });
+      expect(montarVisao({ ...p, tarefaCompleta: undefined }, [], {}).celula).toBeNull();
+    });
   });
 });

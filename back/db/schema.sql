@@ -61,6 +61,10 @@ ALTER TABLE ncs     ADD COLUMN IF NOT EXISTS criada_em     timestamptz NOT NULL 
 -- (b) categoria dada pela equipe ou pelo dono; a importação não mexe (specs/006)
 ALTER TABLE pacotes ADD COLUMN IF NOT EXISTS categoria text CHECK (categoria IN ('recorrente', 'projeto'));
 
+-- (a) nome completo da tarefa, para ligar o pacote à célula da Ronda; e a primeira inspeção de cada NC (specs/010)
+ALTER TABLE pacotes ADD COLUMN IF NOT EXISTS tarefa_completa text NOT NULL DEFAULT '';
+ALTER TABLE ncs     ADD COLUMN IF NOT EXISTS aberta_em date;
+
 -- (c) histórico; sem FK para sobreviver à exclusão do pacote
 CREATE TABLE IF NOT EXISTS eventos (
   id            bigserial PRIMARY KEY,

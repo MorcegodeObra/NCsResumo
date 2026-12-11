@@ -16,6 +16,8 @@ export function importar(linhas: LinhaPlanilha[]): CargaImportacao {
   const ultimoItem = new Map<string, { k: Chave; situacao: string }>();
   // Linha mais recente de cada NC.
   const ultimaNC = new Map<string, { k: Chave | null; l: LinhaPlanilha }>();
+  // Primeira inspeção de cada NC: a data de abertura (specs/010 R12).
+  const primeira = new Map<string, string>();
   const pacotes = new Map<string, { l: LinhaPlanilha; equipes: string[] }>();
 
   for (const l of linhas) {
@@ -34,12 +36,15 @@ export function importar(linhas: LinhaPlanilha[]): CargaImportacao {
     if (id) {
       const atual = ultimaNC.get(id);
       if (!atual || (k && (!atual.k || !maior(atual.k, k)))) ultimaNC.set(id, { k, l });
+      const p = primeira.get(id);
+      if (k && (!p || k[0] < p)) primeira.set(id, k[0]);
     }
   }
 
   const listaPacotes: PacoteImportado[] = [...pacotes].map(([codigo, { l, equipes }]) => ({
     codigo,
     tarefa: n.servico(l["Tarefa"]),
+    tarefaCompleta: n.texto(l["Tarefa"]),
     bloco: n.texto(l["Etapa"]),
     pavimento: n.pavimento(l["Local"]),
     equipes: n.empresa(equipes),
@@ -61,6 +66,7 @@ export function importar(linhas: LinhaPlanilha[]): CargaImportacao {
       dataCorrecao: n.data(l["Data Real Correção"]),
       situacaoItem: ult?.situacao ?? n.situacaoItem(l["Situação do Item"]),
       ultimaInspecao: ult?.k[0] ?? null,
+      abertaEm: primeira.get(id)?.slice(0, 10) ?? null,
     };
   });
 

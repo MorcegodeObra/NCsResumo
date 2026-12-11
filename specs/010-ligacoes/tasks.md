@@ -10,15 +10,15 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 
 ## A mesma célula
 
-- [ ] T004 Testes e `compartilhado/obra/mapa.ts`: uma tarefa fictícia para cada regra do contrato, os dois formatos de pavimento e os casos sem ligação (L2, L3)
-- [ ] T005 Colunas e tabela novas em `back/db/schema.sql`
-- [ ] T006 Testes e `tarefaCompleta` em `front/planilha/importar.ts`, `back/servidor/validar.ts` e `ServicoImportacao`: carga sem o campo mantém o valor gravado (R2, L7)
-- [ ] T007 Testes e `celula` na `PacoteVisao`, com bloco e pavimento editados (R1, R3)
+- [X] T004 Testes e `compartilhado/obra/mapa.ts`: uma tarefa fictícia para cada regra do contrato, os dois formatos de pavimento e os casos sem ligação (L2, L3)
+- [ ] T005 Colunas e tabela novas em `back/db/schema.sql` (colunas feitas; a tabela `agenda_ligacoes` entra com a T009)
+- [X] T006 Testes e `tarefaCompleta` em `front/planilha/importar.ts`, `back/servidor/validar.ts` e `ServicoImportacao`: carga sem o campo mantém o valor gravado (R2, L7)
+- [X] T007 Testes e `celula` na `PacoteVisao`, com bloco e pavimento editados (R1, R3)
 
 ## Data de abertura da NC
 
-- [ ] T017 Testes e `abertaEm` em `importar.ts`, `validar.ts` e `ServicoImportacao` (fica a mais antiga), coluna `ncs.aberta_em` (R12, L10)
-- [ ] T018 Testes e `abertoEm` na `PacoteVisao`, com a linha "Aberta … · N dias" no card de /cards e no do kanban (R13, L9)
+- [X] T017 Testes e `abertaEm` em `importar.ts`, `validar.ts` e `ServicoImportacao` (fica a mais antiga), coluna `ncs.aberta_em` (R12, L10)
+- [X] T018 Testes e `abertoEm` na `PacoteVisao`, com a linha "Aberta … · N dias" no card de /cards e no do kanban (R13, L9)
 
 ## NCs na Ronda
 

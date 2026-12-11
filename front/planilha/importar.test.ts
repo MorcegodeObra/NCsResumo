@@ -9,8 +9,8 @@ const nc = (id: string, c = carga()) => c.ncs.find((n) => n.id === id)!;
 describe("importar", () => {
   it("um pacote por Código Pacote, com os campos formatados", () => {
     expect(carga().pacotes).toEqual([
-      { codigo: "100001", tarefa: "Alvenaria", bloco: "Bloco 1", pavimento: "3º PAV.", equipes: "ALFA" },
-      { codigo: "100002", tarefa: "Alvenaria", bloco: "Bloco 2", pavimento: "TÉRREO", equipes: "BETA / GAMA" },
+      { codigo: "100001", tarefa: "Alvenaria", tarefaCompleta: "4828 - SERVIÇO DE EXECUÇÃO DE ALVENARIA - 15CM PAVTO TIPO - BLOCO PADRÃO NOVO COM CHURRASQUEIRA (INCLUSO VERGAS)", bloco: "Bloco 1", pavimento: "3º PAV.", equipes: "ALFA" },
+      { codigo: "100002", tarefa: "Alvenaria", tarefaCompleta: "4813 - SERVIÇO DE EXECUÇÃO DE ALVENARIA - 15CM TÉRREO - BLOCO PADRÃO NOVO (INCLUSO VERGAS)", bloco: "Bloco 2", pavimento: "TÉRREO", equipes: "BETA / GAMA" },
     ]);
   });
 
@@ -35,6 +35,7 @@ describe("importar", () => {
       dataCorrecao: null,
       situacaoItem: "REPROVADA",
       ultimaInspecao: "2026-10-10T08:00:00",
+      abertaEm: "2026-10-01", // specs/010 R12: a primeira inspeção, não a mais recente
     });
   });
 
@@ -71,9 +72,9 @@ describe("importar", () => {
       l["Identificador Vínculo Problema"] ? { ...l, "Ações Tomadas": "ACAO-SECRETA", Endereço: "ENDERECO-SECRETO" } : l,
     );
     const c = carga(comSegredos);
-    expect(Object.keys(c.pacotes[0]).sort()).toEqual(["bloco", "codigo", "equipes", "pavimento", "tarefa"]);
+    expect(Object.keys(c.pacotes[0]).sort()).toEqual(["bloco", "codigo", "equipes", "pavimento", "tarefa", "tarefaCompleta"]);
     expect(Object.keys(c.ncs[0]).sort()).toEqual(
-      ["codigoPacote", "dataCorrecao", "descricao", "id", "idItem", "item", "origem", "prazo", "situacaoItem", "sublocal", "tipo", "ultimaInspecao"],
+      ["abertaEm", "codigoPacote", "dataCorrecao", "descricao", "id", "idItem", "item", "origem", "prazo", "situacaoItem", "sublocal", "tipo", "ultimaInspecao"],
     );
     const json = JSON.stringify(c);
     for (const proibido of ["INSPETOR FICTICIO", "COLABORADOR FICTICIO", "ACAO-SECRETA", "ENDERECO-SECRETO", "7001-ALFA"])

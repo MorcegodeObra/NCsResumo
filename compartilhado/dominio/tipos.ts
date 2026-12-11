@@ -1,4 +1,5 @@
 // Tipos compartilhados pela interface e pelo servidor (data-model.md, contracts/api.md).
+import type { LocalRonda } from "../obra/tipos";
 
 export type Origem = "fvs" | "fiscalizacao";
 export type SituacaoNC = "aberta" | "corrigida" | "concluida";
@@ -10,6 +11,7 @@ export type Categoria = "recorrente" | "projeto";
 export interface PacoteImportado {
   codigo: string;
   tarefa: string;
+  tarefaCompleta?: string; // specs/010 R2; falta em aba aberta antes do deploy
   bloco: string;
   pavimento: string;
   equipes: string;
@@ -29,6 +31,7 @@ export interface NCImportada {
   dataCorrecao: string | null; // aaaa-mm-dd
   situacaoItem: string; // REPROVADA, APROVADA…
   ultimaInspecao: string | null; // aaaa-mm-ddThh:mm:ss
+  abertaEm?: string | null; // aaaa-mm-dd, primeira inspeção (specs/010 R12)
 }
 
 export interface CargaImportacao {
@@ -68,6 +71,8 @@ export interface PacoteVisao {
   urgente: boolean;
   categoria: Categoria | null; // Recorrente ou Projeto (specs/006); só fora de Concluído e do arquivo
   recenteEm: string | null; // entrada da NC visível mais nova
+  abertoEm: string | null; // aaaa-mm-dd, abertura da NC visível mais antiga (specs/010 R13)
+  celula: LocalRonda | null; // célula da Ronda (specs/010 R1)
   arquivadas: NCVisao[]; // NCs arquivadas uma a uma, ainda não concluídas pela planilha
   linhas: LinhaCard[];
   resumoIA: boolean;

@@ -1,5 +1,6 @@
 // PacoteVisao: o que a interface mostra de um pacote (contracts/api.md).
 import { linhaComLocais, linhasLocais, menorPrazo } from "@/compartilhado/dominio/agrupar";
+import { celulaDoPacote } from "@/compartilhado/obra/mapa";
 import { assinatura } from "./assinatura";
 import { colunaDoPacote, ncsVisiveis, situacaoNC } from "./situacao";
 import type { Categoria, LinhaCard, NCImportada, PacoteImportado, PacoteVisao } from "@/compartilhado/dominio/tipos";
@@ -63,6 +64,9 @@ export function montarVisao(
     urgente: urgente && coluna !== "concluido" && !arquivadoEm,
     categoria: coluna !== "concluido" && !arquivadoEm ? categoria : null,
     recenteEm: maior(visiveis.map((n) => criadas[n.id])),
+    abertoEm: visiveis.map((n) => n.abertaEm).filter((d): d is string => !!d).sort()[0] ?? null,
+    // Calculada na leitura (Princípio V g); sem a tarefa completa (importado antes da 010), sem ligação.
+    celula: pacote.tarefaCompleta ? celulaDoPacote({ tarefa: pacote.tarefaCompleta, bloco: pacote.bloco, pavimento: pacote.pavimento }) : null,
     arquivadas: soltas.map(paraVisao),
     linhas: linhasIA
       ? linhasIA.map((l) => ({ texto: linhaComLocais(l.texto, visiveis.filter((n) => l.ncs.includes(n.id))), ncs: l.ncs }))

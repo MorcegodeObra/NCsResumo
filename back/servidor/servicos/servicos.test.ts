@@ -90,6 +90,26 @@ describe("importar", () => {
     expect((await buscarPacote(banco, "100002")).resolucao).toBe("refazer");
   });
 
+  it("specs/010: guarda a tarefa completa e a abertura; carga sem elas mantém o gravado, e a abertura só volta no tempo", async () => {
+    await importar(banco, "Maria", dia1());
+    const ler = () => banco.consulta<{ tarefa_completa: string; aberta_em: string | null }>(
+      "SELECT p.tarefa_completa, to_char(n.aberta_em, 'YYYY-MM-DD') AS aberta_em FROM ncs n JOIN pacotes p ON p.codigo = n.codigo_pacote WHERE n.id = '9001'");
+    expect(await ler()).toEqual([{ tarefa_completa: expect.stringContaining("EXECUÇÃO DE ALVENARIA"), aberta_em: "2026-10-01" }]);
+    const semCampos = dia1();
+    semCampos.pacotes.forEach((p) => delete p.tarefaCompleta);
+    semCampos.ncs.forEach((n) => delete n.abertaEm);
+    await importar(banco, "Maria", semCampos);
+    expect((await ler())[0]).toMatchObject({ tarefa_completa: expect.stringContaining("ALVENARIA"), aberta_em: "2026-10-01" });
+    const maisTarde = dia1();
+    maisTarde.ncs.forEach((n) => (n.abertaEm = "2026-10-09"));
+    await importar(banco, "Maria", maisTarde);
+    expect((await ler())[0].aberta_em).toBe("2026-10-01");
+    const maisCedo = dia1();
+    maisCedo.ncs.forEach((n) => (n.abertaEm = "2026-09-20"));
+    await importar(banco, "Maria", maisCedo);
+    expect((await ler())[0].aberta_em).toBe("2026-09-20");
+  });
+
   it("falha no meio desfaz tudo (tudo ou nada)", async () => {
     await importar(banco, "Maria", dia1());
     const ruim = dia2();

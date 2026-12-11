@@ -80,14 +80,25 @@ describe("validarCargaImportacao", () => {
     expect(validarCargaImportacao(c)).toEqual(c);
   });
 
+  it("specs/010: carga de uma aba aberta antes do deploy, sem tarefaCompleta nem abertaEm, passa sem eles", () => {
+    const c = carga();
+    c.pacotes.forEach((p: any) => delete p.tarefaCompleta);
+    c.ncs.forEach((n: any) => delete n.abertaEm);
+    const v = validarCargaImportacao(c);
+    expect(v.pacotes[0].tarefaCompleta).toBeUndefined();
+    expect(v.ncs[0].abertaEm).toBeUndefined();
+  });
+
   it("corta os textos no tamanho máximo do data-model e ignora campos a mais", () => {
     const c = carga();
     c.pacotes[0].tarefa = "x".repeat(250);
+    c.pacotes[0].tarefaCompleta = "t".repeat(400);
     c.pacotes[0].extra = "não vai";
     c.ncs[0].descricao = "y".repeat(600);
     c.ncs[0].situacaoItem = "z".repeat(50);
     const v = validarCargaImportacao(c);
     expect(v.pacotes[0].tarefa).toHaveLength(200);
+    expect(v.pacotes[0].tarefaCompleta).toHaveLength(300);
     expect("extra" in v.pacotes[0]).toBe(false);
     expect(v.ncs[0].descricao).toHaveLength(500);
     expect(v.ncs[0].situacaoItem).toHaveLength(40);
@@ -114,6 +125,7 @@ describe("validarCargaImportacao", () => {
     ["prazo inválido", (c: any) => ((c.ncs[0].prazo = "2026-02-31"), c)],
     ["data de correção em outro formato", (c: any) => ((c.ncs[0].dataCorrecao = "21/10/2026"), c)],
     ["última inspeção inválida", (c: any) => ((c.ncs[0].ultimaInspecao = "ontem"), c)],
+    ["data de abertura inválida", (c: any) => ((c.ncs[0].abertaEm = "01/10/2026"), c)],
   ])("recusa com 400: %s", (_, estraga) => {
     expect(status(() => validarCargaImportacao(estraga(carga())))).toBe(400);
   });

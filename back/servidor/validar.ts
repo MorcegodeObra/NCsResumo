@@ -66,7 +66,8 @@ export function validarCargaImportacao(corpo: any): CargaImportacao {
     if (!/^\d+$/.test(codigo)) recusar("Pacote com Código Pacote inválido.");
     if (codigos.has(codigo)) recusar(`Pacote ${codigo} repetido na carga.`);
     codigos.add(codigo);
-    return { codigo, tarefa: str(p.tarefa, 200), bloco: str(p.bloco, 120), pavimento: str(p.pavimento, 120), equipes: str(p.equipes, 200) };
+    const tarefaCompleta = p.tarefaCompleta === undefined ? {} : { tarefaCompleta: str(p.tarefaCompleta, 300) }; // specs/010 R2
+    return { codigo, tarefa: str(p.tarefa, 200), ...tarefaCompleta, bloco: str(p.bloco, 120), pavimento: str(p.pavimento, 120), equipes: str(p.equipes, 200) };
   });
 
   const ids = new Set<string>();
@@ -93,6 +94,7 @@ export function validarCargaImportacao(corpo: any): CargaImportacao {
       dataCorrecao: dataOuNull(n.dataCorrecao, DATA, "data de correção"),
       situacaoItem: str(n.situacaoItem, 40),
       ultimaInspecao: dataOuNull(n.ultimaInspecao, DATA_HORA, "última inspeção"),
+      ...(n.abertaEm === undefined ? {} : { abertaEm: dataOuNull(n.abertaEm, DATA, "data de abertura") }), // specs/010 R12
     };
   });
   return { pacotes, ncs };

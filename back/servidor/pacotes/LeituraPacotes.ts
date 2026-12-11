@@ -6,7 +6,7 @@ import { ErroHttp } from "../http";
 import { COLUNAS_NC, ISO_UTC, paraNC, type LinhaNC } from "./sql";
 
 type LinhaPacote = {
-  codigo: string; tarefa: string; bloco: string; pavimento: string; equipes: string; saiu_em: string | null;
+  codigo: string; tarefa: string; tarefa_completa: string; bloco: string; pavimento: string; equipes: string; saiu_em: string | null;
   resumo_ia: LinhaCard[] | null; resumo_assinatura: string | null;
   resolucao: string; concluido_em: string | null; concluido_ncs: string[];
   arquivado_em: string | null; arquivado_ncs: string[]; urgente: boolean; categoria: Categoria | null;
@@ -57,7 +57,7 @@ export class LeituraPacotes {
 
   async filtrar(filtro = "", params: unknown[] = []): Promise<PacoteVisao[]> {
     const pacotes = await this.db.consulta<LinhaPacote>(
-      `SELECT codigo, tarefa, bloco, pavimento, equipes, ${ISO_UTC("saiu_em")} AS saiu_em, resumo_ia, resumo_assinatura, resolucao,
+      `SELECT codigo, tarefa, tarefa_completa, bloco, pavimento, equipes, ${ISO_UTC("saiu_em")} AS saiu_em, resumo_ia, resumo_assinatura, resolucao,
          ${ISO_UTC("concluido_em")} AS concluido_em, concluido_ncs, ${ISO_UTC("arquivado_em")} AS arquivado_em, arquivado_ncs, urgente,
          categoria, ajustes FROM pacotes ${filtro}`,
       params,
@@ -81,7 +81,7 @@ export class LeituraPacotes {
     return pacotes
       .map(({ ajustes: { prazo, ...ajustes }, ...p }) =>
         montarVisao(
-          { codigo: p.codigo, tarefa: p.tarefa, bloco: p.bloco, pavimento: p.pavimento, equipes: p.equipes, saiuEm: p.saiu_em, ...ajustes },
+          { codigo: p.codigo, tarefa: p.tarefa, tarefaCompleta: p.tarefa_completa, bloco: p.bloco, pavimento: p.pavimento, equipes: p.equipes, saiuEm: p.saiu_em, ...ajustes },
           ncs.filter((n) => n.codigoPacote === p.codigo),
           {
             marcacoes,

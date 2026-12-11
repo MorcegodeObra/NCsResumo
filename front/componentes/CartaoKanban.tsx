@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { Archive, Check, CircleCheckBig, DraftingCompass, Flame, MapPin, Repeat, Wrench, type LucideIcon } from "lucide-react";
 import { NOME_CATEGORIA, NOME_COLUNA } from "./CartaoPacote";
+import { aberta } from "@/compartilhado/dominio/datas";
+import { hojeSP } from "@/front/lib/agenda";
 import { pacotesApi } from "@/front/lib/api";
 import { movimento } from "@/front/lib/mover";
 import { exigirNome } from "@/front/lib/nome";
@@ -71,6 +73,7 @@ export default function CartaoKanban({ p, papel, onMudou, onArrastar }: Props) {
         <Wrench aria-hidden size={14} />
         {p.tarefa}
       </p>
+      {p.abertoEm && <small className="aberta">{aberta(p.abertoEm, hojeSP())}</small>}
       <div className="acoes-card no-print">
         <span className="icones">
           {atalhos.map((a) => (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NOME_ORIGEM } from "@/compartilhado/dominio/agrupar";
-import { dataBR } from "@/compartilhado/dominio/datas";
+import { aberta, dataBR } from "@/compartilhado/dominio/datas";
+import { hojeSP } from "@/front/lib/agenda";
 import type { Categoria, Coluna, PacoteVisao } from "@/compartilhado/dominio/tipos";
 
 export const NOME_COLUNA: Record<Coluna, string> = { aberto: "Aberto", corrigido: "Corrigido", concluido: "Concluído" };
@@ -46,6 +47,7 @@ export default function CartaoPacote({ p, impressoEm, marcado, onMarcar }: { p: 
         <div>
           <small>PRAZO</small>
           <strong>{p.prazo ? dataBR(p.prazo) : "__/__"}</strong>
+          {p.abertoEm && <small className="aberta">{aberta(p.abertoEm, hojeSP())}</small>}
         </div>
         <div className="resolucao">
           <small>POSSÍVEL RESOLUÇÃO</small>

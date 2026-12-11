@@ -127,6 +127,15 @@ describe("<Kanban/>", () => {
     expect(await atalhos()).toEqual([["Gerenciar NCs", "/cards"], ["Importar planilha", "/importar"]]);
   });
 
+  it("specs/010 R13: o card mostra, pequeno, a abertura da NC mais antiga e os dias", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-11T15:00:00Z"));
+    vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [{ ...pacotes[0], abertoEm: "2026-12-01" }] })));
+    abrir();
+    expect(await screen.findByText("Aberta 01/12/2026 · 10 dias")).toBeTruthy();
+    vi.useRealTimers();
+  });
+
   it("sem pacotes, leva para a importação", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pacotes: [] })));
     abrir();
