@@ -37,6 +37,7 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 - [X] T023 Migração converte para o catálogo novo (Radier e Laje herdam a concretagem); spec, plano, contrato e README
 
 - [X] T024 Chumbamento do Térreo ao 4º segurando o Reboco interno; Reboco externo (emboço) na Cobertura; Cerâmica e Textura da fachada; teste de que todo serviço amarra outro
+- [X] T025 Elétrica na alvenaria só até o 4º; na Cobertura, a Alvenaria libera o Graute
 
 ## Virada
 

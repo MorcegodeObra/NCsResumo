@@ -12,7 +12,7 @@ describe("exportar a Ronda (R7)", () => {
     cs[0] = { ...cs[0], obra: 2, fvs: 2, naoConformes: 1 };
     const l = linhasRonda(vistas(cs, 20000));
     expect(l[0]).toEqual(["Bloco", "Pavimento", "Serviço", "Situação na obra", "FVS", "Fiscalização", "Etapa"]);
-    expect(l).toHaveLength(1297);
+    expect(l).toHaveLength(1273);
     expect(l[1]).toEqual(["Bloco 1", cs[0].pavimento, cs[0].servico, "Pronto", "Não conforme", "Pendente", "NC qualidade"]);
   });
 });

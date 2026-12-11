@@ -6,7 +6,7 @@ import type { CampoRonda, CelulaRonda } from "@/compartilhado/obra/tipos";
 import type { Vista } from "@/front/lib/ronda/ronda";
 import Celula from "./Celula";
 
-/** Um bloco ou um serviço. Fechado, não monta as células: são 1.296 linhas com 3 botões (plan.md). */
+/** Um bloco ou um serviço. Fechado, não monta as células: são 1.272 linhas com 3 botões (plan.md). */
 export default function GrupoCelulas({ titulo, vistas, rotulo, aberto = false, aoTocar }: {
   titulo: string;
   vistas: Vista[];

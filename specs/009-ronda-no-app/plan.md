@@ -33,7 +33,7 @@ Acrescentar ao Princípio V, na lista do que o servidor guarda:
 
 ```text
 back/db/schema.sql                        + ronda_celulas, ronda_eventos
-compartilhado/obra/catalogo.ts            blocos, pavimentos, serviços e células (revisão de 11/12, 1.296 células)
+compartilhado/obra/catalogo.ts            blocos, pavimentos, serviços e células (revisão de 11/12, 1.272 células)
 back/dominio/ronda/catalogoAntigo.ts      catálogo do site antigo (referencia/catalogo.json), só para a migração
 compartilhado/obra/cadeia.ts              antecessores e situação de cada célula (pura; recebe "hoje")
 compartilhado/obra/tipos.ts
@@ -47,9 +47,9 @@ front/componentes/ronda/                  Ronda, GrupoCelulas, Celula, Liberados
 app/ronda/page.tsx
 ```
 
-O catálogo fica compacto: cada serviço diz os pavimentos em que existe, e os blocos são de 1 a 24. Um teste confere as 1.296 células do catálogo novo, e outro que o catálogo antigo é igual às 1.224 de `referencia/catalogo.json`.
+O catálogo fica compacto: cada serviço diz os pavimentos em que existe, e os blocos são de 1 a 24. Um teste confere as 1.272 células do catálogo novo, e outro que o catálogo antigo é igual às 1.224 de `referencia/catalogo.json`.
 
-Um grupo fechado não monta as suas células, porque são 1.296 linhas com 3 botões.
+Um grupo fechado não monta as suas células, porque são 1.272 linhas com 3 botões.
 
 ## Banco
 

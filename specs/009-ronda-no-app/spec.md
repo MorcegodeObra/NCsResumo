@@ -9,7 +9,7 @@ A Ronda vira uma página do app, com o mesmo login e visual, os dados no mesmo b
 ## Requisitos
 
 - **R1** Página `/ronda`, só do dono nesta primeira versão, com as abas **Por bloco**, **Por serviço** e **Liberados**.
-- **R2** São 1.296 células (bloco + pavimento + serviço), do catálogo revisto em 11/12/2026 (seção "Revisão do catálogo"). O catálogo do site antigo (`referencia/catalogo.json`, 1.224 células) só serve à migração. Cada uma tem **Obra** (não iniciado, em andamento, pronto), **FVS** e **Fiscalização** (pendente, OK, não conforme).
+- **R2** São 1.272 células (bloco + pavimento + serviço), do catálogo revisto em 11/12/2026 (seção "Revisão do catálogo"). O catálogo do site antigo (`referencia/catalogo.json`, 1.224 células) só serve à migração. Cada uma tem **Obra** (não iniciado, em andamento, pronto), **FVS** e **Fiscalização** (pendente, OK, não conforme).
 - **R3** Tocar num botão passa ao próximo estado, como hoje. Entrar em não conforme soma 1 ao contador da célula, até 9.
 - **R4** A situação segue `referencia/logica-cadeia.js` (Concluído, NC, Aguardando, Em execução, Liberado, Bloqueado). A cadeia de liberação é a da revisão de 11/12/2026: uma célula fica liberada quando todos os antecessores dela estão prontos (obra pronta, FVS e fiscalização OK).
 - **R5** Filtros: Todos, Liberados, Aguardando qualidade, Aguardando fiscalização, Não conforme, Não iniciado, Em andamento e Pronto. O topo mostra os totais.
@@ -26,9 +26,9 @@ A Ronda vira uma página do app, com o mesmo login e visual, os dados no mesmo b
 | Radier | Radier | formas, tela, concretagem, desforma, elétrica e hidrossanitário do piso térreo | nada |
 | Laje | 2º à Cobertura | pré-laje, tela, elétrica na laje, industrialização da laje, forma e industrialização da escada, concretagem | Graute do pavimento de baixo |
 | Alvenaria | Térreo à Cobertura | alvenaria e impermeabilização da fiada de assentamento | Radier (no térreo) ou Laje do pavimento |
-| Elétrica na alvenaria | Térreo à Cobertura | tubulações de paredes | Alvenaria |
+| Elétrica na alvenaria | Térreo ao 4º | tubulações de paredes | Alvenaria |
 | Chumbamento de caixas e quadros | Térreo ao 4º | o mesmo (no 3º e 4º, novo) | Alvenaria |
-| Graute | Térreo à Cobertura | o mesmo | Elétrica na alvenaria |
+| Graute | Térreo à Cobertura | o mesmo | Elétrica na alvenaria; na Cobertura, a Alvenaria |
 | Gás | Térreo ao 4º | novo | Laje de cima |
 | Hidrossanitário | Térreo ao 4º | novo (ramais e prumadas) | Laje de cima |
 | Shaft | Térreo ao 4º | novo | Hidrossanitário |

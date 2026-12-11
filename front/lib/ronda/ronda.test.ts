@@ -11,12 +11,12 @@ const conta = (cs: CelulaRonda[]) => {
 
 describe("ronda na tela", () => {
   it("totais dos filtros (R5); C8: sem marcação, 24 liberados", () => {
-    expect(conta(zeradas())).toEqual({ todos: 1296, liberados: 24, aq: 0, af: 0, nc: 0, "nao-iniciado": 1296, andamento: 0, pronto: 0 });
+    expect(conta(zeradas())).toEqual({ todos: 1272, liberados: 24, aq: 0, af: 0, nc: 0, "nao-iniciado": 1272, andamento: 0, pronto: 0 });
     const cs = zeradas();
     cs[0] = { ...cs[0], obra: 2, fvs: 1, mudouEm: "2026-12-01T15:00:00.000Z" };
     cs[1] = { ...cs[1], obra: 1 };
     cs[2] = { ...cs[2], obra: 2, fvs: 2, naoConformes: 1 };
-    expect(conta(cs)).toMatchObject({ af: 1, nc: 1, andamento: 1, pronto: 2, "nao-iniciado": 1293 });
+    expect(conta(cs)).toMatchObject({ af: 1, nc: 1, andamento: 1, pronto: 2, "nao-iniciado": 1269 });
   });
 
   it("tocar passa ao próximo estado; entrar em não conforme soma 1, até 9 (R3)", () => {

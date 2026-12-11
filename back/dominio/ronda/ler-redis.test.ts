@@ -18,9 +18,9 @@ describe("lerBackup (formato do Redis, plan.md) para o catálogo novo", () => {
     expect(r).toMatchObject({ lidas: 2, padroes: 1222, desconhecidas: [] });
   });
 
-  it("backup vazio: as 1.296 células novas; o que veio do site antigo mantém o FVS padrão", () => {
+  it("backup vazio: as 1.272 células novas; o que veio do site antigo mantém o FVS padrão", () => {
     const r = ler({});
-    expect(r.celulas).toHaveLength(1296);
+    expect(r.celulas).toHaveLength(1272);
     expect(r.padroes).toBe(1224);
     expect(achar(r, 1, "Radier", "Radier")).toMatchObject({ obra: 0, fvs: 1, fiscalizacao: 0 }); // padrão 1 da concretagem do radier
     expect(achar(r, 1, "2º pav.", "Alvenaria")).toMatchObject({ obra: 0, fvs: 0 });

@@ -56,8 +56,10 @@ describe("cadeia de liberação (critérios C1 a C8, revisão de 11/12/2026)", (
     expect(ronda()("4º pav.", "Gás")).toBe("Bloqueado: aguarda Laje (Cobertura)");
   });
 
-  it("Cobertura: o Graute libera o Reboco externo (emboço), que libera a Textura", () => {
-    const tudo = (p: string) => pronta(p, "Laje", "Alvenaria", "Elétrica na alvenaria", "Graute");
+  it("Cobertura: sem elétrica, a Alvenaria libera o Graute; o Graute libera o Reboco externo (emboço), que libera a Textura", () => {
+    expect(ronda(pronta("Cobertura", "Laje", "Alvenaria"))("Cobertura", "Graute")).toBe("Liberado");
+    expect(ronda(pronta("Cobertura", "Laje"))("Cobertura", "Graute")).toBe("Bloqueado: aguarda Alvenaria (Cobertura)");
+    const tudo = (p: string) => pronta(p, "Laje", "Alvenaria", "Graute");
     const r = ronda([...tudo("Cobertura")]);
     expect(r("Cobertura", "Reboco externo")).toBe("Liberado");
     expect(ronda()("Cobertura", "Reboco externo")).toBe("Bloqueado: aguarda Graute (Cobertura)");

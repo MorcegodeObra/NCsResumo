@@ -23,9 +23,9 @@ describe("migrarRonda (R11)", () => {
     expect(await linhas()).toEqual([]);
   });
 
-  it("--gravar: as 1.296 células do catálogo novo numa transação, com o FVS padrão do site antigo", async () => {
-    expect(await migrarRonda(banco, ler({}), true)).toMatchObject({ gravadas: 1296 });
-    expect(await linhas()).toHaveLength(1296);
+  it("--gravar: as 1.272 células do catálogo novo numa transação, com o FVS padrão do site antigo", async () => {
+    expect(await migrarRonda(banco, ler({}), true)).toMatchObject({ gravadas: 1272 });
+    expect(await linhas()).toHaveLength(1272);
     const fvsOk = ler({}).celulas.filter((c) => c.fvs === 1).length;
     expect(fvsOk).toBeGreaterThan(0);
     expect(await banco.consulta("SELECT 1 FROM ronda_celulas WHERE fvs = 1")).toHaveLength(fvsOk);
@@ -47,7 +47,7 @@ describe("migrarRonda (R11)", () => {
     const saida = execFileSync("node", ["back/scripts/migrar-ronda.mjs", join(pasta, "backup.json")], { encoding: "utf8", env: { PATH: process.env.PATH, NODE_ENV: "test" } });
     expect(saida).toMatch(/Células com valor no backup: 0/);
     expect(saida).toMatch(/Padrões aplicados: 1224/);
-    expect(saida).toMatch(/Células no catálogo novo: 1296/);
+    expect(saida).toMatch(/Células no catálogo novo: 1272/);
     expect(saida).toMatch(/Chaves desconhecidas \(1\): lixo/);
     expect(saida).toMatch(/Só simulação/);
   });

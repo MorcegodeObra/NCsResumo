@@ -10,7 +10,7 @@ const DEPENDE: Record<string, (p: number) => [servico: string, pavimento: number
   Alvenaria: (p) => (p === 1 ? [["Radier", 0]] : [["Laje", p]]),
   "Elétrica na alvenaria": (p) => [["Alvenaria", p]],
   "Chumbamento de caixas e quadros": (p) => [["Alvenaria", p]],
-  Graute: (p) => [["Elétrica na alvenaria", p]], // o chumbamento não segura o graute
+  Graute: (p) => (p === 5 ? [["Alvenaria", p]] : [["Elétrica na alvenaria", p]]), // a Cobertura não tem elétrica; o chumbamento não segura o graute
   Gás: (p) => [["Laje", p + 1]],
   Hidrossanitário: (p) => [["Laje", p + 1]],
   Shaft: (p) => [["Hidrossanitário", p]],
