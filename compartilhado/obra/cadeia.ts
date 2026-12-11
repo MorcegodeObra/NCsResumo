@@ -14,11 +14,13 @@ const DEPENDE: Record<string, (p: number) => [servico: string, pavimento: number
   Gás: (p) => [["Laje", p + 1]],
   Hidrossanitário: (p) => [["Laje", p + 1]],
   Shaft: (p) => [["Hidrossanitário", p]],
-  "Reboco interno": (p) => [["Gás", p], ["Hidrossanitário", p], ["Shaft", p]],
-  "Reboco externo": (p) => [["Gás", p]],
+  "Reboco interno": (p) => [["Chumbamento de caixas e quadros", p], ["Gás", p], ["Hidrossanitário", p], ["Shaft", p]],
+  "Reboco externo": (p) => (p === 5 ? [["Graute", p]] : [["Gás", p]]), // a Cobertura não tem gás: o graute libera o emboço
+  Cerâmica: (p) => [["Reboco interno", p]],
+  "Textura da fachada": (p) => [["Reboco externo", p]],
 };
 
-/** De quem a célula depende: Radier ou Laje → Alvenaria → Elétrica → Graute → Laje de cima → Gás e Hidro de baixo → Shaft → Reboco. */
+/** De quem a célula depende: Radier ou Laje → Alvenaria → Elétrica → Graute → Laje de cima → Gás e Hidro de baixo → Shaft → Reboco → Cerâmica e Textura. */
 export function antecessores(l: LocalRonda): LocalRonda[] {
   const p = PAVIMENTOS.indexOf(l.pavimento);
   return (DEPENDE[l.servico]?.(p) ?? []).map(([servico, q]) => ({ bloco: l.bloco, pavimento: PAVIMENTOS[q], servico })).filter(noCatalogo);

@@ -1,6 +1,6 @@
 # Contrato: da planilha para a célula da Ronda (010)
 
-> **Atenção (11/12/2026):** a 009 revisou o catálogo da Ronda (Radier, Laje, Alvenaria, Elétrica na alvenaria, Chumbamento, Graute, Gás, Hidrossanitário, Shaft, Reboco interno e externo). Os nomes de serviço abaixo são os do catálogo antigo: refazer esta tabela antes de começar a 010.
+> **Atenção (11/12/2026):** a 009 revisou o catálogo da Ronda (Radier, Laje, Alvenaria, Elétrica na alvenaria, Chumbamento, Graute, Gás, Hidrossanitário, Shaft, Reboco interno e externo, Cerâmica, Textura da fachada). Os nomes de serviço abaixo são os do catálogo antigo: refazer esta tabela antes de começar a 010.
 
 Entradas: `tarefa_completa`, bloco (`Etapa`) e pavimento (`Local`) do pacote. Compare sem acento, em minúsculas e com espaços simples. A célula só vale se existir no catálogo.
 

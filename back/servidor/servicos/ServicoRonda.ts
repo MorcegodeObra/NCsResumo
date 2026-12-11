@@ -13,7 +13,7 @@ const COLUNA: Record<CampoRonda, string> = { obra: "obra", fvs: "fvs", fiscaliza
 export class ServicoRonda {
   constructor(private readonly banco: Banco) {}
 
-  /** As 1.008 células do catálogo; a que falta no banco vem zerada. */
+  /** As 1.296 células do catálogo; a que falta no banco vem zerada. */
   async listar(): Promise<CelulaRonda[]> {
     const linhas = new Map((await this.banco.consulta<CelulaRonda>(`SELECT ${COLUNAS} FROM ronda_celulas`)).map((l) => [chave(l), l]));
     return CELULAS.map((l) => linhas.get(chave(l)) ?? { ...l, obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null });

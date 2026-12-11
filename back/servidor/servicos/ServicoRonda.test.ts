@@ -15,7 +15,7 @@ const eventos = () => banco.consulta<any>("SELECT campo, antes, depois, autor FR
 describe("ServicoRonda", () => {
   it("lista sempre as 1.224 células; a que falta no banco vem zerada", async () => {
     const cs = await s.listar();
-    expect(cs).toHaveLength(1008);
+    expect(cs).toHaveLength(1296);
     expect(cs[0]).toEqual({ bloco: 1, pavimento: "Radier", servico: "Radier", obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null });
   });
 

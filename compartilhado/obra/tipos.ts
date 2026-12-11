@@ -2,7 +2,7 @@
 export type CampoRonda = "obra" | "fvs" | "fiscalizacao";
 export type Estado = 0 | 1 | 2;
 
-/** Bloco + pavimento + serviço: uma das 1.008 células do catálogo. */
+/** Bloco + pavimento + serviço: uma das 1.296 células do catálogo. */
 export interface LocalRonda {
   bloco: number; // 1 a 24
   pavimento: string;

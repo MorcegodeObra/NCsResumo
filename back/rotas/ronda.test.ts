@@ -28,7 +28,7 @@ describe("/api/ronda", () => {
   it("GET devolve as 1.224 células", async () => {
     const r = await get();
     expect(r.status).toBe(200);
-    expect((await r.json()).celulas).toHaveLength(1008);
+    expect((await r.json()).celulas).toHaveLength(1296);
   });
 
   it.each([

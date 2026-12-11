@@ -14,17 +14,19 @@ const S: [nome: string, pavimentos: number[]][] = [
   ["Laje", [2, 3, 4, 5]], // pré-laje, tela, elétrica da laje, industrialização, escada e concretagem
   ["Alvenaria", TERREO_A_COBERTURA], // com a impermeabilização da fiada de assentamento
   ["Elétrica na alvenaria", TERREO_A_COBERTURA],
-  ["Chumbamento de caixas e quadros", [1, 2]],
+  ["Chumbamento de caixas e quadros", TERREO_AO_4],
   ["Graute", TERREO_A_COBERTURA],
   ["Gás", TERREO_AO_4],
   ["Hidrossanitário", TERREO_AO_4], // ramais e prumadas
   ["Shaft", TERREO_AO_4],
   ["Reboco interno", TERREO_AO_4],
-  ["Reboco externo", TERREO_AO_4],
+  ["Reboco externo", TERREO_A_COBERTURA], // na Cobertura, o emboço depois do graute
+  ["Cerâmica", TERREO_AO_4],
+  ["Textura da fachada", TERREO_A_COBERTURA],
 ];
 export const SERVICOS = S.map(([nome]) => nome);
 
-/** As 1.008 células, por bloco, pavimento e serviço. */
+/** As 1.296 células, por bloco, pavimento e serviço. */
 export const CELULAS: LocalRonda[] = BLOCOS.flatMap((bloco) =>
   PAVIMENTOS.flatMap((pavimento, p) => S.flatMap(([servico, pavs]) => (pavs.includes(p) ? [{ bloco, pavimento, servico }] : []))),
 );

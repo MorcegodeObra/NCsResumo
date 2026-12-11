@@ -20,7 +20,7 @@ A situação e a liberação são calculadas no navegador por `compartilhado/obr
 
 ## GET /api/ronda
 
-200 `{ celulas: CelulaRonda[] }`, sempre com as 1.008 do catálogo. Célula que falta no banco vem com tudo zerado.
+200 `{ celulas: CelulaRonda[] }`, sempre com as 1.296 do catálogo. Célula que falta no banco vem com tudo zerado.
 
 ## PUT /api/ronda/celula
 

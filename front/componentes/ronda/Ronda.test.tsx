@@ -42,7 +42,7 @@ describe("<Ronda/>", () => {
     servidor();
     abrir();
     expect(await screen.findByRole("button", { name: /^Liberados 24$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Não iniciado 1008$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Não iniciado 1296$/ })).toBeTruthy();
     for (const aba of ["Por bloco", "Por serviço", "Liberados"]) expect(screen.getByRole("button", { name: aba })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^Bloco \d+ \d+$/ })).toHaveLength(24);
     fireEvent.click(screen.getByRole("button", { name: /^Liberados 24$/ }));

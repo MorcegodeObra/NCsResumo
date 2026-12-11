@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CELULAS, chave } from "./catalogo";
-import { diaSP, indexar, situacao } from "./cadeia";
+import { antecessores, diaSP, indexar, situacao } from "./cadeia";
 import type { CelulaRonda, LocalRonda } from "./tipos";
 
 const HOJE = diaSP("2026-12-10T12:00:00-03:00");
@@ -44,13 +44,32 @@ describe("cadeia de liberação (critérios C1 a C8, revisão de 11/12/2026)", (
     expect(r("Térreo", "Hidrossanitário")).toBe("Liberado");
     expect(r("Térreo", "Shaft")).toBe("Bloqueado: aguarda Hidrossanitário (Térreo)");
     expect(r("Térreo", "Reboco externo")).toBe("Bloqueado: aguarda Gás (Térreo)");
-    expect(r("Térreo", "Reboco interno")).toBe("Bloqueado: aguarda Gás, Hidrossanitário e Shaft (Térreo)");
+    expect(r("Térreo", "Reboco interno")).toBe("Bloqueado: aguarda Chumbamento de caixas e quadros, Gás, Hidrossanitário e Shaft (Térreo)");
     const r2 = ronda([...c5, ...pronta("Térreo", "Gás", "Hidrossanitário")]);
     expect(r2("Térreo", "Shaft")).toBe("Liberado");
     expect(r2("Térreo", "Reboco externo")).toBe("Liberado");
-    expect(r2("Térreo", "Reboco interno")).toBe("Bloqueado: aguarda Shaft (Térreo)");
-    expect(ronda([...c5, ...pronta("Térreo", "Gás", "Hidrossanitário", "Shaft")])("Térreo", "Reboco interno")).toBe("Liberado");
+    expect(r2("Térreo", "Reboco interno")).toBe("Bloqueado: aguarda Chumbamento de caixas e quadros e Shaft (Térreo)");
+    const r3 = ronda([...c5, ...pronta("Térreo", "Gás", "Hidrossanitário", "Shaft", "Chumbamento de caixas e quadros")]);
+    expect(r3("Térreo", "Reboco interno")).toBe("Liberado");
+    expect(r3("Térreo", "Cerâmica")).toBe("Bloqueado: aguarda Reboco interno (Térreo)");
+    expect(r3("Térreo", "Textura da fachada")).toBe("Bloqueado: aguarda Reboco externo (Térreo)");
     expect(ronda()("4º pav.", "Gás")).toBe("Bloqueado: aguarda Laje (Cobertura)");
+  });
+
+  it("Cobertura: o Graute libera o Reboco externo (emboço), que libera a Textura", () => {
+    const tudo = (p: string) => pronta(p, "Laje", "Alvenaria", "Elétrica na alvenaria", "Graute");
+    const r = ronda([...tudo("Cobertura")]);
+    expect(r("Cobertura", "Reboco externo")).toBe("Liberado");
+    expect(ronda()("Cobertura", "Reboco externo")).toBe("Bloqueado: aguarda Graute (Cobertura)");
+    expect(ronda([...tudo("Cobertura"), ...pronta("Cobertura", "Reboco externo")])("Cobertura", "Textura da fachada")).toBe("Liberado");
+  });
+
+  it("todo serviço amarra outro: só o Radier não tem antecessor; só Cerâmica e Textura não liberam nada", () => {
+    const comSucessor = new Set(CELULAS.flatMap((c) => antecessores(c).map(chave)));
+    for (const c of CELULAS) {
+      if (c.servico !== "Radier") expect(antecessores(c), chave(c)).not.toEqual([]);
+      if (c.servico !== "Cerâmica" && c.servico !== "Textura da fachada") expect(comSucessor.has(chave(c)), chave(c)).toBe(true);
+    }
   });
 
   it("C6 e C7: não conforme pela 2ª vez bloqueia o seguinte; FVS OK há 10 dias aguarda fiscalização", () => {

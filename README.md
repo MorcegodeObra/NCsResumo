@@ -30,12 +30,12 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
   as pendentes (em vermelho) ficam em cima e as feitas (em verde) embaixo. A aba **Planejar** mostra o próximo dia útil para confirmar, mover ou cancelar, e
   **Ficou para trás** traz o que não foi concluído nos últimos 7 dias. Cancelar não apaga: tira a data
   e anota em Observações. Mudanças feitas no Notion aparecem ao abrir ou ao tocar em **Atualizar**.
-- **Ronda** (`/ronda`, só o dono): o andamento dos serviços nas 1.008 células (bloco, pavimento e
+- **Ronda** (`/ronda`, só o dono): o andamento dos serviços nas 1.296 células (bloco, pavimento e
   serviço), em **Por bloco**, **Por serviço** e **Liberados**. Cada célula tem **Obra** (não iniciado,
   em andamento, pronto), **FVS** e **Fiscalização** (pendente, OK, não conforme); tocar passa ao
   próximo estado e grava na hora; se falhar, volta e avisa. Entrar em não conforme soma 1 ao contador.
   A situação segue a cadeia Radier (ou Laje) → Alvenaria → Elétrica e Chumbamento → Graute → Laje de cima →
-  Gás e Hidrossanitário de baixo → Shaft → Reboco interno e externo (tabela em `specs/009-ronda-no-app/spec.md`).
+  Gás e Hidrossanitário de baixo → Shaft → Reboco → Cerâmica e Textura da fachada (tabela em `specs/009-ronda-no-app/spec.md`).
   Filtros com os totais, três folhas de impressão (aguardando qualidade, aguardando fiscalização e
   disponíveis) e **Exportar Excel**. Relê ao abrir, ao voltar para a página e no **Atualizar**.
   A migração do site antigo: `node --env-file=.env back/scripts/migrar-ronda.mjs ronda-backup.json`
