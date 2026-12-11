@@ -97,6 +97,36 @@ describe("<Hoje/>", () => {
     await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-1", { acao: "concluir", tempoReal: 30, terminou: "09:40" }]]));
   });
 
+  it("specs/010 R10: tarefa ligada a uma célula pergunta a FVS; o padrão é não mudar", async () => {
+    localStorage.setItem("nc-nome", "Ana");
+    const FVS = { ...GRAUTE, ligacao: { celula: { bloco: 3, pavimento: "3º pav.", servico: "Alvenaria" } } };
+    const f = fetchAgenda(() => [FVS]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir Graute bloco 8" }));
+    expect((screen.getByLabelText("FVS de Alvenaria, Bloco 3, 3º pav.") as HTMLSelectElement).value).toBe("");
+    fireEvent.change(screen.getByLabelText("Resultado"), { target: { value: "Aprovado" } });
+    fireEvent.change(screen.getByLabelText("FVS de Alvenaria, Bloco 3, 3º pav."), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-2", { acao: "concluir", tempoReal: 75, terminou: "10:30", resultado: "Aprovado", fvs: 1, autor: "Ana" }]]));
+    localStorage.clear();
+  });
+
+  it("specs/010: se a Ronda não foi marcada, avisa para marcar à mão", async () => {
+    const FVS = { ...FICHA, ligacao: { celula: { bloco: 3, pavimento: "3º pav.", servico: "Alvenaria" } } };
+    fetchAgenda(() => [FVS], () => ({ tarefa: { ...FVS, status: "Concluída" }, ronda: "falhou" }));
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir Montar ficha do bloco 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByText(/A tarefa foi concluída, mas a Ronda não foi marcada/)).toBeTruthy();
+  });
+
+  it("sem ligação a célula, não pergunta a FVS", async () => {
+    fetchAgenda(() => [{ ...FICHA, ligacao: { codigos: ["100001"] } }]);
+    render(<Hoje versao={0} aoMudar={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir Montar ficha do bloco 3" }));
+    expect(screen.queryByLabelText(/^FVS de/)).toBeNull();
+  });
+
   it("R17: Atualizar mostra o que mudou no Notion", async () => {
     let inicio = "2026-12-10T15:15:00-03:00";
     fetchAgenda(() => [tarefa({ inicio, fim: null })]);

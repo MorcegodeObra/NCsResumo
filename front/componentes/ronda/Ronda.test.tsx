@@ -144,4 +144,13 @@ describe("<Ronda/>", () => {
     fireEvent.click(screen.getByRole("button", { name: "Bloco 2 1" }));
     expect(screen.getByRole("link", { name: "3 NCs do pacote 100002" })).toBeTruthy();
   });
+
+  it("specs/010 R9: cada célula tem Agendar FVS, que abre a agenda preenchida com a célula", async () => {
+    servidor();
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /^Bloco 1 \d+$/ }));
+    const link = screen.getByRole("link", { name: "Agendar FVS de Radier, Bloco 1, Radier" });
+    const s = JSON.parse(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("agendar")!);
+    expect(s).toEqual({ texto: "FVS de Radier no Bloco 1, Radier", prazo: null, ligacao: { celula: { bloco: 1, pavimento: "Radier", servico: "Radier" } } });
+  });
 });

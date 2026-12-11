@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { CalendarPlus } from "lucide-react";
+import { sugestaoFvs } from "@/compartilhado/agenda/sugestao";
+import { linkAgendar } from "@/front/lib/agenda";
 import type { CampoRonda, CelulaRonda } from "@/compartilhado/obra/tipos";
 import { NOME_CAMPO, nomeEstado, proximo, type Vista } from "@/front/lib/ronda/ronda";
 
@@ -27,6 +30,10 @@ export default function Celula({ v: { c, s, pacotes }, rotulo, aoTocar }: { v: V
           </button>
         ))}
         {c.naoConformes > 0 && <span className="conta" title="Vezes em não conforme">NC ×{c.naoConformes}</span>}
+        {/* specs/010 R9: a FVS desta célula vai para a agenda já preenchida (a Ronda é só do dono) */}
+        <Link href={linkAgendar(sugestaoFvs(c))} className="botao icone" aria-label={`Agendar FVS de ${c.servico}, Bloco ${c.bloco}, ${c.pavimento}`} title="Agendar FVS">
+          <CalendarPlus aria-hidden size={16} />
+        </Link>
       </div>
     </li>
   );

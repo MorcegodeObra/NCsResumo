@@ -139,6 +139,20 @@ describe("<Ficha/> — ações do dono", () => {
     expect(screen.queryByText("IA")).toBeNull();
   });
 
+  it("specs/010 R9: Agendar visita, só para o dono e com NC pendente, abre a agenda preenchida com o pacote", () => {
+    vi.stubGlobal("fetch", () => Promise.resolve(resposta(200, { eventos: EVENTOS })));
+    render(<Ficha p={pacoteVisao({ bloco: "Bloco 3", pavimento: "3º PAV." })} papel="dono" />);
+    const link = screen.getByRole("link", { name: "Agendar visita" });
+    const s = JSON.parse(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("agendar")!);
+    expect(s).toEqual({ texto: "Verificar NCs do Bloco 3 · 3º PAV. (Alvenaria)", prazo: "2026-10-21", ligacao: { codigos: ["100001"] } });
+    cleanup();
+    render(<Ficha p={pacoteVisao()} />);
+    expect(screen.queryByRole("link", { name: "Agendar visita" })).toBeNull();
+    cleanup();
+    render(<Ficha p={pacoteVisao({ coluna: "concluido" })} papel="dono" />);
+    expect(screen.queryByRole("link", { name: "Agendar visita" })).toBeNull();
+  });
+
   it("Resumir com IA: troca o pacote e mostra o aviso quando a IA falha", async () => {
     const novo = pacoteVisao();
     const f = simularFetch(200, { pacote: novo, aviso: "A IA não está configurada." });

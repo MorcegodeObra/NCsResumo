@@ -28,12 +28,12 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 
 - [X] T009 Testes e ligação em `ServicoLigacoes` (envolve o `ServicoAgenda`, que ficou sem mudança) e nas rotas: grava, encerra ao concluir ou cancelar, e reavalia o que mudou no Notion (R8, L5, L8)
 - [X] T010 Testes e `back/dominio/sugestoes.ts`, `ServicoSugestoes` e a rota (R6, R8, L4)
-- [ ] T011 Testes e `Sugestoes.tsx`, com **Agendar**, aviso de prazo e **Agora não** (R6 a R8)
-- [ ] T012 Testes e **Agendar** na ficha e na célula, só para o dono (R9)
-- [ ] T013 Testes e pergunta da FVS ao concluir, com aviso se a Ronda falhar (R10, R11, L6)
+- [X] T011 Testes e `Sugestoes.tsx`, com **Agendar**, aviso de prazo e **Agora não** (R6 a R8)
+- [X] T012 Testes e **Agendar** na ficha e na célula, só para o dono (R9)
+- [X] T013 Testes e pergunta da FVS ao concluir, com aviso se a Ronda falhar (R10, R11, L6)
 
 ## Fechamento
 
-- [ ] T014 README (o que vai para o servidor) e portões, um de cada vez
+- [X] T014 README (o que vai para o servidor) e portões, um de cada vez
 - [ ] T015 [Gabriel] Migrar o Neon antes do deploy, publicar e importar a planilha do dia
 - [ ] T016 [Gabriel] Conferir L1 a L8 e anotar os pacotes que ficaram sem ligação

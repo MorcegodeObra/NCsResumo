@@ -4,15 +4,16 @@ Site da obra: acompanha as não conformidades (NCs) a partir da planilha diária
 encaixa as tarefas do dono na agenda do Notion. Pode ser instalado no celular (abre na agenda).
 
 A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-resolucao-descricao/`,
-`specs/003-kanban-enxuto-edicao-impressao/`, `specs/004-ficha-conclusao-quadro/`, `specs/005-arquivo-urgencia-visual/`, `specs/006-recorrentes-projetos/` e `specs/008-agenda-notion/`.
+`specs/003-kanban-enxuto-edicao-impressao/`, `specs/004-ficha-conclusao-quadro/`, `specs/005-arquivo-urgencia-visual/`, `specs/006-recorrentes-projetos/`, `specs/008-agenda-notion/`, `specs/009-ronda-no-app/` e `specs/010-ligacoes/`.
 
 ## Páginas
 
 - **Kanban** (`/`): a página inicial, painel das NCs e porta para os sistemas (em **Ações**: **Gerenciar NCs**, **Importar planilha** e, para o dono, **Agenda** e **Ronda**). Quadro que cabe na tela, com o local e o serviço de cada card; clicar abre a ficha, e arrastar ou o botão move. Cada coluna mostra os 10 cards mais recentes, com os urgentes no topo, e **Ver mais** traz mais 10; a busca procura em todos. No celular, uma coluna por vez, em abas. Só o dono vê Concluído.
   As colunas **Recorrentes** e **Projetos** guardam os cards com essa categoria; arrastar para lá dá a categoria, e arrastar de volta para a coluna da situação tira.
 - **Cards** (`/cards`): cards de Aberto e Corrigido em tamanho fixo, com a possível resolução (até 3 linhas na tela), selo de categoria, busca, exportação e **Resumir todos**. A busca aceita vários termos em qualquer ordem (ex.: "alvenaria bloco 1"). A busca do kanban e a de Cards ficam guardadas no aparelho: voltar de uma ficha ou recarregar não as apaga. Enquanto uma mudança grava, a tela fica travada com um círculo girando; o Voltar da ficha volta para a tela de onde se veio. Os filtros (não impressos, urgentes, categoria, serviço, data da NC e ordem) ficam no botão **Filtros**, e os ativos aparecem como etiquetas embaixo da busca; as outras ações (copiar, CSV, imprimir, resumir, importar, Concluídos e Arquivo) ficam em **Ações**. **Copiar para WhatsApp** fica à vista e copia a mensagem pronta para o grupo diário de NCs.
+  Cada card (aqui e no kanban) mostra, pequeno, quando a NC mais antiga foi aberta (a primeira inspeção dela na planilha) e há quantos dias: "Aberta 02/11/2026 · 39 dias".
   É também onde se gerencia as NCs: **Importar planilha**, **Concluídos** (os pacotes inteiros que ficaram concluídos desde a penúltima importação, resumidos, para tirar do quadro; a lista vale até a próxima importação) e, só para o dono, o **Arquivo** numa janela: cards e NCs que não vão ser resolvidos, com **Desarquivar**.
-- **Ficha** (`/cards/<código>`): tudo de um pacote numa página: NCs, marcação, edição, possível resolução, histórico, impressão, IA, conclusão e exclusão.
+- **Ficha** (`/cards/<código>`): tudo de um pacote numa página: NCs, marcação, edição, possível resolução, histórico, impressão, IA, conclusão e exclusão. O dono tem **Agendar visita**, que abre a agenda com o lançamento preenchido.
 - **Importar** (`/importar`, aberto pela página Cards): passo a passo e resultado da importação.
 - **Agenda** (`/agenda`, só o dono): o dono dita a tarefa (o microfone do teclado do celular serve) e
   toca **Lançar**. O site entende o tipo e, se ditos, o dia, a hora e a duração; sem duração, usa o
@@ -30,6 +31,12 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
   as pendentes (em vermelho) ficam em cima e as feitas (em verde) embaixo. A aba **Planejar** mostra o próximo dia útil para confirmar, mover ou cancelar, e
   **Ficou para trás** traz o que não foi concluído nos últimos 7 dias. Cancelar não apaga: tira a data
   e anota em Observações. Mudanças feitas no Notion aparecem ao abrir ou ao tocar em **Atualizar**.
+  Ao lado (no celular, embaixo), **Sugestões**: **NCs** (cards de Aberto e Corrigido, um por bloco e
+  pavimento, pelo prazo mais próximo) e **Fazer FVS** (células da Ronda com a obra em andamento ou pronta e
+  a FVS pendente, das mais antigas), até 10 de cada. **Agendar** preenche o lançamento (dá para completar
+  o texto com o dia e a hora) e avisa se o horário passa do prazo; **Agora não** esconde até o dia seguinte,
+  neste aparelho. O que já tem tarefa em aberto não aparece. Ao concluir uma tarefa ligada a uma célula, o
+  site pergunta a FVS (**OK**, **Não conforme** ou **Não mudar**) e marca a Ronda; concluir não muda as NCs.
 - **Ronda** (`/ronda`, só o dono): o andamento dos serviços nas 1.272 células (bloco, pavimento e
   serviço), em **Por bloco**, **Por serviço** e **Liberados**. Cada célula tem **Obra** (não iniciado,
   em andamento, pronto), **FVS** e **Fiscalização** (pendente, OK, não conforme); tocar passa ao
@@ -38,6 +45,11 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
   Gás e Hidrossanitário de baixo → Shaft → Reboco → Cerâmica e Textura da fachada (tabela em `specs/009-ronda-no-app/spec.md`).
   Filtros com os totais, três folhas de impressão (aguardando qualidade, aguardando fiscalização e
   disponíveis) e **Exportar Excel**. Relê ao abrir, ao voltar para a página e no **Atualizar**.
+  A célula ligada a um pacote em Aberto ou Corrigido mostra um selo com as NCs, que leva à ficha; o selo
+  não muda a situação. O filtro **Divergência** mostra as células com FVS e Fiscalização OK e NC ainda aberta
+  na planilha. Cada célula tem **Agendar FVS**. A ligação do pacote com a célula é calculada pelo nome
+  completo da tarefa, o bloco e o pavimento (`specs/010-ligacoes/contracts/mapa-servicos.md`); sem
+  correspondência segura, fica sem ligação.
   A migração do site antigo: `node --env-file=.env back/scripts/migrar-ronda.mjs ronda-backup.json`
   só simula; com `--gravar`, grava (roteiro em `specs/009-ronda-no-app/plan.md`).
 
@@ -91,7 +103,9 @@ fiscalização termina.
 
 Só estes campos, já formatados: código, serviço, bloco, pavimento e empresa do pacote; e, de cada
 NC, o identificador, o item de inspeção, a origem (FVS ou fiscalização), o tipo, a descrição, o
-local, o prazo, a data real de correção e a situação e a data da inspeção mais recente do item.
+local, o prazo, a data real de correção, a situação e a data da inspeção mais recente do item e a
+data da primeira inspeção da NC (abertura). Do pacote vai também o nome completo da tarefa, para ligá-lo à
+célula da Ronda.
 **Não saem** os nomes de inspetores e colaboradores (`Usuário Inspeção`, `Colaborador NC`), o
 endereço, as ações tomadas, nem os itens sem NC. Além disso vão o nome que a pessoa informou, para
 o histórico, e a possível resolução escrita pelo dono e as edições dos cards.
@@ -99,7 +113,9 @@ o histórico, e a possível resolução escrita pelo dono e as edições dos car
 Na agenda, saem do navegador o texto ditado, o identificador do lançamento e as mudanças da tarefa
 (horário, duração, tempo real e resultado). O servidor manda ao Notion o título, a data, a duração, o
 status, o resultado e a anotação do cancelamento, e guarda no Postgres só o controle de envio
-(`agenda_lancamentos`): o identificador, o título e o horário propostos e a página criada.
+(`agenda_lancamentos`): o identificador, o título e o horário propostos e a página criada. Ao agendar
+uma sugestão, vai também a ligação (a célula da Ronda ou os códigos dos pacotes), guardada em
+`agenda_ligacoes` até a tarefa ser concluída ou cancelada; ao concluir, a FVS escolhida e o nome de quem marcou.
 
 Na Ronda, saem do navegador o bloco, o pavimento, o serviço, o campo, o valor e o nome de quem mudou.
 O Postgres guarda o estado das células (`ronda_celulas`) e o histórico das mudanças (`ronda_eventos`).

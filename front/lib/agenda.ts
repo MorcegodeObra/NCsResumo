@@ -1,6 +1,7 @@
 // Dia e hora da agenda na tela, sempre no fuso da obra (o celular pode estar em outro).
 import { DIA, deData, deIso, diaDaSemana, diaIso, inicioDoDia, minutoDoDia, paraIso } from "@/compartilhado/agenda/fuso";
 import { dataBR } from "@/compartilhado/dominio/datas";
+import type { Sugestao } from "@/compartilhado/agenda/tipos";
 
 export const hojeSP = (agora = Date.now()) => diaIso(deData(agora));
 export const somarDias = (dia: string, n: number) => diaIso(inicioDoDia(dia) + n * DIA);
@@ -36,3 +37,15 @@ export const agoraArredondado = (agora = Date.now()) => paraIso(Math.ceil(deData
 /** Valor de <input type="datetime-local">, no relógio da obra. */
 export const paraCampo = (iso: string) => paraIso(deIso(iso)).slice(0, 16);
 export const doCampo = (v: string) => `${v}:00-03:00`;
+
+/** Link de Agendar da ficha e da célula (specs/010 R9): a agenda abre com o lançamento preenchido. */
+export const linkAgendar = (s: Sugestao) => `/agenda?agendar=${encodeURIComponent(JSON.stringify(s))}`;
+/** A sugestão do link; fora do formato, nada (o servidor valida a ligação de novo). */
+export function lerAgendar(busca: string): Sugestao | null {
+  try {
+    const s = JSON.parse(new URLSearchParams(busca).get("agendar") ?? "null");
+    return s && typeof s.texto === "string" && s.ligacao ? { texto: s.texto.slice(0, 300), prazo: s.prazo ?? null, ligacao: s.ligacao } : null;
+  } catch {
+    return null;
+  }
+}

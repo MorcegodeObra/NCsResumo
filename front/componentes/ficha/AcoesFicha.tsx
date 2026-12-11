@@ -1,7 +1,9 @@
-import { Archive, ArchiveRestore, ArrowRight, DraftingCompass, Flame, Pencil, Printer, Repeat, Sparkles, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowRight, CalendarPlus, DraftingCompass, Flame, Pencil, Printer, Repeat, Sparkles, Trash2 } from "lucide-react";
 import { NOME_CATEGORIA } from "../CartaoPacote";
 import Botao from "../ui/Botao";
 import { pacotesApi } from "@/front/lib/api";
+import { linkAgendar } from "@/front/lib/agenda";
+import { sugestaoNcs } from "@/compartilhado/agenda/sugestao";
 import { movimento } from "@/front/lib/mover";
 import { exigirNome } from "@/front/lib/nome";
 import type { Categoria, PacoteVisao, Papel } from "@/compartilhado/dominio/tipos";
@@ -42,6 +44,12 @@ export default function AcoesFicha({ p, papel, trocarPor, editando, onEditar, on
       {dono && p.linhas.length > 0 && (
         <Botao icone={Sparkles} onClick={onResumir}>
           Resumir com IA
+        </Botao>
+      )}
+      {/* specs/010 R9: a visita às NCs vai para a agenda já preenchida */}
+      {dono && ativo && p.ncs.length > 0 && (
+        <Botao href={linkAgendar(sugestaoNcs([p]))} icone={CalendarPlus}>
+          Agendar visita
         </Botao>
       )}
       <Botao icone={Printer} onClick={() => window.print()}>

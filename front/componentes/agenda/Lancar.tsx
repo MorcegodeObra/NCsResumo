@@ -1,7 +1,8 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
-import { NOME_BASE, type PedidoLancar, type RespostaLancar, type Tarefa } from "@/compartilhado/agenda/tipos";
+import { NOME_BASE, type PedidoLancar, type RespostaLancar, type Sugestao, type Tarefa } from "@/compartilhado/agenda/tipos";
+import { dataBR } from "@/compartilhado/dominio/datas";
 import { agendaApi } from "@/front/lib/api";
 import { duracaoTexto, quando } from "@/front/lib/agenda";
 import { useAcao } from "@/front/lib/useAcao";
@@ -15,8 +16,9 @@ const AVISO: Partial<Record<RespostaLancar["situacao"], string>> = {
   sem_espaco: "Não há espaço livre nos próximos 30 dias. Diga o dia e a hora.",
 };
 
-/** Ditar e lançar (R1, R5, R6, R11). Um id por lançamento: tentar de novo não duplica. */
-export default function Lancar({ aoMudar }: { aoMudar: () => void }) {
+/** Ditar e lançar (R1, R5, R6, R11). Um id por lançamento: tentar de novo não duplica.
+ * `sugestao` (specs/010 R7) preenche o texto; o lançamento leva a ligação dela e avisa se passa do prazo. */
+export default function Lancar({ aoMudar, sugestao }: { aoMudar: () => void; sugestao?: Sugestao | null }) {
   const [texto, setTexto] = useState("");
   const [r, setR] = useState<RespostaLancar | null>(null);
   const [criada, setCriada] = useState<Tarefa | null>(null);
@@ -26,6 +28,14 @@ export default function Lancar({ aoMudar }: { aoMudar: () => void }) {
   const pedido = useRef<PedidoLancar | null>(null);
   const campo = useRef<HTMLInputElement>(null);
   const acao = useAcao();
+  const usada = useRef<Sugestao | null>(null);
+  const [passou, setPassou] = useState("");
+  useEffect(() => {
+    if (!sugestao) return;
+    usada.current = sugestao;
+    setTexto(sugestao.texto);
+    campo.current?.focus();
+  }, [sugestao]);
 
   const enviar = (p: PedidoLancar) =>
     acao.fazer(async () => {
@@ -35,6 +45,9 @@ export default function Lancar({ aoMudar }: { aoMudar: () => void }) {
       const resp = await agendaApi.lancar(p);
       setR(resp);
       if (resp.situacao === "criada") {
+        const prazo = p.ligacao ? usada.current?.prazo : null;
+        setPassou(prazo && resp.tarefa.inicio && resp.tarefa.inicio.slice(0, 10) > prazo ? `Passa do prazo (${dataBR(prazo)}).` : "");
+        if (p.ligacao) usada.current = null;
         setCriada(resp.tarefa);
         setParecidas(resp.parecidas ?? 0);
         setDesfeita(false);
@@ -49,7 +62,8 @@ export default function Lancar({ aoMudar }: { aoMudar: () => void }) {
     e.preventDefault();
     if (!texto.trim()) return;
     setCriada(null);
-    enviar({ id: crypto.randomUUID(), texto: texto.trim() });
+    const s = usada.current;
+    enviar({ id: crypto.randomUUID(), texto: texto.trim(), ...(s ? { base: "fiscalizacoes", ligacao: s.ligacao } : {}) });
   }
 
   const salvarAlteracao = (h: Horario) => {
@@ -109,6 +123,7 @@ export default function Lancar({ aoMudar }: { aoMudar: () => void }) {
       {criada && !proposta && (
         <div className={`entendi${desfeita ? " desfeita" : ""}`}>
           <strong>{criada.titulo}</strong>
+          {passou && <span role="alert" className="aviso">{passou}</span>}
           <span>{quando(criada)} · {NOME_BASE[criada.base]}</span>
           {criada.duracao !== null && (
             <span>Tempo previsto: {duracaoTexto(criada.duracao)}{parecidas > 0 && `, pelo que levaram ${parecidas} tarefa${parecidas > 1 ? "s parecidas" : " parecida"}`}</span>
