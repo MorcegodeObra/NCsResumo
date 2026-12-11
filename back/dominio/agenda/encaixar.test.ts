@@ -82,14 +82,14 @@ describe("conferir hora dita (R11)", () => {
 });
 
 describe("horarioReal (R25)", () => {
-  const h = (agora: string, tempo: number, fims: string[] = []) => {
-    const r = horarioReal(m(agora), tempo, fims.map(m));
+  const h = (terminou: string, tempo: number) => {
+    const r = horarioReal(m(terminou), tempo);
     return [paraIso(r.inicio).slice(11, 16), paraIso(r.fim).slice(11, 16)];
   };
-  it("fim arredondado para os próximos 10 min; início pelo tempo real", () => expect(h("2026-12-10T08:55", 20)).toEqual(["08:40", "09:00"]));
-  it("não começa antes do fim (arredondado) da última concluída", () => expect(h("2026-12-10T08:55", 20, ["2026-12-10T08:45"])).toEqual(["08:50", "09:00"]));
-  it("concluída antiga não pesa; a que acaba junto ou depois é ignorada", () => {
-    expect(h("2026-12-10T08:55", 20, ["2026-12-10T08:10"])).toEqual(["08:40", "09:00"]);
-    expect(h("2026-12-10T08:55", 20, ["2026-12-10T09:00", "2026-12-10T11:00"])).toEqual(["08:40", "09:00"]);
+  it("fim arredondado para cima a 15 min; início = fim − tempo real, no múltiplo de 15 mais próximo", () => {
+    expect(h("2026-12-10T08:55", 20)).toEqual(["08:45", "09:00"]);
+    expect(h("2026-12-10T10:07", 60)).toEqual(["09:15", "10:15"]);
+    expect(h("2026-12-10T09:00", 50)).toEqual(["08:15", "09:00"]);
   });
+  it("tarefa curta ainda ocupa 15 min", () => expect(h("2026-12-10T09:00", 5)).toEqual(["08:45", "09:00"]));
 });

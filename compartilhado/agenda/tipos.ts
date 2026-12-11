@@ -40,7 +40,7 @@ export type PedidoMudar =
   | { acao: "confirmar" }
   | { acao: "cancelar" }
   | { acao: "mover"; inicio: string; duracao: number; confirmarConflito?: boolean }
-  | { acao: "concluir"; tempoReal: number; resultado?: Resultado };
+  | { acao: "concluir"; tempoReal: number; /** "HH:MM" no dia da tarefa; sem ele, agora (R25). */ terminou?: string; resultado?: Resultado };
 
 /** Resposta do lançar e do mover: 200 com `situacao` (CLAUDE.md, "Armadilhas"). */
 export type RespostaLancar =

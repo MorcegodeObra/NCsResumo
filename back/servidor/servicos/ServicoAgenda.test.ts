@@ -153,10 +153,11 @@ describe("ServicoAgenda.mudar", () => {
     expect(n.chamadas.at(-1)!.corpo.properties.Resultado).toBeUndefined();
   });
 
-  it("concluir (R25): o horário vira o real, a partir de agora e da última concluída", async () => {
-    n.paginas.push(paginaFicticia({ base: "administrativas", titulo: "Feita", inicio: "2026-12-10T09:30:00.000-03:00", fim: "2026-12-10T10:15:00.000-03:00", status: "Concluída" }));
+  it("concluir (R25): o horário vira o real, pela hora em que terminou (ou agora)", async () => {
     const a = await criada("montar ficha");
-    expect(await s.mudar(a.pagina, { acao: "concluir", tempoReal: 25 })).toMatchObject({ tarefa: { inicio: "2026-12-10T10:20:00-03:00", fim: "2026-12-10T10:30:00-03:00" } });
+    expect(await s.mudar(a.pagina, { acao: "concluir", tempoReal: 25 })).toMatchObject({ tarefa: { inicio: "2026-12-10T10:00:00-03:00", fim: "2026-12-10T10:30:00-03:00" } });
+    const b = await criada("treinamento segunda às 14h");
+    expect(await s.mudar(b.pagina, { acao: "concluir", tempoReal: 60, terminou: "16:07", resultado: "Aprovado" })).toMatchObject({ tarefa: { inicio: "2026-12-14T15:15:00-03:00", fim: "2026-12-14T16:15:00-03:00" } });
   });
 
   it("página que não existe ou de outra base: 404", async () => {

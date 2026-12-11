@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { FECHADAS, NOME_BASE, RESULTADOS, type RespostaLancar, type Resultado, type Tarefa } from "@/compartilhado/agenda/tipos";
 import { agendaApi } from "@/front/lib/api";
-import { quando } from "@/front/lib/agenda";
+import { agoraArredondado, quando } from "@/front/lib/agenda";
 import { useAcao } from "@/front/lib/useAcao";
 import Botao from "../ui/Botao";
 import Trava from "../Trava";
@@ -65,22 +65,25 @@ export default function CartaoTarefa({ tarefa: t, acoes, aoMudar }: { tarefa: Ta
           <Botao variante="peq" onClick={() => setPendente(null)}>Escolher outro horário</Botao>
         </div>
       )}
-      {aberta === "concluir" && <Concluir tarefa={t} aoSalvar={(tempoReal, resultado) => mudar({ acao: "concluir", tempoReal, ...(resultado ? { resultado } : {}) })} aoCancelar={() => setAberta(null)} />}
+      {aberta === "concluir" && <Concluir tarefa={t} aoSalvar={(tempoReal, terminou, resultado) => mudar({ acao: "concluir", tempoReal, terminou, ...(resultado ? { resultado } : {}) })} aoCancelar={() => setAberta(null)} />}
     </li>
   );
 }
 
-/** Ao concluir, sugere a duração planejada como tempo real; em fiscalização, pede o resultado (R16). */
-function Concluir({ tarefa: t, aoSalvar, aoCancelar }: { tarefa: Tarefa; aoSalvar: (tempoReal: number, r?: Resultado) => void; aoCancelar: () => void }) {
+/** Ao concluir, sugere a duração planejada como tempo real e agora como fim (R25); em fiscalização, pede o resultado (R16). */
+function Concluir({ tarefa: t, aoSalvar, aoCancelar }: { tarefa: Tarefa; aoSalvar: (tempoReal: number, terminou: string, r?: Resultado) => void; aoCancelar: () => void }) {
   const id = useId();
   const [tempo, setTempo] = useState(String(t.duracao ?? 60));
+  const [terminou, setTerminou] = useState(agoraArredondado);
   const [resultado, setResultado] = useState<Resultado | "">("");
   const fisc = t.base === "fiscalizacoes";
-  const valido = Number.isInteger(Number(tempo)) && Number(tempo) >= 0 && (!fisc || !!resultado);
+  const valido = Number.isInteger(Number(tempo)) && Number(tempo) >= 0 && !!terminou && (!fisc || !!resultado);
   return (
-    <form className="form-horario" onSubmit={(e) => { e.preventDefault(); if (valido) aoSalvar(Number(tempo), resultado || undefined); }}>
+    <form className="form-horario" onSubmit={(e) => { e.preventDefault(); if (valido) aoSalvar(Number(tempo), terminou, resultado || undefined); }}>
       <label htmlFor={`${id}-t`}>Tempo real (min)</label>
       <input id={`${id}-t`} type="number" min={0} max={1440} inputMode="numeric" required value={tempo} onChange={(e) => setTempo(e.target.value)} />
+      <label htmlFor={`${id}-f`}>Terminou às</label>
+      <input id={`${id}-f`} type="time" required value={terminou} onChange={(e) => setTerminou(e.target.value)} />
       {fisc && (
         <>
           <label htmlFor={`${id}-r`}>Resultado</label>

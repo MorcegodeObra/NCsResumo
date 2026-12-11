@@ -48,10 +48,8 @@ export function conferir<T extends Intervalo>(inicio: number, duracao: number, o
   return dentro ? { situacao: "ok" } : { situacao: "fora_da_jornada" };
 }
 
-const dez = (m: number) => Math.ceil(m / 10) * 10;
-/** Ao concluir (R25): termina agora, nos próximos 10 min; começa pelo tempo real, mas não antes do fim da última concluída. */
-export function horarioReal(agora: number, tempoReal: number, fimsConcluidas: number[]): Intervalo {
-  const fim = dez(agora);
-  const ultima = Math.max(-Infinity, ...fimsConcluidas.map(dez).filter((f) => f < fim));
-  return { inicio: Math.max(fim - tempoReal, ultima), fim };
+/** Ao concluir (R25): fim na hora em que terminou, arredondada para cima a 15 min; início = fim − tempo real, no múltiplo de 15 mais próximo. */
+export function horarioReal(terminou: number, tempoReal: number): Intervalo {
+  const fim = Math.ceil(terminou / 15) * 15;
+  return { inicio: Math.min(Math.round((fim - tempoReal) / 15) * 15, fim - 15), fim };
 }

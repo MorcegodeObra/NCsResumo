@@ -82,7 +82,7 @@ describe("<Hoje/>", () => {
     fireEvent.change(screen.getByLabelText("Tempo real (min)"), { target: { value: "80" } });
     fireEvent.change(screen.getByLabelText("Resultado"), { target: { value: "Com ressalvas" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-2", { acao: "concluir", tempoReal: 80, resultado: "Com ressalvas" }]]));
+    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-2", { acao: "concluir", tempoReal: 80, terminou: "10:30", resultado: "Com ressalvas" }]]));
   });
 
   it("concluir atividade administrativa não pede resultado", async () => {
@@ -90,8 +90,11 @@ describe("<Hoje/>", () => {
     render(<Hoje versao={0} aoMudar={() => {}} />);
     fireEvent.click(await screen.findByRole("button", { name: "Concluir Montar ficha do bloco 3" }));
     expect(screen.queryByLabelText("Resultado")).toBeNull();
+    // R25: sugere agora (10:30) e aceita a hora em que terminou de fato
+    expect((screen.getByLabelText("Terminou às") as HTMLInputElement).value).toBe("10:30");
+    fireEvent.change(screen.getByLabelText("Terminou às"), { target: { value: "09:40" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-1", { acao: "concluir", tempoReal: 30 }]]));
+    await vi.waitFor(() => expect(patches(f)).toEqual([["/api/agenda/pag-1", { acao: "concluir", tempoReal: 30, terminou: "09:40" }]]));
   });
 
   it("R17: Atualizar mostra o que mudou no Notion", async () => {

@@ -24,8 +24,9 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
   fica na tela com **Tentar de novo**, que não duplica a tarefa.
   As abas **Hoje** e **Planejar** mostram **Manhã** e **Tarde** em duas colunas lado a lado e, embaixo, **Dia todo**.
   A aba **Hoje** lista as duas bases por horário, com **Concluir** (tempo real e, em fiscalização, o
-  resultado). Ao concluir, o horário no Notion vira o real: termina agora, arredondado para os próximos
-  10 minutos, e começa pelo tempo real, mas não antes do fim da última tarefa concluída. Em cada turno,
+  resultado). Ao concluir, o horário no Notion vira o real: termina em **Terminou às** (vem com a hora de
+  agora; mude se lançar depois), arredondado para cima a 15 minutos, e começa no fim menos o tempo real,
+  no múltiplo de 15 minutos mais próximo. Em cada turno,
   as pendentes (em vermelho) ficam em cima e as feitas (em verde) embaixo. A aba **Planejar** mostra o próximo dia útil para confirmar, mover ou cancelar, e
   **Ficou para trás** traz o que não foi concluído nos últimos 7 dias. Cancelar não apaga: tira a data
   e anota em Observações. Mudanças feitas no Notion aparecem ao abrir ou ao tocar em **Atualizar**.

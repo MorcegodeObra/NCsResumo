@@ -75,7 +75,7 @@ describe("/api/agenda", () => {
     n.paginas.push(p);
     expect((await patch("nao-existe", { acao: "confirmar" })).status).toBe(404);
     expect((await patch("a.b", { acao: "confirmar" })).status).toBe(404);
-    for (const corpo of [{}, { acao: "apagar" }, { acao: "mover", inicio: "x", duracao: 30 }, { acao: "concluir", tempoReal: -1 }, { acao: "concluir", tempoReal: 10, resultado: "Ótimo" }])
+    for (const corpo of [{}, { acao: "apagar" }, { acao: "mover", inicio: "x", duracao: 30 }, { acao: "concluir", tempoReal: -1 }, { acao: "concluir", tempoReal: 10, resultado: "Ótimo" }, { acao: "concluir", tempoReal: 10, terminou: "25:00" }])
       expect((await patch(p.id, corpo)).status, JSON.stringify(corpo)).toBe(400);
     const r = await patch(p.id, { acao: "confirmar" });
     expect(r.status).toBe(200);

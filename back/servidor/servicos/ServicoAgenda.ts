@@ -1,5 +1,5 @@
 import "server-only";
-import { FECHADAS, type PedidoLancar, type PedidoMudar, type Proposta, type RespostaLancar, type Tarefa } from "@/compartilhado/agenda/tipos";
+import type { PedidoLancar, PedidoMudar, Proposta, RespostaLancar, Tarefa } from "@/compartilhado/agenda/tipos";
 import { dataBR, dataHoraBR } from "@/compartilhado/dominio/datas";
 import { conferir, encaixar, horarioReal, type Intervalo } from "@/back/dominio/agenda/encaixar";
 import { DIA, deData, deIso, diaIso, paraIso } from "@/compartilhado/agenda/fuso";
@@ -121,10 +121,9 @@ export class ServicoAgenda {
       case "concluir": {
         if (t.base === "fiscalizacoes" && !p.resultado) throw new ErroHttp(400, "Informe o resultado da fiscalização.");
         const status = p.resultado === "Com ressalvas" ? "Com ressalvas" : "Concluída";
-        const agora = deData(this.agora());
-        const dia = diaIso(agora);
-        const fims = (await this.agenda.listar(dia, dia)).filter((o) => o.pagina !== t.pagina && FECHADAS.includes(o.status) && o.fim?.includes("T")).map((o) => deIso(o.fim!));
-        const h = horarioReal(agora, p.tempoReal, fims);
+        // "Terminou às" vem só com a hora; o dia é o da tarefa (sem data, hoje)
+        const dia = t.inicio ? (t.inicio.includes("T") ? diaIso(deIso(t.inicio)) : t.inicio) : diaIso(deData(this.agora()));
+        const h = horarioReal(p.terminou ? deIso(`${dia}T${p.terminou}:00-03:00`) : deData(this.agora()), p.tempoReal);
         return { tarefa: await this.agenda.mudar(t, { status, tempoReal: p.tempoReal, inicio: paraIso(h.inicio), fim: paraIso(h.fim), ...(t.base === "fiscalizacoes" ? { resultado: p.resultado } : {}) }) };
       }
       case "mover": {

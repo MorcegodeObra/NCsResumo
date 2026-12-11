@@ -30,6 +30,9 @@ export function quando(t: { inicio: string | null; fim: string | null }): string
   return `${dia}, ${hora(t.inicio)}${t.fim?.includes("T") ? `–${hora(t.fim)}` : ""}`;
 }
 
+/** "HH:MM" de agora no relógio da obra, arredondado para cima a 15 min (sugestão do "Terminou às", R25). */
+export const agoraArredondado = (agora = Date.now()) => paraIso(Math.ceil(deData(agora) / 15) * 15).slice(11, 16);
+
 /** Valor de <input type="datetime-local">, no relógio da obra. */
 export const paraCampo = (iso: string) => paraIso(deIso(iso)).slice(0, 16);
 export const doCampo = (v: string) => `${v}:00-03:00`;

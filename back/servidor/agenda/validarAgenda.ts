@@ -63,7 +63,11 @@ export function pedidoMudar(c: any): PedidoMudar {
         if (!RESULTADOS.includes(v as Resultado)) throw invalido("Resultado inválido.");
         return v as Resultado;
       });
-      return { acao: "concluir", tempoReal: minutos(c.tempoReal, 0), resultado };
+      const terminou = opcional(c.terminou, (v) => {
+        if (typeof v !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw invalido("Hora em que terminou inválida.");
+        return v;
+      });
+      return { acao: "concluir", tempoReal: minutos(c.tempoReal, 0), ...(terminou ? { terminou } : {}), resultado };
     }
     default:
       throw invalido();
