@@ -4,9 +4,9 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 
 ## Preparação
 
-- [ ] T001 [Gabriel] 009 em uso e site antigo desligado
-- [ ] T002 [Gabriel] Aprovar a emenda 1.9.0 com `/speckit-constitution`
-- [ ] T003 Criar a branch `010-ligacoes` e apontar `.specify/feature.json`
+- [X] T001 [Gabriel] 009 em uso e site antigo desligado
+- [X] T002 [Gabriel] Aprovar a emenda 1.9.0 com `/speckit-constitution`
+- [X] T003 Criar a branch `010-ligacoes` e apontar `.specify/feature.json`
 
 ## A mesma célula
 
@@ -14,6 +14,11 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 - [ ] T005 Colunas e tabela novas em `back/db/schema.sql`
 - [ ] T006 Testes e `tarefaCompleta` em `front/planilha/importar.ts`, `back/servidor/validar.ts` e `ServicoImportacao`: carga sem o campo mantém o valor gravado (R2, L7)
 - [ ] T007 Testes e `celula` na `PacoteVisao`, com bloco e pavimento editados (R1, R3)
+
+## Data de abertura da NC
+
+- [ ] T017 Testes e `abertaEm` em `importar.ts`, `validar.ts` e `ServicoImportacao` (fica a mais antiga), coluna `ncs.aberta_em` (R12, L10)
+- [ ] T018 Testes e `abertoEm` na `PacoteVisao`, com a linha "Aberta … · N dias" no card de /cards e no do kanban (R13, L9)
 
 ## NCs na Ronda
 
