@@ -15,6 +15,16 @@ afterEach(() => {
 const pacotes = [pacoteVisao(), pacoteVisao({ codigo: "100002", bloco: "Bloco 2", pavimento: "TÉRREO", tarefa: "Reboco", origem: "fvs" })];
 const abrir = (papel: "equipe" | "dono" = "equipe") => render(<SessaoTeste papel={papel}><Cards /></SessaoTeste>);
 const cards = () => screen.queryAllByRole("article").map((a) => a.getAttribute("aria-label"));
+// Padrão das páginas (specs/009 R13, R14): filtros no painel e ações no menu.
+const acao = async (nome: string) => {
+  fireEvent.click(await screen.findByRole("button", { name: "Ações" }));
+  fireEvent.click(screen.getByRole("button", { name: nome }));
+};
+const filtros = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: /^Filtros/ }));
+  return screen.getByRole("dialog", { name: "Filtros" });
+};
+const fecharFiltros = () => fireEvent.click(within(screen.getByRole("dialog", { name: "Filtros" })).getByRole("button", { name: /^Ver/ }));
 
 describe("<Cards/>", () => {
   it("lista os cards e busca por código, local, serviço ou problema, sem acento nem caixa", async () => {
@@ -43,10 +53,11 @@ describe("<Cards/>", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pacotes })));
     abrir();
     fireEvent.change(await screen.findByLabelText(/Buscar/), { target: { value: "100002" } });
-    fireEvent.click(await screen.findByRole("button", { name: "Copiar texto" }));
+    await acao("Copiar texto");
     await screen.findByText("Texto copiado.");
     expect(escrever.mock.calls[0][0]).toContain("Bloco 2");
     expect(escrever.mock.calls[0][0]).not.toContain("Bloco 1");
+    fireEvent.click(screen.getByRole("button", { name: "Ações" }));
     expect(screen.queryByRole("button", { name: "Resumir todos" })).toBeNull();
   });
 
@@ -57,7 +68,7 @@ describe("<Cards/>", () => {
       .mockResolvedValueOnce(resposta(200, { pacote: pacoteVisao({ resumoIA: true }) }));
     vi.stubGlobal("fetch", f);
     abrir("dono");
-    fireEvent.click(await screen.findByRole("button", { name: "Resumir todos" }));
+    await acao("Resumir todos");
     expect(await screen.findByText("1 de 1 pacotes resumidos.")).toBeTruthy();
     expect(screen.getByText("IA")).toBeTruthy();
   });
@@ -81,11 +92,13 @@ describe("<Cards/> urgentes para o grupo", () => {
     vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
     vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [{ ...pacotes[0], categoria: "projeto" }, { ...pacotes[1], categoria: "recorrente" }] })));
     abrir();
-    fireEvent.click(await screen.findByRole("button", { name: /Recorrentes/ }));
+    const painel = await filtros();
+    fireEvent.click(within(painel).getByRole("button", { name: /Recorrentes/ }));
     expect(cards()).toEqual(["Pacote 100002"]);
-    fireEvent.click(screen.getByRole("button", { name: /Projetos/ })); // troca: um de cada vez
+    fireEvent.click(within(painel).getByRole("button", { name: /Projetos/ })); // troca: um de cada vez
     expect(cards()).toEqual(["Pacote 100001"]);
-    expect(screen.getByRole("button", { name: /Recorrentes/ }).getAttribute("aria-pressed")).toBe("false");
+    expect(within(painel).getByRole("button", { name: /Recorrentes/ }).getAttribute("aria-pressed")).toBe("false");
+    fecharFiltros();
     fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
     await screen.findByText(/cole no grupo/);
     expect(escrever.mock.calls[0][0]).toMatch(/^📋 \*NCs de projeto — /);
@@ -96,7 +109,9 @@ describe("<Cards/> urgentes para o grupo", () => {
     vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
     vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [{ ...pacotes[0], tarefa: "Instalações elétricas" }, pacotes[1]] })));
     abrir();
-    fireEvent.change(await screen.findByLabelText("Serviço"), { target: { value: "Elétrica" } });
+    await filtros();
+    fireEvent.change(screen.getByLabelText("Serviço"), { target: { value: "Elétrica" } });
+    fecharFiltros();
     expect(cards()).toEqual(["Pacote 100001"]);
     fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
     await screen.findByText(/cole no grupo/);
@@ -108,11 +123,13 @@ describe("<Cards/> urgentes para o grupo", () => {
     vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
     vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes: [pacotes[0], { ...pacotes[1], urgente: true }] })));
     abrir();
-    const botao = await screen.findByRole("button", { name: /Urgentes/ });
+    const botao = within(await filtros()).getByRole("button", { name: /Urgentes/ });
     expect(cards()).toHaveLength(2);
     fireEvent.click(botao);
     expect(botao.getAttribute("aria-pressed")).toBe("true");
     expect(cards()).toEqual(["Pacote 100002"]);
+    fecharFiltros();
+    expect(screen.getByRole("button", { name: "Filtros (1 ativo)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
     await screen.findByText(/cole no grupo/);
     const texto = escrever.mock.calls[0][0] as string;
@@ -129,7 +146,7 @@ describe("<Cards/> impressão", () => {
     vi.stubGlobal("print", imprimir);
     vi.stubGlobal("confirm", vi.fn(() => true));
     abrir();
-    fireEvent.click(await screen.findByRole("button", { name: "Imprimir" }));
+    await acao("Imprimir");
     const barra = screen.getByRole("region", { name: "Escolher o que imprimir" });
     fireEvent.click(within(barra).getByRole("button", { name: "Nenhum" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /100001/ }));
@@ -140,11 +157,13 @@ describe("<Cards/> impressão", () => {
     expect(screen.queryByRole("region", { name: "Escolher o que imprimir" })).toBeNull();
     expect(cards()).toHaveLength(2);
     expect(screen.getByText(/^Impresso/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Não impressos/ }));
+    fireEvent.click(within(await filtros()).getByRole("button", { name: /Não impressos/ }));
+    fecharFiltros();
     expect(cards()).toEqual(["Pacote 100001"]);
-    // de novo: a escolha já começa só com o não impresso
-    fireEvent.click(screen.getByRole("button", { name: /Não impressos/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+    // de novo: a escolha já começa só com o não impresso; a etiqueta tira o filtro
+    fireEvent.click(screen.getByRole("button", { name: "Tirar o filtro Não impressos" }));
+    expect(cards()).toHaveLength(2);
+    await acao("Imprimir");
     expect(screen.getByRole("button", { name: "Imprimir 1 card" })).toBeTruthy();
     expect((screen.getByRole("checkbox", { name: /100001/ }) as HTMLInputElement).checked).toBe(true);
   });
@@ -152,10 +171,12 @@ describe("<Cards/> impressão", () => {
   it("ordena por bloco e pavimento e lembra a escolha", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes })));
     const { unmount } = abrir();
-    fireEvent.change(await screen.findByLabelText("Ordenar por"), { target: { value: "local" } });
+    await filtros();
+    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "local" } });
     expect(cards()).toEqual(["Pacote 100001", "Pacote 100002"]);
     unmount();
     abrir();
-    expect(((await screen.findByLabelText("Ordenar por")) as HTMLSelectElement).value).toBe("local");
+    await filtros();
+    expect((screen.getByLabelText("Ordenar por") as HTMLSelectElement).value).toBe("local");
   });
 });

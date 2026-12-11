@@ -1,11 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, MessageCircle } from "lucide-react";
+import { Check, Copy, FileDown, Printer } from "lucide-react";
 import { baixar, pacotesParaCSV, pacotesParaTexto, pacotesParaWhatsApp } from "@/front/lib/exportar";
 import type { PacoteVisao } from "@/compartilhado/dominio/tipos";
+import type { Acao } from "./ui/MenuAcoes";
 
-/** Copia, baixa ou imprime os pacotes de Aberto e Corrigido. `titulo`: o da mensagem do WhatsApp; `onImprimir`: troca o imprimir direto (ex.: abrir a escolha). */
-export default function Exportar({ pacotes, titulo = "NCs do dia", onImprimir }: { pacotes: PacoteVisao[]; titulo?: string; onImprimir?: () => void }) {
+/**
+ * Copiar, baixar e imprimir os pacotes de Aberto e Corrigido: `acoes` vão para o menu Ações e `whatsapp` fica à vista
+ * (specs/009 R14). Os pacotes vêm na hora da ação. `titulo`: o da mensagem do WhatsApp; `onImprimir`: troca o imprimir
+ * direto (ex.: abrir a escolha).
+ */
+export function useExportar() {
   const [copiado, setCopiado] = useState("");
   const [erro, setErro] = useState("");
 
@@ -27,18 +32,19 @@ export default function Exportar({ pacotes, titulo = "NCs do dia", onImprimir }:
     }
   }
 
-  return (
-    <div className="botoes">
-      <button type="button" className="botao" onClick={() => copiar(pacotesParaTexto(pacotes), "Texto copiado.")}>Copiar texto</button>
-      <button type="button" className="botao destaque" onClick={() => copiar(pacotesParaWhatsApp(pacotes, titulo), "Mensagem copiada: cole no grupo do WhatsApp.")}>
-        <MessageCircle aria-hidden size={16} /> Copiar para WhatsApp
-      </button>
-      <button type="button" className="botao" onClick={() => baixar("ncs.csv", pacotesParaCSV(pacotes), "text/csv;charset=utf-8")}>Baixar CSV</button>
-      <button type="button" className="botao" onClick={onImprimir ?? (() => window.print())}>Imprimir</button>
+  const acoes = (pacotes: PacoteVisao[], onImprimir?: () => void): Acao[] => [
+    { rotulo: "Copiar texto", icone: Copy, fazer: () => copiar(pacotesParaTexto(pacotes), "Texto copiado.") },
+    { rotulo: "Baixar CSV", icone: FileDown, fazer: () => baixar("ncs.csv", pacotesParaCSV(pacotes), "text/csv;charset=utf-8") },
+    { rotulo: "Imprimir", icone: Printer, fazer: onImprimir ?? (() => window.print()) },
+  ];
+  const whatsapp = (pacotes: PacoteVisao[], titulo = "NCs do dia") => copiar(pacotesParaWhatsApp(pacotes, titulo), "Mensagem copiada: cole no grupo do WhatsApp.");
+  const aviso = (
+    <>
       <p className="toast no-print" role="status" hidden={!copiado}>
         <Check aria-hidden size={16} /> {copiado}
       </p>
-      {erro && <p role="alert" className="erro">{erro}</p>}
-    </div>
+      {erro && <p role="alert" className="erro no-print">{erro}</p>}
+    </>
   );
+  return { acoes, whatsapp, aviso };
 }

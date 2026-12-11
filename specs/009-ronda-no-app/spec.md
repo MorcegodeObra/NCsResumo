@@ -19,6 +19,12 @@ A Ronda vira uma página do app, com o mesmo login e visual, os dados no mesmo b
 - **R9** A mudança aparece na hora. Se a gravação falhar, volta ao valor anterior e avisa. Mudanças em campos diferentes da mesma célula não se atropelam.
 - **R10** A página atualiza ao abrir, ao voltar para ela e no botão **Atualizar**.
 
+## Padrão das páginas (11/12/2026, pedido pelo dono no teste no celular)
+
+- **R13** Filtros: busca, botão **Filtros** com quantos estão ativos e, ao tocar, um painel (no celular, sobe de baixo) com os filtros, **Limpar** e **Ver N**. Os filtros ativos aparecem embaixo da busca como etiquetas que tiram o filtro.
+- **R14** Ações: um botão **Ações ⋯** com a lista; só a ação mais usada da página fica à vista (o WhatsApp em Cards). Os atalhos do kanban para os sistemas também vão para Ações.
+- **R15** Vale para Cards, Kanban e Ronda. A Agenda não tem filtros nem ações além das abas e fica como está. No celular, todo campo tem letra de 16 px, para o navegador não dar zoom ao tocar.
+
 ## Revisão do catálogo (11/12/2026, pedida pelo dono antes da virada; Chumbamento, Cerâmica e Textura acrescentados no mesmo dia)
 
 | Serviço | Pavimentos | Junta, do site antigo | Depende de |

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import Exportar from "./Exportar";
+import { useExportar } from "./Exportar";
+import MenuAcoes from "./ui/MenuAcoes";
 import { pacotesParaCSV, pacotesParaTexto } from "@/front/lib/exportar";
 import { pacoteVisao } from "@/front/testes/visao";
 
@@ -11,10 +12,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const pacotes = [pacoteVisao()];
-const clicar = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+// As ações de exportar ficam no menu Ações (specs/009 R14).
+function Exportar({ pacotes }: { pacotes: ReturnType<typeof pacoteVisao>[] }) {
+  const e = useExportar();
+  return <><MenuAcoes acoes={e.acoes(pacotes)} />{e.aviso}</>;
+}
+const clicar = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name: "Ações" }));
+  fireEvent.click(screen.getByRole("button", { name }));
+};
 const areaDeTransferencia = (writeText: () => Promise<void>) => vi.stubGlobal("navigator", { clipboard: { writeText } });
 
-describe("<Exportar/>", () => {
+describe("useExportar", () => {
   it("Copiar texto", async () => {
     const escrever = vi.fn().mockResolvedValue(undefined);
     areaDeTransferencia(escrever);

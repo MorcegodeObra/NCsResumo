@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CalendarClock, ChevronDown, FileUp, LayoutGrid, Search } from "lucide-react";
+import { CalendarClock, ChevronDown, ClipboardCheck, FileUp, LayoutGrid, Search } from "lucide-react";
 import CartaoKanban from "./CartaoKanban";
 import { NOME_COLUNA } from "./CartaoPacote";
 import { usePapel } from "./Moldura";
@@ -13,6 +13,7 @@ import { usePacotes } from "@/front/lib/usePacotes";
 import { useBusca } from "@/front/lib/useBusca";
 import Trava from "./Trava";
 import Botao from "./ui/Botao";
+import MenuAcoes from "./ui/MenuAcoes";
 import { estadoDaCarga } from "./ui/Estado";
 import type { Categoria, Coluna, PacoteVisao, Papel } from "@/compartilhado/dominio/tipos";
 
@@ -59,17 +60,20 @@ export default function Kanban() {
   const listas = Object.fromEntries(colunas.map((c) => [c, pacotes.filter((p) => naColuna(p, c)).sort(ordem)])) as Record<ColunaQuadro, PacoteVisao[]>;
   return (
     <div className="pagina-kanban">
-      {/* A página inicial é o painel das NCs e a porta para os sistemas (specs/008 R21); o Apontamento entra com a 009. */}
-      <nav className="atalhos no-print" aria-label="Sistemas">
-        <Botao href="/cards" icone={LayoutGrid}>Gerenciar NCs</Botao>
-        {papel === "dono" && <Botao href="/agenda" icone={CalendarClock}>Agenda</Botao>}
-      </nav>
-      {/* A busca fica dentro do quadro, junto das colunas. */}
+      {/* A busca fica dentro do quadro, junto das colunas; os atalhos para os sistemas (specs/008 R21) ficam em Ações (009 R14). */}
       <div className="quadro-ncs">
         <div className="barra-kanban">
-          <div className="busca">
-            <Search aria-hidden size={16} />
-            <input type="search" aria-label="Buscar no kanban" placeholder="Buscar local, serviço, NC…" value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <div className="barra-topo">
+            <div className="busca">
+              <Search aria-hidden size={16} />
+              <input type="search" aria-label="Buscar no kanban" placeholder="Buscar local, serviço, NC…" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            </div>
+            <MenuAcoes acoes={[
+              { rotulo: "Gerenciar NCs", icone: LayoutGrid, href: "/cards" },
+              { rotulo: "Importar planilha", icone: FileUp, href: "/importar" },
+              papel === "dono" && { rotulo: "Agenda", icone: CalendarClock, href: "/agenda" },
+              papel === "dono" && { rotulo: "Ronda", icone: ClipboardCheck, href: "/ronda" },
+            ]} />
           </div>
           <div className="abas" role="group" aria-label="Coluna">
             {colunas.map((c) => (

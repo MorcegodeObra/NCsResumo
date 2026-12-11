@@ -22,6 +22,15 @@ function servidor(aoMudar?: (corpo: any) => Response) {
 }
 const abrir = (papel: "dono" | "equipe" = "dono") => render(<SessaoTeste papel={papel}><Ronda /></SessaoTeste>);
 const RADIER = "Obra de Radier, Bloco 1, Radier";
+// Padrão das páginas (specs/009 R13, R14): filtros no painel e ações no menu.
+const filtros = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: /^Filtros/ }));
+  return screen.getByRole("dialog", { name: "Filtros" });
+};
+const acao = async (nome: string) => {
+  fireEvent.click(await screen.findByRole("button", { name: "Ações" }));
+  fireEvent.click(screen.getByRole("button", { name: nome }));
+};
 
 beforeEach(() => localStorage.setItem("nc-nome", "Ana"));
 afterEach(() => {
@@ -41,12 +50,16 @@ describe("<Ronda/>", () => {
   it("R1/R5: abas e filtros com os totais; o filtro vale dentro dos grupos", async () => {
     servidor();
     abrir();
-    expect(await screen.findByRole("button", { name: /^Liberados 24$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Não iniciado 1272$/ })).toBeTruthy();
+    const painel = await filtros();
+    expect(within(painel).getByRole("button", { name: /^Liberados 24$/ })).toBeTruthy();
+    expect(within(painel).getByRole("button", { name: /^Não iniciado 1272$/ })).toBeTruthy();
     for (const aba of ["Por bloco", "Por serviço", "Liberados"]) expect(screen.getByRole("button", { name: aba })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^Bloco \d+ \d+$/ })).toHaveLength(24);
-    fireEvent.click(screen.getByRole("button", { name: /^Liberados 24$/ }));
+    fireEvent.click(within(painel).getByRole("button", { name: /^Liberados 24$/ }));
     expect(screen.getByRole("button", { name: "Bloco 1 1" })).toBeTruthy();
+    fireEvent.click(within(painel).getByRole("button", { name: "Ver 24 células" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tirar o filtro Liberados" }));
+    expect(screen.getAllByRole("button", { name: /^Bloco \d+ 53$/ })).toHaveLength(24);
   });
 
   it("R3/R9: tocar muda na hora e grava só aquele campo, com o autor", async () => {
@@ -82,9 +95,10 @@ describe("<Ronda/>", () => {
     const imprimir = vi.fn();
     vi.stubGlobal("print", imprimir);
     abrir();
-    fireEvent.click(await screen.findByRole("button", { name: "Imprimir: Disponíveis para executar" }));
+    await acao("Imprimir: Disponíveis para executar");
     expect(imprimir).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("heading", { name: /Disponíveis para executar/ })).toBeNull(); // some depois de imprimir
+    fireEvent.click(screen.getByRole("button", { name: "Ações" }));
     expect(screen.getByRole("button", { name: "Exportar Excel" })).toBeTruthy();
   });
 

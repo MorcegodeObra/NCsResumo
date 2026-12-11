@@ -265,16 +265,11 @@ a.botao { color:inherit; text-decoration:none; }
   .rodape strong { font-size:13px; }
 }
 
-/* /cards: filtros na barra (como o kanban) e, embaixo, o que sai na impressão */
+/* Botões de filtro (dentro do painel Filtros) */
 .filtros { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .filtros .conta { font-weight:400; color:var(--cinza); }
-/* wrap: no celular, as duas datas lado a lado passavam da tela e o navegador encolhia a página toda */
-.periodo { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:14px; max-width:100%; }
-.periodo input, .periodo select { min-width:0; max-width:100%; }
-.periodo input { padding:7px 8px; border:1px solid #767676; border-radius:8px; background:#fff; }
 .barra-acoes { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:12px 0 16px; padding:10px 14px; background:#fff; border:1px solid var(--borda); border-left:5px solid var(--azul-t); border-radius:10px; }
 .barra-acoes > p:first-child { margin:0; flex:1 1 220px; }
-.periodo select { padding:7px 8px; border:1px solid #767676; border-radius:8px; background:#fff; }
 
 /* Escolher o que imprimir: barra presa no topo e cards clicáveis */
 .barra-impressao { position:sticky; top:0; z-index:5; border-left-color:var(--roxo-t); }
@@ -335,8 +330,6 @@ h1 img { vertical-align:middle; margin-right:6px; }
 .turno h3 .conta { margin-left:auto; font-size:12px; }
 .turno.manha h3 svg { color:#d98a00; }
 .turno.tarde h3 svg { color:#e4572e; }
-/* Atalhos do kanban para os sistemas (R21) */
-.atalhos { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
 /* Janela (popup) por cima da página (R22) */
 .janela { width:min(900px, 96vw); max-height:90vh; padding:16px; border:0; border-radius:12px; box-shadow:0 10px 40px #0005; }
 .janela::backdrop { background:#0006; }
@@ -373,3 +366,25 @@ h1 img { vertical-align:middle; margin-right:6px; }
 .estado.fvs.e2, .estado.fiscalizacao.e2 { background:#fde4e4; border-color:#e59a9a; }
 .estados .conta { flex:none; font-size:12px; color:#a40000; }
 .folha-ronda table { font-size:12px; }
+/* Padrão das páginas (specs/009 R13 a R15): busca, Filtros e Ações numa linha; filtros ativos em etiquetas */
+.barra-topo { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.barra-topo .busca { flex:1 1 120px; min-width:0; max-width:none; }
+.conta-ativos { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--escuro); color:#fff; font-size:12px; }
+.menu-acoes { position:relative; }
+.lista-acoes { position:absolute; right:0; top:calc(100% + 4px); z-index:20; min-width:230px; margin:0; padding:6px; list-style:none; display:flex; flex-direction:column; gap:4px; background:#fff; border:1px solid var(--borda); border-radius:10px; box-shadow:0 8px 24px #0003; }
+.lista-acoes .botao { width:100%; border-color:transparent; }
+.lista-acoes .botao:hover { background:#f0f3f8; }
+.etiquetas { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0; padding:0; list-style:none; }
+.etiqueta { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border:1px solid var(--azul-t); border-radius:14px; background:#eef4fb; color:var(--azul-t); font:inherit; font-size:13px; cursor:pointer; }
+.campos-filtro { display:flex; flex-direction:column; gap:14px; }
+.campo-filtro { display:flex; flex-direction:column; gap:4px; font-weight:700; color:var(--escuro); }
+.campo-filtro select, .campo-filtro input { padding:8px; border:1px solid #767676; border-radius:8px; background:#fff; font-weight:400; max-width:100%; }
+.linha-datas { display:flex; flex-wrap:wrap; gap:8px; font-weight:400; }
+.linha-datas label { display:flex; align-items:center; gap:6px; }
+.rodape-painel { justify-content:flex-end; margin-top:16px; }
+.janela.painel { width:min(520px, 96vw); }
+/* No celular, o painel sobe de baixo e ocupa a largura toda */
+@media (max-width: 800px) {
+  .janela.painel { width:100%; max-width:100%; margin:auto 0 0; max-height:85dvh; border-radius:16px 16px 0 0; padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+  .lista-acoes { position:fixed; left:8px; right:8px; top:auto; bottom:calc(72px + env(safe-area-inset-bottom)); min-width:0; }
+}

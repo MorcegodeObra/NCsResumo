@@ -3,7 +3,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { SessaoTeste } from "@/front/testes/sessao";
 import { pacoteVisao } from "@/front/testes/visao";
-import GerenciarNcs from "./GerenciarNcs";
+import { useGerenciarNcs } from "./GerenciarNcs";
+import MenuAcoes from "./ui/MenuAcoes";
+
+// Importar, Concluídos e Arquivo ficam no menu Ações (specs/009 R14).
+function GerenciarNcs() {
+  const g = useGerenciarNcs();
+  return <><MenuAcoes acoes={g.acoes} />{g.janela}</>;
+}
+const acoes = () => fireEvent.click(screen.getByRole("button", { name: "Ações" }));
 
 const RESOLVIDAS = [
   { codigo: "100001", tarefa: "Alvenaria", bloco: "Bloco 1", pavimento: "3º PAV." },
@@ -15,6 +23,7 @@ const abrir = (papel: "equipe" | "dono") => {
   );
   vi.stubGlobal("fetch", f);
   render(<SessaoTeste papel={papel}><GerenciarNcs /></SessaoTeste>);
+  acoes();
   return f;
 };
 afterEach(() => {
@@ -22,7 +31,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("<GerenciarNcs/>", () => {
+describe("useGerenciarNcs", () => {
   it("R22: Importar leva à importação; a equipe não vê o Arquivo", () => {
     abrir("equipe");
     expect(screen.getByRole("link", { name: "Importar planilha" }).getAttribute("href")).toBe("/importar");

@@ -9,6 +9,9 @@ import { useRonda } from "@/front/lib/ronda/useRonda";
 import Botao from "../ui/Botao";
 import { estadoDaCarga } from "../ui/Estado";
 import SoDono from "../ui/SoDono";
+import Etiquetas from "../ui/Etiquetas";
+import MenuAcoes from "../ui/MenuAcoes";
+import PainelFiltros from "../ui/PainelFiltros";
 import FolhaRonda, { NOME_FOLHA, type Folha } from "./FolhaRonda";
 import GrupoCelulas from "./GrupoCelulas";
 import Liberados from "./Liberados";
@@ -40,7 +43,8 @@ function RondaDono() {
   if (estado || !celulas) return estado;
 
   const vs = vistas(celulas, diaSP(new Date().toISOString()));
-  const passa = FILTROS.find(([f]) => f === filtro)![2];
+  const [, nomeFiltro, passa] = FILTROS.find(([f]) => f === filtro)!;
+  const naTela = vs.filter(passa).length;
   const grupos = aba === "liberados" ? [] : agrupar(vs.filter(passa), aba);
   return (
     <div className="ronda">
@@ -48,12 +52,24 @@ function RondaDono() {
         <h2>Ronda da obra</h2>
         <Botao variante="peq" icone={RefreshCw} onClick={carregar}>{lendo ? "Atualizando…" : "Atualizar"}</Botao>
       </div>
-      <div className="acoes no-print">
-        {(Object.keys(NOME_FOLHA) as Folha[]).map((f) => (
-          <Botao key={f} variante="peq" icone={Printer} onClick={() => setFolha(f)} aria-label={`Imprimir: ${NOME_FOLHA[f]}`}>{NOME_FOLHA[f]}</Botao>
-        ))}
-        <Botao variante="peq" icone={FileSpreadsheet} onClick={() => baixarRonda(vs, hojeSP())}>Exportar Excel</Botao>
+      <div className="barra-topo no-print">
+        {aba !== "liberados" && (
+          <PainelFiltros ativos={filtro === "todos" ? 0 : 1} ver={`Ver ${naTela} ${naTela === 1 ? "célula" : "células"}`} aoLimpar={() => setFiltro("todos")}>
+            <div className="filtros" role="group" aria-label="Mostrar">
+              {FILTROS.map(([f, nome, ok]) => (
+                <Botao key={f} aria-pressed={filtro === f} onClick={() => setFiltro(f)}>
+                  {nome} <span className="conta">{vs.filter(ok).length}</span>
+                </Botao>
+              ))}
+            </div>
+          </PainelFiltros>
+        )}
+        <MenuAcoes acoes={[
+          ...(Object.keys(NOME_FOLHA) as Folha[]).map((f) => ({ rotulo: `Imprimir: ${NOME_FOLHA[f]}`, icone: Printer, fazer: () => setFolha(f) })),
+          { rotulo: "Exportar Excel", icone: FileSpreadsheet, fazer: () => baixarRonda(vs, hojeSP()) },
+        ]} />
       </div>
+      {aba !== "liberados" && <Etiquetas itens={filtro === "todos" ? [] : [[nomeFiltro, () => setFiltro("todos")]]} />}
       {aviso && <p role="alert" className="aviso no-print">{aviso}</p>}
       {folha && <FolhaRonda folha={folha} vistas={vs} />}
       <div className="abas-agenda no-print" role="group" aria-label="Ver">
@@ -66,13 +82,6 @@ function RondaDono() {
         <Liberados vistas={vs} aoTocar={mudar} />
       ) : (
         <>
-          <div className="filtros no-print" role="group" aria-label="Filtros">
-            {FILTROS.map(([f, nome, ok]) => (
-              <Botao key={f} variante="peq" aria-pressed={filtro === f} onClick={() => setFiltro(f)}>
-                {nome} <span className="conta">{vs.filter(ok).length}</span>
-              </Botao>
-            ))}
-          </div>
           {grupos.length ? (
             grupos.map(([titulo, g]) => (
               <GrupoCelulas key={`${aba}-${titulo}`} titulo={titulo} vistas={g} aoTocar={mudar}

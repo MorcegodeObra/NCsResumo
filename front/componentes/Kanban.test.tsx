@@ -114,14 +114,17 @@ describe("<Kanban/>", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
-  it("R21: atalhos para os sistemas; a equipe não vê a Agenda", async () => {
+  it("R21 e 009 R14: os atalhos para os sistemas ficam no menu Ações; a equipe não vê Agenda nem Ronda", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes })));
+    const atalhos = async () => {
+      fireEvent.click(await screen.findByRole("button", { name: "Ações" }));
+      return screen.getAllByRole("link").filter((a) => a.closest(".lista-acoes")).map((a) => [a.textContent, a.getAttribute("href")]);
+    };
     abrir("dono");
-    const atalhos = await screen.findByRole("navigation", { name: "Sistemas" });
-    expect(within(atalhos).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Gerenciar NCs", "/cards"], ["Agenda", "/agenda"]]);
+    expect(await atalhos()).toEqual([["Gerenciar NCs", "/cards"], ["Importar planilha", "/importar"], ["Agenda", "/agenda"], ["Ronda", "/ronda"]]);
     cleanup();
     abrir("equipe");
-    expect(within(await screen.findByRole("navigation", { name: "Sistemas" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Gerenciar NCs"]);
+    expect(await atalhos()).toEqual([["Gerenciar NCs", "/cards"], ["Importar planilha", "/importar"]]);
   });
 
   it("sem pacotes, leva para a importação", async () => {

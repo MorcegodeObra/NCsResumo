@@ -1,20 +1,23 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowDownUp, DraftingCompass, Flame, PrinterCheck, Repeat, Search, Sparkles, X } from "lucide-react";
+import { MessageCircle, Search, Sparkles } from "lucide-react";
 import CartaoPacote from "./CartaoPacote";
 import EscolherImpressao from "./EscolherImpressao";
-import Exportar from "./Exportar";
-import GerenciarNcs from "./GerenciarNcs";
+import { useExportar } from "./Exportar";
+import FiltrosCards, { useFiltrosCards } from "./FiltrosCards";
+import { useGerenciarNcs } from "./GerenciarNcs";
 import { usePapel } from "./Moldura";
 import Botao from "./ui/Botao";
+import Etiquetas from "./ui/Etiquetas";
+import MenuAcoes from "./ui/MenuAcoes";
+import PainelFiltros from "./ui/PainelFiltros";
 import { estadoDaCarga } from "./ui/Estado";
 import { buscar } from "@/front/lib/buscar";
 import { jaImpresso, lerImpressos, marcarImpressos, noPeriodo } from "@/front/lib/impressos";
-import { NOME_ORDEM, ehOrdem, ordenar, type Ordem } from "@/front/lib/ordenar";
+import { ordenar } from "@/front/lib/ordenar";
 import { grupoDoServico } from "@/front/lib/servicos";
 import { resumirFila } from "@/front/lib/resumirFila";
 import { usePacotes } from "@/front/lib/usePacotes";
-import type { Categoria } from "@/compartilhado/dominio/tipos";
 import { useBusca } from "@/front/lib/useBusca";
 
 function alternar(s: Set<string>, codigo: string) {
@@ -29,17 +32,12 @@ export default function Cards() {
   const [busca, setBusca] = useBusca("cards");
   const [progresso, setProgresso] = useState("");
   const [aviso, setAviso] = useState("");
-  const [soUrgentes, setSoUrgentes] = useState(false);
-  const [soNaoImpressos, setSoNaoImpressos] = useState(false);
-  const [soCategoria, setSoCategoria] = useState<Categoria | null>(null);
-  const [soServico, setSoServico] = useState("");
-  const [de, setDe] = useState("");
-  const [ate, setAte] = useState("");
+  const f = useFiltrosCards();
   const [impressos, setImpressos] = useState(lerImpressos);
-  const [ordemSalva, setOrdem] = useBusca("cards-ordem"); // lembrada no aparelho, como a busca
-  const ordem: Ordem = ehOrdem(ordemSalva) ? ordemSalva : "recente";
   const [marcados, setMarcados] = useState<Set<string> | null>(null); // não nulo: escolhendo o que imprimir
   const [imprimindo, setImprimindo] = useState<string[] | null>(null);
+  const gerenciar = useGerenciarNcs(trocar);
+  const exportar = useExportar();
 
   // Só depois de a tela mostrar apenas os escolhidos é que abre a impressão.
   useEffect(() => {
@@ -53,99 +51,51 @@ export default function Cards() {
   if (estado || !pacotes) return estado;
 
   // Os concluídos aparecem em Concluídos; as arquivadas, no Arquivo.
-  const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, de, ate)), busca);
+  const base = buscar(pacotes.filter((p) => p.coluna !== "concluido" && !p.arquivadoEm && noPeriodo(p, f.de, f.ate)), busca);
   const naoImpressos = base.filter((p) => !jaImpresso(p, impressos));
-  const achados = ordenar((soNaoImpressos ? naoImpressos : base).filter((p) => (!soUrgentes || p.urgente) && (!soCategoria || p.categoria === soCategoria) && (!soServico || grupoDoServico(p.tarefa) === soServico)), ordem);
+  const achados = ordenar((f.soNaoImpressos ? naoImpressos : base).filter((p) => (!f.soUrgentes || p.urgente) && (!f.soCategoria || p.categoria === f.soCategoria) && (!f.soServico || grupoDoServico(p.tarefa) === f.soServico)), f.ordem);
   const naoImpressosNaTela = achados.filter((p) => naoImpressos.includes(p));
   const naTela = imprimindo ? achados.filter((p) => imprimindo.includes(p.codigo)) : achados;
   const impressoEm = (p: (typeof achados)[number]) => (jaImpresso(p, impressos) ? impressos[p.codigo] : undefined);
-  const filtrando = soUrgentes || soNaoImpressos || soCategoria || soServico || de || ate;
+  const filtrando = f.ativos > 0;
   const servicos = [...new Set(base.map((p) => grupoDoServico(p.tarefa)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   // Título da mensagem do WhatsApp conforme os filtros: "NCs urgentes", "NCs recorrentes", "NCs urgentes de projeto"…
   const titulo =
-    soUrgentes || soCategoria || soServico
-      ? `NCs${soUrgentes ? " urgentes" : ""}${soCategoria ? (soCategoria === "recorrente" ? " recorrentes" : " de projeto") : ""}${soServico ? ` — ${soServico}` : ""}`
+    f.soUrgentes || f.soCategoria || f.soServico
+      ? `NCs${f.soUrgentes ? " urgentes" : ""}${f.soCategoria ? (f.soCategoria === "recorrente" ? " recorrentes" : " de projeto") : ""}${f.soServico ? ` — ${f.soServico}` : ""}`
       : "NCs do dia";
+  const escolherImpressao = () => setMarcados(new Set((naoImpressosNaTela.length ? naoImpressosNaTela : achados).map((p) => p.codigo)));
 
   async function resumirTodos() {
+    if (progresso) return;
     setAviso("");
     setAviso(await resumirFila(pacotes!.filter((p) => !p.arquivadoEm), setProgresso, trocar));
     setProgresso("");
   }
 
-  function limpar() {
-    setSoUrgentes(false);
-    setSoNaoImpressos(false);
-    setSoCategoria(null);
-    setSoServico("");
-    setDe("");
-    setAte("");
-  }
-
   return (
     <>
-      <GerenciarNcs aoMudar={trocar} />
-      <div className="barra-kanban no-print">
+      <div className="barra-topo no-print">
         <div className="busca">
           <Search aria-hidden size={16} />
           <input type="search" aria-label="Buscar nos cards" placeholder="Buscar código, local, serviço, NC…" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <div className="filtros" role="group" aria-label="Filtros">
-          <Botao icone={PrinterCheck} aria-pressed={soNaoImpressos} onClick={() => setSoNaoImpressos(!soNaoImpressos)}>
-            Não impressos <span className="conta">{naoImpressos.length}</span>
-          </Botao>
-          <Botao icone={Flame} aria-pressed={soUrgentes} onClick={() => setSoUrgentes(!soUrgentes)}>
-            Urgentes <span className="conta">{base.filter((p) => p.urgente).length}</span>
-          </Botao>
-          {(["recorrente", "projeto"] as const).map((c) => (
-            <Botao key={c} icone={c === "recorrente" ? Repeat : DraftingCompass} aria-pressed={soCategoria === c} onClick={() => setSoCategoria(soCategoria === c ? null : c)}>
-              {c === "recorrente" ? "Recorrentes" : "Projetos"} <span className="conta">{base.filter((p) => p.categoria === c).length}</span>
-            </Botao>
-          ))}
-          <span className="periodo">
-            <label htmlFor="servico">Serviço</label>
-            <select id="servico" value={soServico} onChange={(e) => setSoServico(e.target.value)}>
-              <option value="">Todos</option>
-              {servicos.map((s) => (
-                <option key={s} value={s}>{s} ({base.filter((p) => grupoDoServico(p.tarefa) === s).length})</option>
-              ))}
-            </select>
-          </span>
-          <span className="periodo">
-            <label htmlFor="de">NC de</label>
-            <input id="de" type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
-            <label htmlFor="ate">até</label>
-            <input id="ate" type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
-          </span>
-          <span className="periodo">
-            <ArrowDownUp aria-hidden size={16} />
-            <label htmlFor="ordem">Ordenar por</label>
-            <select id="ordem" value={ordem} onChange={(e) => setOrdem(e.target.value)}>
-              {Object.entries(NOME_ORDEM).map(([o, nome]) => (
-                <option key={o} value={o}>{nome}</option>
-              ))}
-            </select>
-          </span>
-          {filtrando && (
-            <Botao variante="peq" icone={X} onClick={limpar}>
-              Limpar filtros
-            </Botao>
-          )}
-        </div>
+        <PainelFiltros ativos={f.ativos} ver={`Ver ${achados.length} ${achados.length === 1 ? "card" : "cards"}`} aoLimpar={f.limpar}>
+          <FiltrosCards f={f} base={base} naoImpressos={naoImpressos.length} servicos={servicos} grupo={(p) => grupoDoServico(p.tarefa)} />
+        </PainelFiltros>
+        <MenuAcoes acoes={[...exportar.acoes(achados, escolherImpressao), papel === "dono" && { rotulo: "Resumir todos", icone: Sparkles, fazer: resumirTodos }, ...gerenciar.acoes]} />
       </div>
+      <Etiquetas itens={f.etiquetas} />
       <div className="barra-acoes no-print">
         <p>
           <strong>{achados.length}</strong> {achados.length === 1 ? "card na tela" : "cards na tela"} — é o que sai ao imprimir, copiar ou baixar.
         </p>
-        <Exportar pacotes={achados} titulo={titulo} onImprimir={() => setMarcados(new Set((naoImpressosNaTela.length ? naoImpressosNaTela : achados).map((p) => p.codigo)))} />
-        {papel === "dono" && (
-          <Botao icone={Sparkles} onClick={resumirTodos} disabled={!!progresso}>
-            Resumir todos
-          </Botao>
-        )}
+        <Botao variante="destaque" icone={MessageCircle} onClick={() => exportar.whatsapp(achados, titulo)}>Copiar para WhatsApp</Botao>
         {progresso && <p className="cinza" aria-live="polite">{progresso}</p>}
         {aviso && <p className="aviso" aria-live="polite">{aviso}</p>}
       </div>
+      {exportar.aviso}
+      {gerenciar.janela}
       {marcados && (
         <EscolherImpressao
           pacotes={achados}

@@ -39,6 +39,12 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 - [X] T024 Chumbamento do Térreo ao 4º segurando o Reboco interno; Reboco externo (emboço) na Cobertura; Cerâmica e Textura da fachada; teste de que todo serviço amarra outro
 - [X] T025 Elétrica na alvenaria só até o 4º; na Cobertura, a Alvenaria libera o Graute
 
+## Padrão das páginas (11/12/2026)
+
+- [X] T026 Campos com 16 px no celular (o zoom ao tocar soltava a barra de baixo)
+- [X] T027 Testes e `PainelFiltros`, `Etiquetas` e `MenuAcoes` em `front/componentes/ui/` (R13, R14)
+- [X] T028 Cards, Ronda e Kanban no padrão; Exportar e GerenciarNcs viram hooks para o menu (R15)
+
 ## Virada
 
 - [X] T017 README e portões, um de cada vez
