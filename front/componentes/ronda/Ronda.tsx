@@ -6,6 +6,7 @@ import { hojeSP } from "@/front/lib/agenda";
 import { baixarRonda } from "@/front/lib/ronda/exportar";
 import { FILTROS, agrupar, vistas, type Filtro } from "@/front/lib/ronda/ronda";
 import { useRonda } from "@/front/lib/ronda/useRonda";
+import { usePacotes } from "@/front/lib/usePacotes";
 import Botao from "../ui/Botao";
 import { estadoDaCarga } from "../ui/Estado";
 import SoDono from "../ui/SoDono";
@@ -30,6 +31,7 @@ export default function Ronda() {
 
 function RondaDono() {
   const { celulas, erro, aviso, lendo, carregar, mudar } = useRonda();
+  const { pacotes } = usePacotes(); // para o selo de NC; se falhar, a Ronda segue sem ele
   const [aba, setAba] = useState<Aba>("bloco");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [folha, setFolha] = useState<Folha | null>(null);
@@ -42,7 +44,7 @@ function RondaDono() {
   const estado = estadoDaCarga(erro, !!celulas, "Carregando a Ronda…");
   if (estado || !celulas) return estado;
 
-  const vs = vistas(celulas, diaSP(new Date().toISOString()));
+  const vs = vistas(celulas, diaSP(new Date().toISOString()), pacotes ?? []);
   const [, nomeFiltro, passa] = FILTROS.find(([f]) => f === filtro)!;
   const naTela = vs.filter(passa).length;
   const grupos = aba === "liberados" ? [] : agrupar(vs.filter(passa), aba);

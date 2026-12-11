@@ -11,7 +11,7 @@ const conta = (cs: CelulaRonda[]) => {
 
 describe("ronda na tela", () => {
   it("totais dos filtros (R5); C8: sem marcação, 24 liberados", () => {
-    expect(conta(zeradas())).toEqual({ todos: 1272, liberados: 24, aq: 0, af: 0, nc: 0, "nao-iniciado": 1272, andamento: 0, pronto: 0 });
+    expect(conta(zeradas())).toEqual({ todos: 1272, liberados: 24, aq: 0, af: 0, nc: 0, divergencia: 0, "nao-iniciado": 1272, andamento: 0, pronto: 0 });
     const cs = zeradas();
     cs[0] = { ...cs[0], obra: 2, fvs: 1, mudouEm: "2026-12-01T15:00:00.000Z" };
     cs[1] = { ...cs[1], obra: 1 };

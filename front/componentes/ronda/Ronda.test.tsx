@@ -4,14 +4,19 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { CELULAS } from "@/compartilhado/obra/catalogo";
 import type { CelulaRonda } from "@/compartilhado/obra/tipos";
 import { SessaoTeste } from "@/front/testes/sessao";
+import { pacoteVisao } from "@/front/testes/visao";
+import type { PacoteVisao } from "@/compartilhado/dominio/tipos";
 import Ronda from "./Ronda";
 
 const zeradas = (): CelulaRonda[] => CELULAS.map((l) => ({ ...l, obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null }));
 const json = (status: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json" } });
-/** GET devolve as células; PUT responde com `aoMudar` (padrão: aplica a mudança). */
+let pacotes: PacoteVisao[] = []; // os da planilha, para o selo de NC (specs/010)
+let celulas = zeradas;
+/** GET devolve as células e os pacotes; PUT responde com `aoMudar` (padrão: aplica a mudança). */
 function servidor(aoMudar?: (corpo: any) => Response) {
   const f = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/ronda") return json(200, { celulas: zeradas() });
+    if (url === "/api/ronda") return json(200, { celulas: celulas() });
+    if (url === "/api/pacotes") return json(200, { pacotes });
     const b = JSON.parse(String(init!.body));
     if (aoMudar) return aoMudar(b);
     const c = zeradas().find((x) => x.bloco === b.bloco && x.pavimento === b.pavimento && x.servico === b.servico)!;
@@ -34,6 +39,8 @@ const acao = async (nome: string) => {
 
 beforeEach(() => localStorage.setItem("nc-nome", "Ana"));
 afterEach(() => {
+  pacotes = [];
+  celulas = zeradas;
   cleanup();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -108,5 +115,33 @@ describe("<Ronda/>", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Bloco 1 \d+$/ }));
     const item = screen.getByRole("listitem", { name: "Térreo · Alvenaria" });
     expect(within(item).getByText("Bloqueado: aguarda Radier")).toBeTruthy();
+  });
+
+  it("specs/010 R4: célula com pacote em Aberto ou Corrigido mostra o selo de NCs, que leva à ficha; o resto não", async () => {
+    const celula = { bloco: 1, pavimento: "Térreo", servico: "Alvenaria" };
+    pacotes = [
+      pacoteVisao({ codigo: "100001", celula }),
+      pacoteVisao({ codigo: "100009", celula, coluna: "concluido" }),
+      pacoteVisao({ codigo: "100010", celula, arquivadoEm: "2026-12-01T10:00:00Z" }),
+    ];
+    servidor();
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /^Bloco 1 \d+$/ }));
+    const selo = await screen.findByRole("link", { name: "3 NCs do pacote 100001" });
+    expect(selo.getAttribute("href")).toBe("/cards/100001");
+    expect(screen.getAllByRole("link", { name: /NCs? do pacote/ })).toHaveLength(1);
+  });
+
+  it("specs/010 R5: o selo não muda a situação; Divergência mostra FVS e Fiscalização OK com NC aberta", async () => {
+    const celula = { bloco: 2, pavimento: "Térreo", servico: "Alvenaria" };
+    celulas = () => zeradas().map((c) => (c.bloco === 2 && c.pavimento === "Térreo" && c.servico === "Alvenaria" ? { ...c, obra: 2, fvs: 1, fiscalizacao: 1 } : c));
+    pacotes = [pacoteVisao({ codigo: "100002", celula })];
+    servidor();
+    abrir();
+    const painel = await filtros();
+    fireEvent.click(await within(painel).findByRole("button", { name: /^Divergência 1$/ }));
+    fireEvent.click(within(painel).getByRole("button", { name: "Ver 1 célula" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bloco 2 1" }));
+    expect(screen.getByRole("link", { name: "3 NCs do pacote 100002" })).toBeTruthy();
   });
 });

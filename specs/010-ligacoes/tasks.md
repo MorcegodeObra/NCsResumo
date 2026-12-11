@@ -22,7 +22,7 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 
 ## NCs na Ronda
 
-- [ ] T008 Testes e selo de NC em `Celula.tsx`, com o filtro Divergência em `Ronda.tsx` (R4, R5, L1)
+- [X] T008 Testes e selo de NC em `Celula.tsx`, com o filtro Divergência em `Ronda.tsx` (R4, R5, L1)
 
 ## Agenda
 
