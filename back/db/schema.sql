@@ -90,3 +90,28 @@ CREATE TABLE IF NOT EXISTS agenda_lancamentos (
   pagina_id text,
   em        timestamptz NOT NULL DEFAULT now()
 );
+
+-- (f) andamento dos serviços na Ronda e o histórico dessas mudanças (specs/009)
+CREATE TABLE IF NOT EXISTS ronda_celulas (
+  bloco         smallint NOT NULL CHECK (bloco BETWEEN 1 AND 24),
+  pavimento     text     NOT NULL,
+  servico       text     NOT NULL,
+  obra          smallint NOT NULL DEFAULT 0 CHECK (obra BETWEEN 0 AND 2),
+  fvs           smallint NOT NULL DEFAULT 0 CHECK (fvs BETWEEN 0 AND 2),
+  fiscalizacao  smallint NOT NULL DEFAULT 0 CHECK (fiscalizacao BETWEEN 0 AND 2),
+  nao_conformes smallint NOT NULL DEFAULT 0 CHECK (nao_conformes BETWEEN 0 AND 9),
+  mudou_em      timestamptz,
+  PRIMARY KEY (bloco, pavimento, servico)
+);
+CREATE TABLE IF NOT EXISTS ronda_eventos (
+  id        bigserial PRIMARY KEY,
+  bloco     smallint NOT NULL,
+  pavimento text     NOT NULL,
+  servico   text     NOT NULL,
+  campo     text     NOT NULL CHECK (campo IN ('obra', 'fvs', 'fiscalizacao')),
+  antes     smallint NOT NULL,
+  depois    smallint NOT NULL,
+  autor     text     NOT NULL,
+  em        timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ronda_eventos_celula ON ronda_eventos (bloco, pavimento, servico, id DESC);

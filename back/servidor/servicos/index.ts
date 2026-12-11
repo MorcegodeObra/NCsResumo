@@ -11,6 +11,7 @@ import { ServicoExclusao } from "./ServicoExclusao";
 import { ServicoImportacao } from "./ServicoImportacao";
 import { ServicoMarcacoes } from "./ServicoMarcacoes";
 import { ServicoResumo } from "./ServicoResumo";
+import { ServicoRonda } from "./ServicoRonda";
 
 /** Raiz de composição: o único lugar que liga os serviços ao banco. Criar é barato; cada requisição monta os seus. */
 export function servicos(banco: Banco = bancoProducao(), agenda: RepositorioAgenda = new AgendaNotion()) {
@@ -24,6 +25,7 @@ export function servicos(banco: Banco = bancoProducao(), agenda: RepositorioAgen
     resumo: new ServicoResumo(banco),
     exclusao: new ServicoExclusao(banco),
     agenda: new ServicoAgenda(banco, agenda),
+    ronda: new ServicoRonda(banco),
   };
 }
 export type Servicos = ReturnType<typeof servicos>;

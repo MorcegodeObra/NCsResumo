@@ -4,21 +4,21 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 
 ## Preparação
 
-- [ ] T001 [Gabriel] 008 em uso e aprovada
-- [ ] T002 [Gabriel] Aprovar a emenda 1.8.0 com `/speckit-constitution`
-- [ ] T003 Criar a branch `009-ronda-no-app` e apontar `.specify/feature.json`
+- [X] T001 [Gabriel] 008 em uso e aprovada (confirmado pelo Gabriel em 10/12; o teste de uma semana ficou para depois)
+- [X] T002 [Gabriel] Aprovar a emenda 1.8.0 com `/speckit-constitution`
+- [X] T003 Criar a branch `009-ronda-no-app` e apontar `.specify/feature.json`
 
 ## Regras puras
 
-- [ ] T004 Teste e `compartilhado/obra/{tipos,catalogo}.ts`: 1.224 células, iguais às de `referencia/catalogo.json`
-- [ ] T005 Testes C1 a C8 e `compartilhado/obra/cadeia.ts`; um teste compara com `referencia/logica-cadeia.js` em 500 estados sorteados com semente fixa
-- [ ] T006 Testes e `back/dominio/ronda/ler-redis.ts`: três dígitos, formato novo, chave ausente com FVS padrão 0 e 1, e chave desconhecida
+- [X] T004 Teste e `compartilhado/obra/{tipos,catalogo}.ts`: 1.224 células, iguais às de `referencia/catalogo.json`
+- [X] T005 Testes C1 a C8 e `compartilhado/obra/cadeia.ts`; um teste compara com `referencia/logica-cadeia.js` em 500 estados sorteados com semente fixa
+- [X] T006 Testes e `back/dominio/ronda/ler-redis.ts`: três dígitos, formato novo, chave ausente com FVS padrão 0 e 1, e chave desconhecida
 
 ## Servidor
 
-- [ ] T007 `ronda_celulas` e `ronda_eventos` em `back/db/schema.sql`
-- [ ] T008 Testes e `ServicoRonda`: mudar um campo, mesmo valor, contador até 9, célula ausente e dois campos ao mesmo tempo (R3, R8, R9)
-- [ ] T009 Testes e rotas de `contracts/api.md` (C10)
+- [X] T007 `ronda_celulas` e `ronda_eventos` em `back/db/schema.sql`
+- [X] T008 Testes e `ServicoRonda`: mudar um campo, mesmo valor, contador até 9, célula ausente e dois campos ao mesmo tempo (R3, R8, R9)
+- [X] T009 Testes e rotas de `contracts/api.md` (C10)
 - [ ] T010 Testes e `back/scripts/migrar-ronda.mjs`: simula por padrão, `--gravar`, recusa com chave desconhecida ou com uso real (R11). Conferir: backup vazio resulta em 260 células com FVS OK
 
 ## Telas
