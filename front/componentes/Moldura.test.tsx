@@ -27,17 +27,17 @@ describe("<Moldura/>", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { papel: "dono" })));
     abrir();
     expect(await screen.findByText("conteúdo do dono")).toBeTruthy();
-    expect(screen.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Kanban", "/"], ["Cards", "/cards"], ["Agenda", "/agenda"]]);
+    expect(screen.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Kanban", "/"], ["Cards", "/cards"], ["Agenda", "/agenda"], ["Ronda", "/ronda"]]);
     expect(screen.getByText("Ana · Dono")).toBeTruthy();
     expect(screen.getAllByRole("heading", { name: "App Obra" })).toHaveLength(1);
   });
 
-  it("R19/R21: menu só com Kanban, Cards e Agenda; tudo cabe na barra, sem Mais", async () => {
+  it("R19/R21 e 009: Kanban, Cards, Agenda e Ronda; com o Sair são 5, cabe na barra, sem Mais", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { papel: "dono" })));
     abrir();
     await screen.findByText("conteúdo do dono");
     const nav = screen.getByRole("navigation");
-    expect([...nav.querySelectorAll("a, button")].map((el) => el.textContent)).toEqual(["Kanban", "Cards", "Agenda", "Sair"]);
+    expect([...nav.querySelectorAll("a, button")].map((el) => el.textContent)).toEqual(["Kanban", "Cards", "Agenda", "Ronda", "Sair"]);
     expect(screen.queryByRole("button", { name: "Mais" })).toBeNull();
   });
 
@@ -79,7 +79,7 @@ describe("<Moldura/>", () => {
     expect(await screen.findByLabelText("Senha")).toBeTruthy();
   });
 
-  it("menu: a equipe não vê a Agenda; recolher fica salvo", async () => {
+  it("menu: a equipe não vê a Agenda nem a Ronda; recolher fica salvo", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => resposta(200, { papel: "equipe" })));
     abrir();
     await screen.findByText("conteúdo do equipe");

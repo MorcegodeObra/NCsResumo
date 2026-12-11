@@ -30,9 +30,18 @@ A especificação está em `specs/001-mvp-planilha-kanban/`, `specs/002-paginas-
   as pendentes (em vermelho) ficam em cima e as feitas (em verde) embaixo. A aba **Planejar** mostra o próximo dia útil para confirmar, mover ou cancelar, e
   **Ficou para trás** traz o que não foi concluído nos últimos 7 dias. Cancelar não apaga: tira a data
   e anota em Observações. Mudanças feitas no Notion aparecem ao abrir ou ao tocar em **Atualizar**.
+- **Ronda** (`/ronda`, só o dono): o andamento dos serviços nas 1.224 células (bloco, pavimento e
+  serviço), em **Por bloco**, **Por serviço** e **Liberados**. Cada célula tem **Obra** (não iniciado,
+  em andamento, pronto), **FVS** e **Fiscalização** (pendente, OK, não conforme); tocar passa ao
+  próximo estado e grava na hora; se falhar, volta e avisa. Entrar em não conforme soma 1 ao contador.
+  A situação segue a cadeia Concretagem → Alvenaria → Elétrica de paredes → Graute → Pré-laje de cima.
+  Filtros com os totais, três folhas de impressão (aguardando qualidade, aguardando fiscalização e
+  disponíveis) e **Exportar Excel**. Relê ao abrir, ao voltar para a página e no **Atualizar**.
+  A migração do site antigo: `node --env-file=.env back/scripts/migrar-ronda.mjs ronda-backup.json`
+  só simula; com `--gravar`, grava (roteiro em `specs/009-ronda-no-app/plan.md`).
 
 O menu fica na lateral no computador (o botão do topo recolhe e a escolha fica salva) e numa barra embaixo no celular,
-com **Kanban**, **Cards** e, para o dono, **Agenda** (no máximo 5 itens contando o Sair).
+com **Kanban**, **Cards** e, para o dono, **Agenda** e **Ronda** (no máximo 5 itens contando o Sair).
 Ele mostra o nome, o papel e o botão **Sair**, que apaga a sessão e o nome guardado no aparelho.
 
 ## Importar a planilha
@@ -90,6 +99,9 @@ Na agenda, saem do navegador o texto ditado, o identificador do lançamento e as
 (horário, duração, tempo real e resultado). O servidor manda ao Notion o título, a data, a duração, o
 status, o resultado e a anotação do cancelamento, e guarda no Postgres só o controle de envio
 (`agenda_lancamentos`): o identificador, o título e o horário propostos e a página criada.
+
+Na Ronda, saem do navegador o bloco, o pavimento, o serviço, o campo, o valor e o nome de quem mudou.
+O Postgres guarda o estado das células (`ronda_celulas`) e o histórico das mudanças (`ronda_eventos`).
 
 ## Exportar
 

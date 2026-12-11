@@ -342,3 +342,29 @@ h1 img { vertical-align:middle; margin-right:6px; }
 .resolvido { display:flex; flex-direction:column; gap:4px; padding:10px 12px; background:#fff; border:1px solid var(--borda); border-left:5px solid #2e7d32; border-radius:10px; overflow-wrap:anywhere; }
 .resolvido h3 { margin:0; font-size:14px; }
 .resolvido p { margin:0; font-size:13px; }
+/* Ronda (specs/009): uma célula por linha; os três botões dividem a largura, também no celular em pé */
+.ronda { max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+.ronda > .cabeca { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.ronda > .cabeca h2 { margin:0; }
+.grupo-ronda { margin-bottom:8px; }
+.grupo-ronda h3 { margin:0; }
+.grupo-ronda h3 button { display:flex; align-items:center; gap:6px; width:100%; padding:10px 12px; border:1px solid var(--borda); border-radius:10px; background:#fff; font:inherit; font-weight:700; color:var(--escuro); cursor:pointer; text-align:left; }
+.grupo-ronda h3 .conta { margin-left:auto; font-weight:400; color:var(--cinza); }
+.celulas-ronda { list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.celula-ronda { display:flex; flex-direction:column; gap:6px; padding:8px 10px; background:#fff; border:1px solid var(--borda); border-left:5px solid var(--borda); border-radius:8px; overflow-wrap:anywhere; }
+.celula-ronda .nome { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; font-size:14px; }
+.situacao-ronda { font-size:12px; font-weight:700; color:var(--cinza); }
+.celula-ronda.sit-lib { border-left-color:#1f78b4; } .sit-lib .situacao-ronda { color:#1f4e79; }
+.celula-ronda.sit-bq { border-left-color:#9e9e9e; }
+.celula-ronda.sit-and { border-left-color:#d98a00; }
+.celula-ronda.sit-aq, .celula-ronda.sit-af { border-left-color:#7b5ea7; } .sit-aq .situacao-ronda, .sit-af .situacao-ronda { color:var(--roxo-t); }
+.celula-ronda.sit-nc { border-left-color:#c62828; } .sit-nc .situacao-ronda { color:#a40000; }
+.celula-ronda.sit-ok { border-left-color:#2e7d32; } .sit-ok .situacao-ronda { color:#1b5e20; }
+.estados { display:flex; gap:6px; align-items:center; }
+.estado { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; padding:6px 4px; border:1px solid var(--borda); border-radius:8px; background:#f4f4f4; font-size:13px; font-weight:700; cursor:pointer; }
+.estado small { font-size:10px; font-weight:400; text-transform:uppercase; letter-spacing:.04em; }
+.estado.obra.e1 { background:#fff4ce; border-color:#e6d28a; }
+.estado.obra.e2, .estado.fvs.e1, .estado.fiscalizacao.e1 { background:#e3f2e3; border-color:#8bc48b; }
+.estado.fvs.e2, .estado.fiscalizacao.e2 { background:#fde4e4; border-color:#e59a9a; }
+.estados .conta { flex:none; font-size:12px; color:#a40000; }
+.folha-ronda table { font-size:12px; }

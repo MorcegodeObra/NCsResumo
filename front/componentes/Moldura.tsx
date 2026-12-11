@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { CalendarClock, KanbanSquare, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import { CalendarClock, ClipboardCheck, KanbanSquare, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 import Entrar from "./Entrar";
 import { http, sessaoApi } from "@/front/lib/api";
 import { apagarNome, lerNome } from "@/front/lib/nome";
@@ -12,11 +12,12 @@ export const ContextoPapel = createContext<Papel>("equipe");
 export const usePapel = () => useContext(ContextoPapel);
 
 const NOME_PAPEL: Record<Papel, string> = { equipe: "Equipe", dono: "Dono" };
-// No celular, a barra tem no máximo 5 itens contando o Sair (R19); a 009 acrescenta a Ronda.
+// No celular, a barra tem no máximo 5 itens contando o Sair (R19): com a Ronda (009), chegou ao limite.
 const PAGINAS: [href: string, nome: string, icone: LucideIcon, soDono?: boolean][] = [
   ["/", "Kanban", KanbanSquare],
   ["/cards", "Cards", LayoutGrid],
   ["/agenda", "Agenda", CalendarClock, true],
+  ["/ronda", "Ronda", ClipboardCheck, true],
 ];
 const CHAVE_MENU = "nc-menu-recolhido";
 

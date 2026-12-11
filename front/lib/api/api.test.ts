@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { agendaApi, ErroApi, http, importacaoApi, pacotesApi, sessaoApi } from ".";
+import { agendaApi, ErroApi, http, importacaoApi, pacotesApi, rondaApi, sessaoApi } from ".";
 
 const resposta = (status: number, corpo: unknown) =>
   new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json" } });
@@ -158,5 +158,22 @@ describe("ApiAgenda", () => {
     expect(await agendaApi.mudar("pag 1", { acao: "confirmar" })).toEqual({ tarefa: { status: "Agendada" } });
     expect(f.mock.calls[0][0]).toBe("/api/agenda/pag%201");
     expect(f.mock.calls[0][1].method).toBe("PATCH");
+  });
+});
+
+describe("ApiRonda", () => {
+  const local = { bloco: 1, pavimento: "Térreo", servico: "Execução de alvenaria - 15cm térreo" };
+  it("listar: GET /api/ronda, devolve as células", async () => {
+    const f = mockFetch(resposta(200, { celulas: [{ ...local, obra: 1 }] }));
+    expect(await rondaApi.listar()).toEqual([{ ...local, obra: 1 }]);
+    expect(f.mock.calls[0][0]).toBe("/api/ronda");
+  });
+
+  it("mudar: PUT /api/ronda/celula com autor, célula, campo e valor; devolve a célula", async () => {
+    const f = mockFetch(resposta(200, { celula: { ...local, fvs: 2, naoConformes: 1 } }));
+    expect(await rondaApi.mudar("Ana", local, "fvs", 2)).toMatchObject({ fvs: 2, naoConformes: 1 });
+    expect(f.mock.calls[0][0]).toBe("/api/ronda/celula");
+    expect(f.mock.calls[0][1].method).toBe("PUT");
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ autor: "Ana", ...local, campo: "fvs", valor: 2 });
   });
 });

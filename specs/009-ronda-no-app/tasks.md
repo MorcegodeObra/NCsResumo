@@ -23,16 +23,16 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 
 ## Telas
 
-- [ ] T011 Testes e `front/lib/api/ApiRonda.ts`
-- [ ] T012 Testes e `Ronda.tsx`, `GrupoCelulas.tsx` e `Celula.tsx`: abas, totais, filtros, toque com volta em caso de erro e rótulo acessível em cada botão (R1 a R3, R5, R9, R10)
-- [ ] T013 Testes e `Liberados.tsx` (R4)
-- [ ] T014 Testes e `FolhaRonda.tsx`, com o CSS de impressão (R6)
-- [ ] T015 Testes e `front/lib/ronda/exportar.ts` (R7)
-- [ ] T016 `app/ronda/page.tsx` e Ronda no menu do dono, respeitando o limite de 5 itens no celular
+- [X] T011 Testes e `front/lib/api/ApiRonda.ts`
+- [X] T012 Testes e `Ronda.tsx`, `GrupoCelulas.tsx` e `Celula.tsx`: abas, totais, filtros, toque com volta em caso de erro e rótulo acessível em cada botão (R1 a R3, R5, R9, R10)
+- [X] T013 Testes e `Liberados.tsx` (R4)
+- [X] T014 Testes e `FolhaRonda.tsx`, com o CSS de impressão (R6)
+- [X] T015 Testes e `front/lib/ronda/exportar.ts` (R7)
+- [X] T016 `app/ronda/page.tsx` e Ronda no menu do dono, respeitando o limite de 5 itens no celular
 
 ## Virada
 
-- [ ] T017 README e portões, um de cada vez
+- [X] T017 README e portões, um de cada vez
 - [ ] T018 [Gabriel] Migrar o esquema do Neon e publicar
 - [ ] T019 [Gabriel] Seguir o roteiro da virada do plano e conferir C9
 - [ ] T020 [Gabriel] Usar por uma semana e desligar o site antigo

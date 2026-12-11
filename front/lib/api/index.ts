@@ -2,6 +2,7 @@
 import { ApiAgenda } from "./ApiAgenda";
 import { ApiImportacao } from "./ApiImportacao";
 import { ApiPacotes } from "./ApiPacotes";
+import { ApiRonda } from "./ApiRonda";
 import { ApiSessao } from "./ApiSessao";
 import { ClienteHttp } from "./ClienteHttp";
 
@@ -12,3 +13,4 @@ export const sessaoApi = new ApiSessao(http);
 export const importacaoApi = new ApiImportacao(http);
 export const pacotesApi = new ApiPacotes(http);
 export const agendaApi = new ApiAgenda(http);
+export const rondaApi = new ApiRonda(http);
