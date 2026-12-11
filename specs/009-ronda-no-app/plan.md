@@ -7,7 +7,7 @@
 | Decisão | Motivo |
 |---|---|
 | Postgres (Neon) no lugar do Redis | O app já usa Postgres. Dá histórico, junta com as NCs na 010 e evita um segundo banco |
-| Todas as 1.224 células gravadas | No site antigo, 260 nascem com FVS OK e o valor padrão **não fica no Redis**. Copiar só o Redis perderia essas 260 |
+| Todas as células do catálogo gravadas | No site antigo, 260 nascem com FVS OK e o valor padrão **não fica no Redis**. Copiar só o Redis perderia essas 260 |
 | Gravar um campo por vez | O site antigo grava a célula inteira, e o último toque apaga o do outro aparelho |
 | Sem atualização a cada 20 s | Consultas constantes impedem o Neon de hibernar e gastam a cota |
 | Reescrever em React | O HTML atual monta a tela inteira de uma vez e não atende os testes e o teclado que a constituição pede |
@@ -33,8 +33,9 @@ Acrescentar ao Princípio V, na lista do que o servidor guarda:
 
 ```text
 back/db/schema.sql                        + ronda_celulas, ronda_eventos
-compartilhado/obra/catalogo.ts            blocos, pavimentos, serviços e células (de referencia/catalogo.json)
-compartilhado/obra/cadeia.ts              antecessor e situação de cada célula (pura; recebe "hoje")
+compartilhado/obra/catalogo.ts            blocos, pavimentos, serviços e células (revisão de 11/12, 1.008 células)
+back/dominio/ronda/catalogoAntigo.ts      catálogo do site antigo (referencia/catalogo.json), só para a migração
+compartilhado/obra/cadeia.ts              antecessores e situação de cada célula (pura; recebe "hoje")
 compartilhado/obra/tipos.ts
 back/servidor/servicos/ServicoRonda.ts    listar, mudar
 back/rotas/ronda.ts, rondaCelula.ts       + reexportações em app/api/ronda/
@@ -46,9 +47,9 @@ front/componentes/ronda/                  Ronda, GrupoCelulas, Celula, Liberados
 app/ronda/page.tsx
 ```
 
-O catálogo fica compacto: cada serviço diz os pavimentos em que existe, e os blocos são de 1 a 24. Um teste confere que o resultado são as mesmas 1.224 células de `referencia/catalogo.json`.
+O catálogo fica compacto: cada serviço diz os pavimentos em que existe, e os blocos são de 1 a 24. Um teste confere as 1.008 células do catálogo novo, e outro que o catálogo antigo é igual às 1.224 de `referencia/catalogo.json`.
 
-Um grupo fechado não monta as suas células, porque são 1.224 linhas com 3 botões.
+Um grupo fechado não monta as suas células, porque são 1.008 linhas com 3 botões.
 
 ## Banco
 
@@ -88,6 +89,8 @@ Hash `ronda-palm-coast`, com a chave `Bloco 1|2º pav.|Nome do serviço`.
 
 O dia vira `mudou_em` ao meio-dia de São Paulo. Sem dia, fica nulo.
 
+O roteiro lê o backup no catálogo antigo (com o FVS padrão dele) e converte para o novo: cada serviço novo herda de um antigo (`ORIGEM` em `ler-redis.ts`); Radier e Laje herdam a concretagem.
+
 ## Roteiro da virada
 
 1. **[Gabriel]** Abrir o site antigo em cada aparelho que o usa e esperar a sincronização, porque há cópia local.
@@ -95,6 +98,6 @@ O dia vira `mudou_em` ao meio-dia de São Paulo. Sem dia, fica nulo.
 3. **[Gabriel]** Baixar o backup. O comando pede a senha sem mostrá-la: `read -rs SENHA && curl -fsS -H "x-senha: $SENHA" https://SEU-SITE/api/estado -o ronda-backup.json; unset SENHA`
 4. `node --env-file=.env back/scripts/migrar-ronda.mjs ronda-backup.json` só simula e mostra: células lidas, padrões aplicados e chaves desconhecidas.
 5. Com `--gravar`, grava tudo em uma transação. Recusa se houver chave desconhecida ou se `ronda_eventos` já tiver registro, para não apagar uso real.
-6. **[Gabriel]** Comparar o Excel (C9) e parar de marcar no site antigo.
+6. **[Gabriel]** Conferir o C9 e parar de marcar no site antigo.
 
 `ronda-backup.json` entra no `.gitignore`.

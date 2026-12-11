@@ -30,6 +30,12 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 - [X] T015 Testes e `front/lib/ronda/exportar.ts` (R7)
 - [X] T016 `app/ronda/page.tsx` e Ronda no menu do dono, respeitando o limite de 5 itens no celular
 
+## Revisão do catálogo (11/12/2026)
+
+- [X] T021 Testes e catálogo novo (`compartilhado/obra/catalogo.ts`, 1.008 células); o antigo vai para `back/dominio/ronda/catalogoAntigo.ts`, só para a migração
+- [X] T022 Testes C1 a C8 da cadeia nova, com mais de um antecessor (Reboco interno); sai a comparação com o site antigo, que tinha outra cadeia
+- [X] T023 Migração converte para o catálogo novo (Radier e Laje herdam a concretagem); spec, plano, contrato e README
+
 ## Virada
 
 - [X] T017 README e portões, um de cada vez

@@ -1,30 +1,32 @@
-// Situação e cadeia de liberação da Ronda (specs/009 R4), igual a referencia/logica-cadeia.js.
+// Situação e cadeia de liberação da Ronda (specs/009 R4, revisão de 11/12/2026).
 // Pura: recebe as células e o dia de hoje; não lê o relógio.
-import { CELULAS, PAVIMENTOS, SERVICOS, chave } from "./catalogo";
+import { PAVIMENTOS, chave, noCatalogo } from "./catalogo";
 import type { CelulaRonda, LocalRonda, Situacao } from "./tipos";
 
-type Papel = "C" | "A" | "E" | "G" | "P";
-// Serviço do catálogo → papel na cadeia; o resto fica fora dela.
-const PAPEL: Record<string, Papel> = Object.fromEntries(
-  ([[1, "C"], [0, "C"], [7, "A"], [6, "A"], [16, "E"], [9, "G"], [8, "G"], [19, "P"]] as const).map(([s, p]) => [SERVICOS[s], p]),
-);
-const NOME: Record<Papel, string> = { C: "Concretagem", A: "Alvenaria", E: "Elétrica de paredes", G: "Graute", P: "Pré-laje c/ armadura negativa" };
+// Serviço → de quem depende, pelo índice do pavimento (0 = Radier, 1 = Térreo… 5 = Cobertura).
+const DEPENDE: Record<string, (p: number) => [servico: string, pavimento: number][]> = {
+  Radier: () => [],
+  Laje: (p) => [["Graute", p - 1]],
+  Alvenaria: (p) => (p === 1 ? [["Radier", 0]] : [["Laje", p]]),
+  "Elétrica na alvenaria": (p) => [["Alvenaria", p]],
+  "Chumbamento de caixas e quadros": (p) => [["Alvenaria", p]],
+  Graute: (p) => [["Elétrica na alvenaria", p]], // o chumbamento não segura o graute
+  Gás: (p) => [["Laje", p + 1]],
+  Hidrossanitário: (p) => [["Laje", p + 1]],
+  Shaft: (p) => [["Hidrossanitário", p]],
+  "Reboco interno": (p) => [["Gás", p], ["Hidrossanitário", p], ["Shaft", p]],
+  "Reboco externo": (p) => [["Gás", p]],
+};
 
-const POR_PAPEL = new Map<string, LocalRonda>();
-for (const c of CELULAS) if (PAPEL[c.servico]) POR_PAPEL.set(`${c.bloco}|${PAVIMENTOS.indexOf(c.pavimento)}|${PAPEL[c.servico]}`, c);
-
-/** De quem a célula depende: Concretagem → Alvenaria → Elétrica → Graute → Pré-laje de cima → Concretagem. */
-export function antecessor(l: LocalRonda): LocalRonda | null {
-  const papel = PAPEL[l.servico];
+/** De quem a célula depende: Radier ou Laje → Alvenaria → Elétrica → Graute → Laje de cima → Gás e Hidro de baixo → Shaft → Reboco. */
+export function antecessores(l: LocalRonda): LocalRonda[] {
   const p = PAVIMENTOS.indexOf(l.pavimento);
-  const em = (pav: number, x: Papel) => POR_PAPEL.get(`${l.bloco}|${pav}|${x}`) ?? null;
-  if (papel === "A") return em(p === 1 ? 0 : p, "C"); // o radier libera a alvenaria do térreo
-  if (papel === "E") return em(p, "A");
-  if (papel === "G") return em(p, "E");
-  if (papel === "P") return em(p - 1, "G");
-  if (papel === "C" && p >= 2) return em(p, "P");
-  return null;
+  return (DEPENDE[l.servico]?.(p) ?? []).map(([servico, q]) => ({ bloco: l.bloco, pavimento: PAVIMENTOS[q], servico })).filter(noCatalogo);
 }
+
+const lista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : nomes[0]);
+/** "Gás, Hidrossanitário e Shaft (Térreo)"; o Radier dispensa o pavimento. Os antecessores de uma célula ficam todos no mesmo pavimento. */
+const aguarda = (ls: LocalRonda[]) => `${lista(ls.map((l) => l.servico))}${ls[0].servico === ls[0].pavimento ? "" : ` (${ls[0].pavimento})`}`;
 
 /** Dia (desde 1970) no relógio da obra, UTC-3. */
 export const diaSP = (iso: string) => Math.floor((Date.parse(iso) - 3 * 3600e3) / 864e5);
@@ -45,8 +47,7 @@ export function situacao(l: LocalRonda, idx: IndiceRonda, hoje: number): Situaca
   if (c.fiscalizacao === 2) return { k: "nc", t: `NC fiscalização${vez}` };
   if (c.obra === 2) return c.fvs !== 1 ? { k: "aq", t: `Aguardando qualidade${dias}`, d } : { k: "af", t: `Aguardando fiscalização${dias}`, d };
   if (c.obra === 1) return { k: "and", t: "Em execução" };
-  if (!PAPEL[l.servico]) return { k: "", t: "" };
-  const q = antecessor(l);
-  if (!q || pronta(ler(idx, q))) return { k: "lib", t: "Liberado" };
-  return { k: "bq", t: `Bloqueado: aguarda ${NOME[PAPEL[q.servico]]} (${q.pavimento})` };
+  if (!DEPENDE[l.servico]) return { k: "", t: "" };
+  const faltam = antecessores(l).filter((a) => !pronta(ler(idx, a)));
+  return faltam.length ? { k: "bq", t: `Bloqueado: aguarda ${aguarda(faltam)}` } : { k: "lib", t: "Liberado" };
 }

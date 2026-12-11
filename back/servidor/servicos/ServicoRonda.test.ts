@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { bancoDeTeste } from "@/back/testes/banco";
 import { ServicoRonda } from "./ServicoRonda";
 
-const ALV = { bloco: 1, pavimento: "2º pav.", servico: "Execução de alvenaria - 15cm pavto tipo" };
+const ALV = { bloco: 1, pavimento: "2º pav.", servico: "Alvenaria" };
 let banco: Awaited<ReturnType<typeof bancoDeTeste>>;
 let s: ServicoRonda;
 beforeEach(async () => {
@@ -15,8 +15,8 @@ const eventos = () => banco.consulta<any>("SELECT campo, antes, depois, autor FR
 describe("ServicoRonda", () => {
   it("lista sempre as 1.224 células; a que falta no banco vem zerada", async () => {
     const cs = await s.listar();
-    expect(cs).toHaveLength(1224);
-    expect(cs[0]).toEqual({ bloco: 1, pavimento: "Radier", servico: "Concretagem de radier", obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null });
+    expect(cs).toHaveLength(1008);
+    expect(cs[0]).toEqual({ bloco: 1, pavimento: "Radier", servico: "Radier", obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null });
   });
 
   it("R8: muda um campo, com evento de quem, antes e depois; o mesmo valor não gera evento", async () => {

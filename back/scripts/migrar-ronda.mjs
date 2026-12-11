@@ -1,8 +1,9 @@
-// Ronda: backup JSON do Redis do site antigo → Postgres (specs/009 R11).
+// Ronda: backup JSON do Redis do site antigo → Postgres, já no catálogo novo (specs/009 R11).
 // Uso: node --env-file=.env back/scripts/migrar-ronda.mjs ronda-backup.json [--gravar]
 // Sem --gravar só simula e nem abre o banco.
 import { readFileSync } from "node:fs";
 import { CELULAS } from "../../compartilhado/obra/catalogo.ts";
+import { CELULAS_ANTIGAS } from "../dominio/ronda/catalogoAntigo.ts";
 import { lerBackup } from "../dominio/ronda/ler-redis.ts";
 import { migrarRonda } from "../servidor/ronda/migrarRonda.ts";
 
@@ -13,7 +14,7 @@ if (!arquivo) {
   console.error("Uso: node --env-file=.env back/scripts/migrar-ronda.mjs ronda-backup.json [--gravar]");
   process.exit(1);
 }
-const lido = lerBackup(JSON.parse(readFileSync(arquivo, "utf8")), CELULAS);
+const lido = lerBackup(JSON.parse(readFileSync(arquivo, "utf8")), CELULAS_ANTIGAS, CELULAS);
 
 let sql;
 let banco = null;
@@ -31,6 +32,7 @@ try {
   const r = await migrarRonda(banco, lido, gravar);
   console.log(`Células com valor no backup: ${r.lidas}`);
   console.log(`Padrões aplicados: ${r.padroes}`);
+  console.log(`Células no catálogo novo: ${lido.celulas.length}`);
   if (r.desconhecidas.length) console.log(`Chaves desconhecidas (${r.desconhecidas.length}): ${r.desconhecidas.join(", ")}`);
   console.log(gravar ? `Gravadas: ${r.gravadas}` : "Só simulação: nada foi gravado. Rode de novo com --gravar.");
 } catch (e) {

@@ -6,7 +6,7 @@ import type { CelulaRonda } from "@/compartilhado/obra/tipos";
 import { SessaoTeste } from "@/front/testes/sessao";
 import Ronda from "./Ronda";
 
-const zeradas = (): CelulaRonda[] => CELULAS.map(({ fvsPadrao, ...l }) => ({ ...l, obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null }));
+const zeradas = (): CelulaRonda[] => CELULAS.map((l) => ({ ...l, obra: 0, fvs: 0, fiscalizacao: 0, naoConformes: 0, mudouEm: null }));
 const json = (status: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json" } });
 /** GET devolve as células; PUT responde com `aoMudar` (padrão: aplica a mudança). */
 function servidor(aoMudar?: (corpo: any) => Response) {
@@ -21,7 +21,7 @@ function servidor(aoMudar?: (corpo: any) => Response) {
   return f;
 }
 const abrir = (papel: "dono" | "equipe" = "dono") => render(<SessaoTeste papel={papel}><Ronda /></SessaoTeste>);
-const RADIER = "Obra de Concretagem de radier, Bloco 1, Radier";
+const RADIER = "Obra de Radier, Bloco 1, Radier";
 
 beforeEach(() => localStorage.setItem("nc-nome", "Ana"));
 afterEach(() => {
@@ -42,7 +42,7 @@ describe("<Ronda/>", () => {
     servidor();
     abrir();
     expect(await screen.findByRole("button", { name: /^Liberados 24$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Não iniciado 1224$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Não iniciado 1008$/ })).toBeTruthy();
     for (const aba of ["Por bloco", "Por serviço", "Liberados"]) expect(screen.getByRole("button", { name: aba })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^Bloco \d+ \d+$/ })).toHaveLength(24);
     fireEvent.click(screen.getByRole("button", { name: /^Liberados 24$/ }));
@@ -57,7 +57,7 @@ describe("<Ronda/>", () => {
     await act(async () => fireEvent.click(botao));
     expect(screen.getByRole("button", { name: new RegExp(`^${RADIER}: Em andamento`) })).toBeTruthy();
     const put = f.mock.calls.find(([u]) => u === "/api/ronda/celula")!;
-    expect(JSON.parse(String(put[1]!.body))).toEqual({ autor: "Ana", bloco: 1, pavimento: "Radier", servico: "Concretagem de radier", campo: "obra", valor: 1 });
+    expect(JSON.parse(String(put[1]!.body))).toEqual({ autor: "Ana", bloco: 1, pavimento: "Radier", servico: "Radier", campo: "obra", valor: 1 });
   });
 
   it("R9: se a gravação falha, volta ao valor anterior e avisa", async () => {
@@ -92,7 +92,7 @@ describe("<Ronda/>", () => {
     servidor();
     abrir();
     fireEvent.click(await screen.findByRole("button", { name: /^Bloco 1 \d+$/ }));
-    const item = screen.getByRole("listitem", { name: "Térreo · Execução de alvenaria - 15cm térreo" });
-    expect(within(item).getByText("Bloqueado: aguarda Concretagem (Radier)")).toBeTruthy();
+    const item = screen.getByRole("listitem", { name: "Térreo · Alvenaria" });
+    expect(within(item).getByText("Bloqueado: aguarda Radier")).toBeTruthy();
   });
 });

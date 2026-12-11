@@ -15,7 +15,7 @@ type Papel = "equipe" | "dono" | null;
 const get = async (papel: Papel = "dono") => GET(requisicao("/api/ronda", { cookie: papel ? await cookie(papel) : undefined }));
 const put = async (corpo: unknown, papel: Papel = "dono") =>
   PUT(requisicao("/api/ronda/celula", { method: "PUT", corpo, cookie: papel ? await cookie(papel) : undefined }));
-const OK = { autor: "Ana", bloco: 1, pavimento: "2º pav.", servico: "Execução de alvenaria - 15cm pavto tipo", campo: "obra", valor: 2 };
+const OK = { autor: "Ana", bloco: 1, pavimento: "2º pav.", servico: "Alvenaria", campo: "obra", valor: 2 };
 
 describe("/api/ronda", () => {
   it("C10: 401 sem sessão e 403 para a equipe, nas duas rotas", async () => {
@@ -28,7 +28,7 @@ describe("/api/ronda", () => {
   it("GET devolve as 1.224 células", async () => {
     const r = await get();
     expect(r.status).toBe(200);
-    expect((await r.json()).celulas).toHaveLength(1224);
+    expect((await r.json()).celulas).toHaveLength(1008);
   });
 
   it.each([

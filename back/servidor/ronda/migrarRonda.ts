@@ -4,6 +4,7 @@ import type { CelulaRonda } from "@/compartilhado/obra/tipos";
 
 interface Lido {
   celulas: CelulaRonda[];
+  lidas: number;
   padroes: number;
   desconhecidas: string[];
 }
@@ -15,7 +16,7 @@ ON CONFLICT (bloco, pavimento, servico) DO UPDATE SET obra = EXCLUDED.obra, fvs 
 
 /** Sem `gravar`, só conta (nem abre o banco). Gravando, recusa chave desconhecida e Ronda já em uso. */
 export async function migrarRonda(banco: Banco, lido: Lido, gravar: boolean) {
-  const resumo = { lidas: lido.celulas.length - lido.padroes, padroes: lido.padroes, desconhecidas: lido.desconhecidas, gravadas: 0 };
+  const resumo = { lidas: lido.lidas, padroes: lido.padroes, desconhecidas: lido.desconhecidas, gravadas: 0 };
   if (!gravar) return resumo;
   if (lido.desconhecidas.length) throw new Error(`Chave desconhecida no backup: ${lido.desconhecidas.join(", ")}. Nada foi gravado.`);
   return banco.transacao(async (tx) => {

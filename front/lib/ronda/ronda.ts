@@ -1,6 +1,6 @@
 // Ronda na tela (specs/009): nomes, filtros, grupos e a mudança otimista. Puro; quem chama passa o "hoje".
 import { indexar, situacao } from "@/compartilhado/obra/cadeia";
-import { CELULAS } from "@/compartilhado/obra/catalogo";
+import { SERVICOS } from "@/compartilhado/obra/catalogo";
 import type { CampoRonda, CelulaRonda, Estado, Situacao } from "@/compartilhado/obra/tipos";
 
 export const NOME_CAMPO: Record<CampoRonda, string> = { obra: "Obra", fvs: "FVS", fiscalizacao: "Fiscalização" };
@@ -31,10 +31,8 @@ export const FILTROS: [Filtro, string, (v: Vista) => boolean][] = [
   ["pronto", "Pronto", (v) => v.c.obra === 2],
 ];
 
-// Serviços na ordem da obra (como aparecem no bloco 1: radier, térreo, pavimentos), qualquer que seja o filtro.
-const ORDEM_SERVICO = [...new Set(CELULAS.map((c) => c.servico))];
 
-/** Grupos por bloco (1 a 24) ou por serviço (na ordem da obra); dentro, na ordem do catálogo. */
+/** Grupos por bloco (1 a 24) ou por serviço (na ordem do catálogo, que é a da obra), qualquer que seja o filtro. */
 export function agrupar(vs: Vista[], por: "bloco" | "servico"): [string, Vista[]][] {
   const grupos = new Map<string, Vista[]>();
   for (const v of vs) {
@@ -42,7 +40,7 @@ export function agrupar(vs: Vista[], por: "bloco" | "servico"): [string, Vista[]
     grupos.set(g, [...(grupos.get(g) ?? []), v]);
   }
   const lista = [...grupos];
-  return por === "bloco" ? lista : lista.sort(([a], [b]) => ORDEM_SERVICO.indexOf(a) - ORDEM_SERVICO.indexOf(b));
+  return por === "bloco" ? lista : lista.sort(([a], [b]) => SERVICOS.indexOf(a) - SERVICOS.indexOf(b));
 }
 
 /** O que a tela mostra antes de o servidor responder; o servidor faz a mesma conta (R3). */

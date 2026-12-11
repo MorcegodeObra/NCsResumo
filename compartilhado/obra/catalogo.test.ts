@@ -1,13 +1,20 @@
 import { expect, it } from "vitest";
-import ref from "@/specs/009-ronda-no-app/referencia/catalogo.json";
 import { CELULAS, PAVIMENTOS, SERVICOS, chave } from "./catalogo";
 
-it("as 1.224 células são as do site antigo, na mesma ordem e com o mesmo FVS padrão", () => {
-  const antigas = ref.i.map(([b, p, s, f]) => ({ bloco: (b as number) + 1, pavimento: p, servico: ref.s[s as number], fvsPadrao: f === 0 ? 1 : 0 }));
-  expect(CELULAS).toHaveLength(1224);
-  expect(CELULAS).toEqual(antigas);
-  expect(CELULAS.filter((c) => c.fvsPadrao === 1)).toHaveLength(260);
-  expect(SERVICOS).toEqual(ref.s);
+const pavimentosDe = (s: string) => [...new Set(CELULAS.filter((c) => c.servico === s).map((c) => c.pavimento))];
+
+it("catálogo da Ronda (revisão de 11/12/2026): 11 serviços, 42 células por bloco, 1.008 no total", () => {
   expect(PAVIMENTOS).toEqual(["Radier", "Térreo", "2º pav.", "3º pav.", "4º pav.", "Cobertura"]);
-  expect(new Set(CELULAS.map(chave)).size).toBe(1224);
+  expect(SERVICOS).toEqual(["Radier", "Laje", "Alvenaria", "Elétrica na alvenaria", "Chumbamento de caixas e quadros", "Graute", "Gás", "Hidrossanitário", "Shaft", "Reboco interno", "Reboco externo"]);
+  const tipo = ["2º pav.", "3º pav.", "4º pav.", "Cobertura"];
+  const ateO4 = ["Térreo", "2º pav.", "3º pav.", "4º pav."];
+  expect(pavimentosDe("Radier")).toEqual(["Radier"]);
+  expect(pavimentosDe("Laje")).toEqual(tipo);
+  for (const s of ["Alvenaria", "Elétrica na alvenaria", "Graute"]) expect(pavimentosDe(s)).toEqual(["Térreo", ...tipo]);
+  expect(pavimentosDe("Chumbamento de caixas e quadros")).toEqual(["Térreo", "2º pav."]);
+  for (const s of ["Gás", "Hidrossanitário", "Shaft", "Reboco interno", "Reboco externo"]) expect(pavimentosDe(s)).toEqual(ateO4);
+  expect(CELULAS).toHaveLength(1008);
+  expect(CELULAS.filter((c) => c.bloco === 1)).toHaveLength(42);
+  expect(new Set(CELULAS.map(chave)).size).toBe(1008);
+  expect(CELULAS[0]).toEqual({ bloco: 1, pavimento: "Radier", servico: "Radier" });
 });
