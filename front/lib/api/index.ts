@@ -7,6 +7,7 @@ import { ApiSessao } from "./ApiSessao";
 import { ClienteHttp } from "./ClienteHttp";
 
 export { ErroApi, json, ClienteHttp } from "./ClienteHttp";
+export type { Pessoa, SessaoAtual } from "./ApiSessao";
 
 export const http = new ClienteHttp();
 export const sessaoApi = new ApiSessao(http);

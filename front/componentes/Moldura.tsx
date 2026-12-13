@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { CalendarClock, ClipboardCheck, KanbanSquare, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import { CalendarClock, ClipboardCheck, KanbanSquare, KeyRound, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, Users, type LucideIcon } from "lucide-react";
 import Entrar from "./Entrar";
-import { http, sessaoApi } from "@/front/lib/api";
-import { apagarNome, lerNome } from "@/front/lib/nome";
+import TrocarSenha from "./TrocarSenha";
+import { http, sessaoApi, type SessaoAtual } from "@/front/lib/api";
+import { apagarNome, guardarNome } from "@/front/lib/nome";
 import type { Papel } from "@/compartilhado/dominio/tipos";
 
 export const ContextoPapel = createContext<Papel>("equipe");
@@ -18,20 +19,23 @@ const PAGINAS: [href: string, nome: string, icone: LucideIcon, soDono?: boolean]
   ["/cards", "Cards", LayoutGrid],
   ["/agenda", "Agenda", CalendarClock, true],
   ["/ronda", "Ronda", ClipboardCheck, true],
+  ["/pessoas", "Pessoas", Users, true],
 ];
 const CHAVE_MENU = "nc-menu-recolhido";
 
 /** Sessão, menu e Sair de todas as páginas; sem sessão, só o login. */
 export default function Moldura({ children }: { children: React.ReactNode }) {
   // undefined = ainda verificando a sessão; null = sem sessão.
-  const [papel, setPapel] = useState<Papel | null | undefined>(undefined);
+  const [sessao, setSessao] = useState<SessaoAtual | null | undefined>(undefined);
+  const [trocandoSenha, setTrocandoSenha] = useState(false);
+  const papel = sessao?.papel;
   const [erro, setErro] = useState("");
   const atual = usePathname();
   const [recolhido, setRecolhido] = useState(false);
 
   useEffect(() => {
-    http.quandoSessaoExpirar(() => setPapel(null));
-    sessaoApi.papel().then(setPapel, () => setPapel(null));
+    http.quandoSessaoExpirar(() => setSessao(null));
+    sessaoApi.atual().then(entrou, () => setSessao(null));
     setRecolhido(localStorage.getItem(CHAVE_MENU) === "1"); // depois da hidratação, para o HTML do servidor bater
     return () => http.quandoSessaoExpirar(null);
   }, []);
@@ -41,22 +45,27 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
     setRecolhido(!recolhido);
   }
 
+  function entrou(s: SessaoAtual | null) {
+    if (s) guardarNome(s.nome);
+    setSessao(s);
+  }
+
   async function encerrar() {
     setErro("");
     try {
       await sessaoApi.sair();
       apagarNome();
-      setPapel(null);
+      setSessao(null);
     } catch {
       setErro("Não foi possível sair. Tente de novo.");
     }
   }
 
-  if (!papel)
+  if (!sessao)
     return (
       <main className="centro">
         <h1><img src="/icon.svg" alt="" width={28} height={28} /> App Obra</h1>
-        {papel === undefined ? <p className="cinza">Carregando…</p> : <Entrar onEntrou={setPapel} />}
+        {sessao === undefined ? <p className="cinza">Carregando…</p> : <Entrar onEntrou={entrou} />}
       </main>
     );
   const paginas = PAGINAS.filter(([, , , soDono]) => !soDono || papel === "dono");
@@ -83,11 +92,14 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
             <span className="rotulo">Sair</span>
           </button>
         </nav>
-        <span className="quem">{[lerNome(), NOME_PAPEL[papel]].filter(Boolean).join(" · ")}</span>
+        <button type="button" className="quem" onClick={() => setTrocandoSenha(true)} title="Trocar senha">
+          <KeyRound aria-hidden size={14} /> {sessao.nome} · {NOME_PAPEL[sessao.papel]}
+        </button>
+        {trocandoSenha && <TrocarSenha aoFechar={() => setTrocandoSenha(false)} />}
       </aside>
       <main>
         {erro && <p role="alert" className="erro">{erro}</p>}
-        <ContextoPapel value={papel}>{children}</ContextoPapel>
+        <ContextoPapel value={sessao.papel}>{children}</ContextoPapel>
       </main>
     </div>
   );

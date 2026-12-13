@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cookie, requisicao } from "@/back/testes/rotas";
+import { cookie, prepararRotas, requisicao } from "@/back/testes/rotas";
 import { ErroHttp } from "./http";
 import { rota } from "./rota";
 
-beforeEach(() => {
-  vi.stubEnv("SENHA_EQUIPE", "senha-equipe");
-  vi.stubEnv("SENHA_DONO", "senha-dono");
-  vi.stubEnv("SEGREDO_SESSAO", "s".repeat(40));
+let banco: Awaited<ReturnType<typeof prepararRotas>>;
+beforeEach(async () => {
+  banco = await prepararRotas();
 });
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+  await banco.fechar();
 });
 
 const ctx = { params: Promise.resolve({ codigo: "100001" }) };
@@ -25,10 +25,10 @@ describe("rota()", () => {
   });
 
   it("devolve o objeto como JSON 200 e lê código e corpo quando pedidos", async () => {
-    const r = rota("equipe", async ({ papel, codigo, corpo }) => ({ papel, codigo: await codigo(), corpo: await corpo() }));
+    const r = rota("equipe", async ({ papel, quem, codigo, corpo }) => ({ papel, nome: quem.nome, codigo: await codigo(), corpo: await corpo() }));
     const res = await r(requisicao("/x", { method: "PUT", corpo: { a: 1 }, cookie: await cookie("dono") }), ctx);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ papel: "dono", codigo: "100001", corpo: { a: 1 } });
+    expect(await res.json()).toEqual({ papel: "dono", nome: "Dono", codigo: "100001", corpo: { a: 1 } });
   });
 
   it("ErroHttp vira a resposta com o status; outro erro vira 500 sem detalhe", async () => {
@@ -46,9 +46,11 @@ describe("rota()", () => {
     expect([r500.status, await r500.json()]).toEqual([500, { erro: "Erro inesperado no servidor." }]);
   });
 
-  it("não pede o banco se a rota não usa os serviços", async () => {
-    vi.stubEnv("DATABASE_URL", "");
+  it("sem cookie válido nem abre o banco (specs/011)", async () => {
+    const mod = await import("@/back/servidor/banco");
+    vi.mocked(mod.banco).mockClear();
     const r = rota("equipe", async ({ papel }) => ({ papel }));
-    expect((await r(requisicao("/x", { cookie: await cookie("equipe") }), ctx)).status).toBe(200);
+    expect((await r(requisicao("/x", { cookie: "sessao=lixo" }), ctx)).status).toBe(401);
+    expect(mod.banco).not.toHaveBeenCalled();
   });
 });

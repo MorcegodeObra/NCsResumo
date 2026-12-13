@@ -102,21 +102,6 @@ describe("<Ficha/> — ações da equipe", () => {
     expect(screen.queryByRole("button", { name: "Mover para Corrigido" })).toBeNull();
   });
 
-  it("sem nome guardado: pede o nome antes de gravar e guarda", async () => {
-    const f = simularFetch(200, { pacote: pacoteVisao() });
-    const perguntar = vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(" Ana ");
-    vi.stubGlobal("prompt", perguntar);
-    render(<Ficha p={pacoteVisao()} />);
-    const mover = screen.getByRole("button", { name: "Mover para Corrigido" });
-    fireEvent.click(mover);
-    expect((await screen.findByRole("alert")).textContent).toMatch(/nome/);
-    expect(f).not.toHaveBeenCalled();
-    fireEvent.click(mover);
-    await vi.waitFor(() => expect(f).toHaveBeenCalled());
-    expect(corpoDe(f).autor).toBe("Ana");
-    expect(localStorage.getItem("nc-nome")).toBe("Ana");
-  });
-
   it("mostra o histórico", async () => {
     render(<Ficha p={pacoteVisao()} />);
     expect(await screen.findByText(/Pacote entrou na planilha/)).toBeTruthy();

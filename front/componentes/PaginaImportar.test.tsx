@@ -70,13 +70,4 @@ describe("<PaginaImportar/>", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("A importação passa de 3 MB.");
   });
 
-  it("sem nome guardado: pede o nome; se a pessoa cancela, nada é enviado", async () => {
-    const f = vi.fn();
-    vi.stubGlobal("fetch", f);
-    vi.stubGlobal("prompt", vi.fn().mockReturnValue(null));
-    abrir();
-    escolher();
-    expect((await screen.findByRole("alert")).textContent).toMatch(/nome/);
-    expect(f).not.toHaveBeenCalled();
-  });
 });

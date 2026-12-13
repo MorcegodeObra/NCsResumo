@@ -46,7 +46,7 @@ describe("/api/pacotes/:codigo/arquivo", () => {
     expect(Object.keys(await listar("equipe"))).toEqual(["100001"]);
     expect((await listar("dono"))["100002"]).toEqual(expect.any(String));
     expect((await (await desarquivar()).json()).pacote.arquivadoEm).toBeNull();
-    expect((await eventos()).slice(0, 2)).toEqual(["pacote_desarquivado:dono", "pacote_arquivado:dono"]);
+    expect((await eventos()).slice(0, 2)).toEqual(["pacote_desarquivado:Dono", "pacote_arquivado:Dono"]);
   });
 
   it("importar a mesma planilha mantém o arquivo; NC nova traz o card de volta", async () => {
@@ -66,6 +66,6 @@ describe("/api/pacotes/:codigo/arquivo", () => {
     const p = (await (await desarquivar()).json()).pacote;
     expect(p.arquivadas).toEqual([]);
     expect(p.ncs.map((n: any) => n.id)).toContain("9101");
-    expect(await eventos()).toContain("nc_desarquivada:dono");
+    expect(await eventos()).toContain("nc_desarquivada:Dono");
   });
 });

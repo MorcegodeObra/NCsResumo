@@ -17,7 +17,7 @@ export class ServicoResumo {
   ) {}
 
   /** Com `aviso`, a IA falhou e o card não mudou. */
-  async resumir(codigo: string): Promise<{ pacote: PacoteVisao; aviso?: string }> {
+  async resumir(codigo: string, autor = AUTOR_DONO): Promise<{ pacote: PacoteVisao; aviso?: string }> {
     const pacote = await new LeituraPacotes(this.banco).buscar(codigo);
     let linhas: LinhaCard[];
     try {
@@ -27,18 +27,18 @@ export class ServicoResumo {
       return { pacote, aviso: `${e instanceof ErroIA ? e.message : "A IA falhou."} O card não mudou.` };
     }
     // A assinatura é das NCs enviadas à IA: se uma importação mudar o pacote no meio, o resumo já nasce inválido.
-    return { pacote: await this.salvar(codigo, linhas, assinatura(pacote.ncs)) };
+    return { pacote: await this.salvar(codigo, linhas, assinatura(pacote.ncs), autor) };
   }
 
   /** Grava o resumo já validado, com a assinatura das NCs que ele cobre. */
-  salvar(codigo: string, linhas: LinhaCard[], assinaturaNcs: string): Promise<PacoteVisao> {
+  salvar(codigo: string, linhas: LinhaCard[], assinaturaNcs: string, autor = AUTOR_DONO): Promise<PacoteVisao> {
     return Transacao.em(this.banco, async (t) => {
       await t.db.consulta(
         "UPDATE pacotes SET resumo_ia = $2::text::jsonb, resumo_assinatura = $3, resumo_em = now() WHERE codigo = $1",
         [codigo, JSON.stringify(linhas), assinaturaNcs],
       );
       const pacote = await t.pacotes.buscar(codigo);
-      await t.registrar(codigo, "resumo_ia_gerado", AUTOR_DONO, null, { linhas: linhas.length });
+      await t.registrar(codigo, "resumo_ia_gerado", autor, null, { linhas: linhas.length });
       return pacote;
     });
   }

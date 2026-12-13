@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Papel } from "@/compartilhado/dominio/tipos";
 import { erroResposta, lerCorpo } from "./http";
 import { servicos, type Servicos } from "./servicos";
-import { exigirPapel } from "./sessao";
+import { exigirPapel, lerSessao, NOME_COOKIE, type Quem } from "./sessao";
 import { codigoDaRota, idNcDaRota } from "./validar";
 
 type Contexto = { params: Promise<any> };
@@ -12,6 +12,8 @@ type Contexto = { params: Promise<any> };
 export interface Pedido {
   req: NextRequest;
   papel: Papel;
+  /** Quem está logado: a autoria de toda mudança vem daqui, nunca do corpo (specs/011 R11). */
+  quem: Quem;
   servicos: Servicos;
   codigo(): Promise<string>;
   idNc(): Promise<string>;
@@ -27,12 +29,14 @@ export interface Pedido {
 export function rota(papelMinimo: Papel, fazer: (p: Pedido) => Promise<unknown>) {
   return async (req: NextRequest, ctx: Contexto = { params: Promise.resolve({}) }): Promise<Response> => {
     try {
-      const papel = exigirPapel(req, papelMinimo);
       let s: Servicos | undefined;
+      const sessao = lerSessao(req.cookies.get(NOME_COOKIE)?.value);
+      // Sem cookie válido nem abre o banco; com ele, confere a pessoa a cada pedido (R9).
+      const quem = exigirPapel(sessao && (await (s ??= servicos()).pessoas.daSessao(sessao)), papelMinimo);
       const r = await fazer({
         req,
-        papel,
-        // Só na primeira vez que a rota usa: a sessão não precisa de banco.
+        papel: quem.papel,
+        quem,
         get servicos() {
           return (s ??= servicos());
         },

@@ -7,7 +7,7 @@ import { AUTOR_DONO, Transacao } from "../pacotes/Transacao";
 export class ServicoExclusao {
   constructor(private readonly banco: Banco) {}
 
-  excluir(codigo: string): Promise<void> {
+  excluir(codigo: string, autor = AUTOR_DONO): Promise<void> {
     return Transacao.em(this.banco, async (t) => {
       const [apagado] = await t.db.consulta(
         `DELETE FROM pacotes p WHERE codigo = $1
@@ -17,7 +17,7 @@ export class ServicoExclusao {
         [codigo],
       );
       if (!apagado) throw new ErroHttp(404, "Pacote não encontrado.");
-      await t.registrar(codigo, "pacote_excluido", AUTOR_DONO, null, apagado);
+      await t.registrar(codigo, "pacote_excluido", autor, null, apagado);
     });
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ErroHttp } from "./http";
-import { autor, listaIds, str, textoResolucao } from "./validar";
+import { listaIds, str, textoResolucao } from "./validar";
 
 const erro400 = (f: () => unknown) => {
   try {
@@ -18,19 +18,6 @@ describe("str", () => {
     expect(str("abcdef", 3)).toBe("abc");
     expect(str(42)).toBe("");
     expect(str(null)).toBe("");
-  });
-});
-
-describe("autor (data-model.md marcacoes.autor)", () => {
-  it("aceita de 1 a 60 caracteres", () => {
-    expect(autor(" Maria ")).toBe("Maria");
-    expect(autor("x".repeat(60))).toHaveLength(60);
-  });
-  it("recusa vazio e mais de 60 com 400", () => {
-    expect(erro400(() => autor(""))).toBe(true);
-    expect(erro400(() => autor("   "))).toBe(true);
-    expect(erro400(() => autor(undefined))).toBe(true);
-    expect(erro400(() => autor("x".repeat(61)))).toBe(true);
   });
 });
 

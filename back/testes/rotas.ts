@@ -8,8 +8,6 @@ import type { Banco } from "@/back/servidor/banco";
 import { bancoDeTeste } from "./banco";
 
 export async function prepararRotas() {
-  vi.stubEnv("SENHA_EQUIPE", "senha-equipe");
-  vi.stubEnv("SENHA_DONO", "senha-dono");
   vi.stubEnv("SEGREDO_SESSAO", "s".repeat(40));
   const banco = await bancoDeTeste();
   const mod = await import("@/back/servidor/banco");
@@ -17,9 +15,16 @@ export async function prepararRotas() {
   return banco;
 }
 
-export async function cookie(papel: "equipe" | "dono") {
+/** Cookie de uma pessoa fictícia, criada no banco de teste na hora (specs/011). Equipe é "Ana"; dono é "Dono". */
+export async function cookie(papel: "equipe" | "dono", nome = papel === "dono" ? "Dono" : "Ana") {
   const { criarCookie } = await import("@/back/servidor/sessao");
-  return `sessao=${criarCookie(papel)}`;
+  const { banco } = await import("@/back/servidor/banco");
+  const [p] = await banco().consulta<{ id: number; versao: number }>(
+    `INSERT INTO pessoas (nome, email, papel, senha_hash) VALUES ($1, $2, $3, 'sem-senha')
+     ON CONFLICT (email) DO UPDATE SET nome = EXCLUDED.nome RETURNING id::int AS id, versao_sessao AS versao`,
+    [nome, `${nome}.${papel}@exemplo.test`.toLowerCase().replace(/\s+/g, "-"), papel],
+  );
+  return `sessao=${criarCookie(p)}`;
 }
 
 export function requisicao(url: string, init: { method?: string; corpo?: unknown; texto?: string; cookie?: string } = {}) {

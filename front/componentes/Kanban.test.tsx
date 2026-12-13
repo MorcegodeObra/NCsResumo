@@ -104,16 +104,6 @@ describe("<Kanban/>", () => {
     expect(f.mock.calls[1]).toMatchObject(["/api/pacotes/100001/marcacoes", { method: "POST" }]);
   });
 
-  it("sem nome: pede antes de gravar; o erro aparece no card", async () => {
-    const f = vi.fn().mockResolvedValue(resposta(200, { pacotes }));
-    vi.stubGlobal("fetch", f);
-    vi.stubGlobal("prompt", () => null);
-    abrir();
-    fireEvent.click(await screen.findByRole("button", { name: "Mover para Corrigido" }));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/nome/);
-    expect(f).toHaveBeenCalledTimes(1);
-  });
-
   it("R21 e 009 R14: os atalhos para os sistemas ficam no menu Ações; a equipe não vê Agenda nem Ronda", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => resposta(200, { pacotes })));
     const atalhos = async () => {

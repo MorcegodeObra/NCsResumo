@@ -1,8 +1,8 @@
 import { rota } from "@/back/servidor/rota";
-import { autor, categoria } from "@/back/servidor/validar";
+import { categoria } from "@/back/servidor/validar";
 
-export const PUT = rota("equipe", async ({ servicos, codigo, corpo }) => {
+export const PUT = rota("equipe", async ({ servicos, codigo, corpo, quem }) => {
   const c = await codigo();
   const b = await corpo();
-  return { pacote: await servicos.edicao.definirCategoria(c, autor(b?.autor), categoria(b?.categoria)) };
+  return { pacote: await servicos.edicao.definirCategoria(c, quem.nome, categoria(b?.categoria)) };
 });

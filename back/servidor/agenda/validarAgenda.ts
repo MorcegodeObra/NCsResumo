@@ -83,9 +83,9 @@ export function pedidoMudar(c: any): PedidoMudar {
         if (typeof v !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw invalido("Hora em que terminou inválida.");
         return v;
       });
-      // FVS da célula ligada (specs/010 R10): 1 OK, 2 não conforme, com quem marcou
-      if (c.fvs !== undefined && ((c.fvs !== 1 && c.fvs !== 2) || typeof c.autor !== "string" || !c.autor.trim())) throw invalido("FVS inválida.");
-      const fvs = c.fvs === undefined ? {} : { fvs: c.fvs as 1 | 2, autor: c.autor.trim().slice(0, 60) };
+      // FVS da célula ligada (specs/010 R10): 1 OK, 2 não conforme; quem marcou vem da sessão (specs/011 R11)
+      if (c.fvs !== undefined && c.fvs !== 1 && c.fvs !== 2) throw invalido("FVS inválida.");
+      const fvs = c.fvs === undefined ? {} : { fvs: c.fvs as 1 | 2 };
       return { acao: "concluir", tempoReal: minutos(c.tempoReal, 0), ...(terminou ? { terminou } : {}), resultado, ...fvs };
     }
     default:

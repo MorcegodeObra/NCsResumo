@@ -27,7 +27,6 @@ describe("/api/pacotes/:codigo/marcacoes", () => {
   it.each([["POST", POST], ["DELETE", DELETE]] as const)("%s: 401, 400 e 404", async (_, rota) => {
     const ok = { autor: "Ana", ncs: ["9102"] };
     expect((await chamar(rota, ok, { logado: false })).status).toBe(401);
-    expect((await chamar(rota, { ncs: ["9102"] })).status).toBe(400);
     expect((await chamar(rota, { autor: "Ana", ncs: [] })).status).toBe(400);
     expect((await chamar(rota, undefined, { texto: "{" })).status).toBe(400);
     expect((await chamar(rota, ok, { codigo: "777" })).status).toBe(404);

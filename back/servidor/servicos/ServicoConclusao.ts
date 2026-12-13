@@ -9,7 +9,7 @@ export class ServicoConclusao {
   constructor(private readonly banco: Banco) {}
 
   /** Só de um pacote em Corrigido; tira a urgência e a categoria. */
-  concluir(codigo: string): Promise<PacoteVisao> {
+  concluir(codigo: string, autor = AUTOR_DONO): Promise<PacoteVisao> {
     return Transacao.em(this.banco, async (t) => {
       await t.travar(codigo);
       const p = await t.pacotes.buscar(codigo);
@@ -18,15 +18,15 @@ export class ServicoConclusao {
         codigo,
         JSON.stringify(p.ncs.map((n) => n.id)),
       ]);
-      await t.registrar(codigo, "pacote_concluido", AUTOR_DONO);
+      await t.registrar(codigo, "pacote_concluido", autor);
       return t.pacotes.buscar(codigo);
     });
   }
 
   /** Desfaz a conclusão do dono; sem ela, não muda nada. */
-  reabrir(codigo: string): Promise<PacoteVisao> {
+  reabrir(codigo: string, autor = AUTOR_DONO): Promise<PacoteVisao> {
     return Transacao.em(this.banco, async (t) => {
-      await t.apagarConclusao(codigo, AUTOR_DONO);
+      await t.apagarConclusao(codigo, autor);
       return t.pacotes.buscar(codigo);
     });
   }

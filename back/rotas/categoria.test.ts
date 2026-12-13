@@ -23,10 +23,9 @@ const definir = async (corpo: unknown, papel: Papel | null = "equipe", codigo = 
 const categoria = async (r: Response) => (await r.json()).pacote.categoria;
 
 describe("/api/pacotes/:codigo/categoria", () => {
-  it("401 sem sessão, 404, e 400 sem nome ou com categoria inválida", async () => {
+  it("401 sem sessão, 404, e 400 com categoria inválida", async () => {
     expect((await definir({ autor: "Ana", categoria: "projeto" }, null)).status).toBe(401);
     expect((await definir({ autor: "Ana", categoria: "projeto" }, "equipe", "777")).status).toBe(404);
-    expect((await definir({ categoria: "projeto" })).status).toBe(400);
     expect((await definir({ autor: "Ana", categoria: "outra" })).status).toBe(400);
     expect((await definir({ autor: "Ana" })).status).toBe(400);
   });
@@ -39,7 +38,7 @@ describe("/api/pacotes/:codigo/categoria", () => {
     const evs = (await historico(banco, "100002")).filter((e) => e.tipo === "categoria_mudou");
     expect(evs.map((e) => [e.autor, e.detalhe])).toEqual([
       ["Ana", { antes: "projeto", depois: null }],
-      ["João", { antes: "recorrente", depois: "projeto" }],
+      ["Dono", { antes: "recorrente", depois: "projeto" }],
       ["Ana", { antes: null, depois: "recorrente" }],
     ]);
   });

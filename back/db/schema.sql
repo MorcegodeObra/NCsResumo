@@ -130,3 +130,23 @@ CREATE TABLE IF NOT EXISTS agenda_ligacoes (
   em           timestamptz NOT NULL DEFAULT now(),
   encerrada_em timestamptz        -- concluída ou cancelada
 );
+
+-- (h) quem entra no site: e-mail e senha própria, cadastrada pelo dono (specs/011)
+CREATE TABLE IF NOT EXISTS pessoas (
+  id            bigserial PRIMARY KEY,
+  nome          text NOT NULL,
+  email         text NOT NULL,                 -- em minúsculas
+  papel         text NOT NULL CHECK (papel IN ('equipe', 'dono')),
+  ativa         boolean NOT NULL DEFAULT true,
+  senha_hash    text NOT NULL,                 -- scrypt$N$sal$hash (back/dominio/senha.ts)
+  versao_sessao integer NOT NULL DEFAULT 1,    -- sobe ao desativar, mudar o papel ou trocar a senha
+  criada_em     timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS pessoas_email ON pessoas (email);
+
+-- (h) senhas erradas recentes, só para o bloqueio por excesso
+CREATE TABLE IF NOT EXISTS login_tentativas (
+  email text NOT NULL,
+  em    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS login_tentativas_email ON login_tentativas (email, em);

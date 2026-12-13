@@ -5,16 +5,6 @@ import { ErroHttp } from "./http";
 export const str = (v: unknown, max = 300): string =>
   typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
-function obrigatorio(v: unknown, max: number, nome: string): string {
-  const s = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
-  if (!s) throw new ErroHttp(400, `Informe ${nome}.`);
-  if (s.length > max) throw new ErroHttp(400, `${nome[0].toUpperCase()}${nome.slice(1)} pode ter no máximo ${max} caracteres.`);
-  return s;
-}
-
-/** data-model.md marcacoes.autor: 1 a 60 caracteres. */
-export const autor = (v: unknown) => obrigatorio(v, 60, "o seu nome");
-
 /** pacotes.resolucao (specs/002): 0 a 1000 caracteres, com as quebras de linha; vazio apaga. */
 export function textoResolucao(v: unknown): string {
   if (typeof v !== "string") throw new ErroHttp(400, "Resolução inválida.");

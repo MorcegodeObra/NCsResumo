@@ -32,7 +32,6 @@ describe("/api/ronda", () => {
   });
 
   it.each([
-    ["sem autor", { autor: "" }],
     ["bloco fora", { bloco: 25 }],
     ["bloco texto", { bloco: "1" }],
     ["campo desconhecido", { campo: "foto" }],

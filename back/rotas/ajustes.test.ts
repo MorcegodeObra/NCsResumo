@@ -22,7 +22,6 @@ describe("PUT /api/pacotes/:codigo/ajustes", () => {
     expect((await put({ autor: "Ana", pacote: { equipes: "X" } }, "equipe", "777")).status).toBe(404);
   });
   it.each([
-    ["sem autor", { pacote: { equipes: "X" } }],
     ["nada mudou", { autor: "Ana" }],
     ["campo desconhecido", { autor: "Ana", pacote: { codigo: "1" } }],
     ["campo que não é texto", { autor: "Ana", pacote: { equipes: 1 } }],

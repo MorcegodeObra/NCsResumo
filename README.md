@@ -60,7 +60,7 @@ Ele mostra o nome, o papel e o botão **Sair**, que apaga a sessão e o nome gua
 ## Importar a planilha
 
 1. Exporte do sistema de inspeção a planilha **"Base de Dados de Inspeções"** (`.xlsx`).
-2. No site, entre com a senha, abra **Importar** e escolha o arquivo em **Planilha de inspeções (.xlsx)**.
+2. No site, entre com o seu e-mail e a sua senha, abra **Importar** e escolha o arquivo em **Planilha de inspeções (.xlsx)**.
 3. Aparece um card por pacote. A NC bem descrita (a descrição diz mais que o item) tem linha própria,
    com a descrição dela; as demais ficam agrupadas por item de inspeção, os locais e a
    contagem (ex.: "Esquadro entre alvenarias (AP 1-2-3, HALL A-B) ×19"). Toque numa linha para ver
@@ -143,15 +143,25 @@ Os botões da página **Cards** usam só os pacotes de Aberto e Corrigido que es
 
 ## Acesso
 
-Há dois níveis, verificados no servidor:
+Cada pessoa entra com o **seu e-mail e a sua senha** (specs/011). Há dois papéis, verificados no servidor:
 
-- **Equipe**: senha compartilhada (`SENHA_EQUIPE`). Antes da primeira mudança, a pessoa informa o
-  nome, que vai para o histórico (não é conferido).
-- **Dono**: senha própria (`SENHA_DONO`), que libera também a IA, a conclusão, o arquivo e a exclusão definitiva.
+- **Equipe**: kanban, cards, marcações e importação.
+- **Dono**: tudo da equipe, mais IA, conclusão, arquivo, exclusão definitiva, agenda, Ronda e a tela
+  **Pessoas**, onde cadastra, muda o papel, desativa e redefine a senha de cada pessoa.
 
-A sessão fica num cookie assinado com `SEGREDO_SESSAO` e dura 12 horas. Se alguma dessas três
-variáveis faltar, se o segredo tiver menos de 32 caracteres ou se as duas senhas forem iguais,
-**ninguém entra** (o site responde "Acesso não configurado no servidor.").
+O nome que vai para o histórico é o do cadastro de quem está logado. Depois de 5 senhas erradas em
+15 minutos, o e-mail fica bloqueado por 15 minutos. Desativar alguém ou redefinir a senha dela
+derruba a sessão na hora.
+
+A sessão fica num cookie assinado com `SEGREDO_SESSAO` e dura 12 horas. Sem o segredo (ou com
+menos de 32 caracteres), **ninguém entra** ("Acesso não configurado no servidor.").
+
+**Primeiro acesso**: depois de migrar o banco, crie o dono num terminal:
+
+```bash
+node --env-file=.env back/scripts/criar-dono.mjs                 # pede nome, e-mail e senha
+node --env-file=.env back/scripts/criar-dono.mjs --trocar-senha  # se o dono esquecer a senha
+```
 
 ## Rodar no seu computador
 
@@ -168,8 +178,6 @@ npm test                     # testes (Vitest)
 | Variável | Para quê |
 |---|---|
 | `DATABASE_URL` | Banco Postgres (Neon), URL com pooling |
-| `SENHA_EQUIPE` | Senha da equipe |
-| `SENHA_DONO` | Senha do dono (diferente da da equipe) |
 | `SEGREDO_SESSAO` | Assina o cookie de sessão; 32+ caracteres aleatórios (`openssl rand -base64 48`) |
 | `LLM_API_KEY` | Chave da IA do dono (opcional) |
 | `LLM_BASE_URL` | API compatível com a da OpenAI (opcional; padrão: Groq) |

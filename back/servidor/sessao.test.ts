@@ -1,14 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
 import { ErroHttp } from "./http";
-import { criarCookie, exigirPapel, lerSessao, papelDaSenha, DURACAO_SESSAO_S } from "./sessao";
+import { criarCookie, DURACAO_SESSAO_S, exigirPapel, lerSessao } from "./sessao";
 
 const SEGREDO = "s".repeat(40);
-beforeEach(() => {
-  vi.stubEnv("SENHA_EQUIPE", "senha-equipe");
-  vi.stubEnv("SENHA_DONO", "senha-dono");
-  vi.stubEnv("SEGREDO_SESSAO", SEGREDO);
-});
+beforeEach(() => vi.stubEnv("SEGREDO_SESSAO", SEGREDO));
 afterEach(() => vi.unstubAllEnvs());
 
 const statusDe = (f: () => unknown) => {
@@ -20,77 +15,42 @@ const statusDe = (f: () => unknown) => {
   }
   return 200;
 };
-const req = (cookie?: string) =>
-  new NextRequest("http://localhost/api/x", { headers: cookie ? { cookie: `sessao=${cookie}` } : {} });
 
-describe("papelDaSenha", () => {
-  it("equipe e dono pela senha certa", () => {
-    expect(papelDaSenha("senha-equipe")).toBe("equipe");
-    expect(papelDaSenha("senha-dono")).toBe("dono");
-  });
-  it("senha errada, vazia ou que não é texto → null", () => {
-    expect(papelDaSenha("errada")).toBeNull();
-    expect(papelDaSenha("")).toBeNull();
-    expect(papelDaSenha(undefined)).toBeNull();
-    expect(papelDaSenha(123)).toBeNull();
-  });
-
-  describe("falha fechada", () => {
-    it.each([
-      ["SENHA_EQUIPE", ""],
-      ["SENHA_DONO", ""],
-      ["SEGREDO_SESSAO", ""],
-      ["SEGREDO_SESSAO", "curto"],
-    ])("%s = %j recusa todo login com 500", (nome, valor) => {
-      vi.stubEnv(nome, valor);
-      expect(statusDe(() => papelDaSenha("senha-equipe"))).toBe(500);
-      expect(statusDe(() => papelDaSenha(""))).toBe(500);
-    });
-    it("senhas iguais recusam todo login", () => {
-      vi.stubEnv("SENHA_DONO", "senha-equipe");
-      expect(statusDe(() => papelDaSenha("senha-equipe"))).toBe(500);
-    });
-    it("a mensagem é a do contrato", () => {
-      vi.stubEnv("SENHA_DONO", "");
-      expect(() => papelDaSenha("x")).toThrow("Acesso não configurado no servidor.");
-    });
-  });
-});
-
-describe("cookie assinado", () => {
-  it("dura 12 h", () => {
+describe("cookie assinado com a pessoa (specs/011)", () => {
+  it("leva id e versão e dura 12 h", () => {
     expect(DURACAO_SESSAO_S).toBe(12 * 3600);
     const agora = Date.now();
-    const c = criarCookie("equipe", agora);
-    expect(lerSessao(c, agora + 11 * 3600_000)).toBe("equipe");
+    const c = criarCookie({ id: 7, versao: 3 }, agora);
+    expect(lerSessao(c, agora + 11 * 3600_000)).toEqual({ id: 7, versao: 3 });
     expect(lerSessao(c, agora + 12 * 3600_000 + 1000)).toBeNull();
   });
-  it("assinatura adulterada ou papel trocado é recusado", () => {
-    const c = criarCookie("equipe");
+  it("assinatura adulterada, id trocado ou lixo são recusados", () => {
+    const c = criarCookie({ id: 7, versao: 1 });
     expect(lerSessao(c.replace(/.$/, (x) => (x === "a" ? "b" : "a")))).toBeNull();
-    expect(lerSessao(c.replace("equipe", "dono"))).toBeNull();
+    expect(lerSessao(c.replace(/^7\./, "8."))).toBeNull();
     expect(lerSessao("lixo")).toBeNull();
     expect(lerSessao(undefined)).toBeNull();
   });
-  it("cookie assinado com outro segredo é recusado", () => {
-    const c = criarCookie("dono");
+  it("cookie antigo (papel.exp.assinatura) é recusado", () => {
+    expect(lerSessao("dono.9999999999.abc")).toBeNull();
+  });
+  it("outro segredo ou segredo curto: recusa", () => {
+    const c = criarCookie({ id: 1, versao: 1 });
     vi.stubEnv("SEGREDO_SESSAO", "t".repeat(40));
     expect(lerSessao(c)).toBeNull();
+    vi.stubEnv("SEGREDO_SESSAO", "curto");
+    expect(lerSessao(c)).toBeNull();
+    expect(() => criarCookie({ id: 1, versao: 1 })).toThrow("Acesso não configurado no servidor.");
   });
 });
 
 describe("exigirPapel", () => {
-  it("sem cookie → 401", () => {
-    expect(statusDe(() => exigirPapel(req(), "equipe"))).toBe(401);
-  });
-  it("equipe passa em equipe e é barrada em dono com 403", () => {
-    const c = criarCookie("equipe");
-    expect(exigirPapel(req(c), "equipe")).toBe("equipe");
-    expect(statusDe(() => exigirPapel(req(c), "dono"))).toBe(403);
-  });
-  it("dono passa nos dois", () => {
-    const c = criarCookie("dono");
-    expect(exigirPapel(req(c), "equipe")).toBe("dono");
-    expect(exigirPapel(req(c), "dono")).toBe("dono");
+  const ana = { id: 2, nome: "Ana", papel: "equipe" as const };
+  const dono = { id: 1, nome: "Dono", papel: "dono" as const };
+  it("sem pessoa → 401; equipe em rota do dono → 403; dono passa em tudo", () => {
+    expect(statusDe(() => exigirPapel(null, "equipe"))).toBe(401);
+    expect(exigirPapel(ana, "equipe")).toBe(ana);
+    expect(statusDe(() => exigirPapel(ana, "dono"))).toBe(403);
+    expect(exigirPapel(dono, "dono")).toBe(dono);
   });
 });

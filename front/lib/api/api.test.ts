@@ -15,13 +15,13 @@ afterEach(() => {
 });
 
 describe("cliente da API", () => {
-  it("entrar: POST /api/sessao com a senha em JSON", async () => {
-    const f = mockFetch(resposta(200, { papel: "equipe" }));
-    expect(await sessaoApi.entrar("abc")).toBe("equipe");
+  it("entrar: POST /api/sessao com e-mail e senha em JSON", async () => {
+    const f = mockFetch(resposta(200, { nome: "Ana", papel: "equipe" }));
+    expect(await sessaoApi.entrar("ana@exemplo.test", "abc")).toEqual({ nome: "Ana", papel: "equipe" });
     const [url, init] = f.mock.calls[0];
     expect(url).toBe("/api/sessao");
     expect(init.method).toBe("POST");
-    expect(JSON.parse(init.body)).toEqual({ senha: "abc" });
+    expect(JSON.parse(init.body)).toEqual({ email: "ana@exemplo.test", senha: "abc" });
     expect(init.headers["content-type"]).toBe("application/json");
   });
 
@@ -32,15 +32,27 @@ describe("cliente da API", () => {
     expect(f.mock.calls[0][1].method).toBe("DELETE");
   });
 
-  it("papel: GET /api/sessao; 401 vira null", async () => {
-    mockFetch(resposta(200, { papel: "dono" }), resposta(401, { erro: "Entre com a senha para continuar." }));
-    expect(await sessaoApi.papel()).toBe("dono");
-    expect(await sessaoApi.papel()).toBeNull();
+  it("atual: GET /api/sessao; 401 vira null", async () => {
+    mockFetch(resposta(200, { nome: "Dono", papel: "dono" }), resposta(401, { erro: "Entre para continuar." }));
+    expect(await sessaoApi.atual()).toEqual({ nome: "Dono", papel: "dono" });
+    expect(await sessaoApi.atual()).toBeNull();
+  });
+
+  it("trocarSenha e pessoas: as rotas do contrato (specs/011)", async () => {
+    const f = mockFetch(resposta(200, { ok: true }), resposta(200, { pessoas: [] }), resposta(200, { pessoa: { id: 2 } }), resposta(200, { pessoa: { id: 2 } }));
+    await sessaoApi.trocarSenha("velha-123", "nova-1234");
+    expect(await sessaoApi.pessoas()).toEqual([]);
+    await sessaoApi.cadastrar({ nome: "Bia", email: "bia@exemplo.test", papel: "equipe", senha: "senha-da-bia" });
+    await sessaoApi.mudar(2, { ativa: false });
+    expect(f.mock.calls.map(([u, i]) => `${i?.method ?? "GET"} ${u}`)).toEqual([
+      "PUT /api/sessao/senha", "GET /api/pessoas", "POST /api/pessoas", "PATCH /api/pessoas/2",
+    ]);
+    expect(JSON.parse(f.mock.calls[3][1].body)).toEqual({ ativa: false });
   });
 
   it("{ erro } vira ErroApi com status e a mensagem do servidor", async () => {
     mockFetch(resposta(401, { erro: "Senha incorreta." }));
-    const e = (await sessaoApi.entrar("x").catch((x) => x)) as ErroApi;
+    const e = (await sessaoApi.entrar("a@b.c", "x").catch((x) => x)) as ErroApi;
     expect(e).toBeInstanceOf(ErroApi);
     expect(e).toBeInstanceOf(Error);
     expect(e.status).toBe(401);
@@ -59,7 +71,7 @@ describe("cliente da API", () => {
     const aviso = vi.fn();
     http.quandoSessaoExpirar(aviso);
     mockFetch(resposta(401, { erro: "Senha incorreta." }), resposta(401, { erro: "x" }));
-    await sessaoApi.entrar("x").catch(() => {});
+    await sessaoApi.entrar("a@b.c", "x").catch(() => {});
     expect(aviso).not.toHaveBeenCalled();
     await sessaoApi.sair().catch(() => {});
     expect(aviso).toHaveBeenCalledTimes(1);
