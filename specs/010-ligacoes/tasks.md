@@ -35,5 +35,5 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/mapa-servicos.md](co
 ## Fechamento
 
 - [X] T014 README (o que vai para o servidor) e portões, um de cada vez
-- [ ] T015 [Gabriel] Migrar o Neon antes do deploy, publicar e importar a planilha do dia
-- [ ] T016 [Gabriel] Conferir L1 a L8 e anotar os pacotes que ficaram sem ligação
+- [X] T015 [Gabriel] Migrar o Neon antes do deploy, publicar e importar a planilha do dia
+- [X] T016 [Gabriel] Conferir L1 a L8 e anotar os pacotes que ficaram sem ligação
