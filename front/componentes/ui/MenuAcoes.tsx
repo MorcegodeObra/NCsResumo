@@ -10,8 +10,11 @@ export interface Acao {
   href?: string;
 }
 
-/** Botão "Ações ⋯" com a lista das ações da página; escolher, Esc ou tocar fora fecham (specs/009 R14). */
-export default function MenuAcoes({ acoes }: { acoes: (Acao | false | null | undefined)[] }) {
+/**
+ * Botão "Ações ⋯" com a lista das ações da página; escolher, Esc ou tocar fora fecham (specs/009 R14).
+ * Com `gatilho`, o botão mostra outro conteúdo (o menu do usuário, specs/011 R15).
+ */
+export default function MenuAcoes({ acoes, gatilho, classe, rotulo }: { acoes: (Acao | false | null | undefined)[]; gatilho?: React.ReactNode; classe?: string; rotulo?: string }) {
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -28,8 +31,8 @@ export default function MenuAcoes({ acoes }: { acoes: (Acao | false | null | und
   }, [aberto]);
   const lista = acoes.filter((a): a is Acao => !!a);
   return (
-    <div className="menu-acoes no-print" ref={ref}>
-      <Botao icone={Ellipsis} aria-expanded={aberto} aria-controls={id} onClick={() => setAberto(!aberto)}>Ações</Botao>
+    <div className={["menu-acoes no-print", classe].filter(Boolean).join(" ")} ref={ref}>
+      <Botao icone={gatilho ? undefined : Ellipsis} aria-label={rotulo} aria-expanded={aberto} aria-controls={id} onClick={() => setAberto(!aberto)}>{gatilho ?? "Ações"}</Botao>
       {aberto && (
         <ul id={id} className="lista-acoes">
           {lista.map(({ rotulo, icone, fazer, href }) => (

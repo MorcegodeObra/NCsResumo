@@ -27,12 +27,12 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 
 ## B. Visual novo
 
-- [ ] T018 Testes de contraste (`front/estilos/tema.test.ts`) e variáveis dos dois temas em `globals.css`, com o `@media print` claro (R13, R14)
-- [ ] T019 Testes e `front/estilos/tema.ts` + script anti-piscar em `app/layout.tsx` + `BotaoTema` (R12, V1)
-- [ ] T020 Testes e `Moldura` nova: menu lateral, barra do topo com título, busca da página e `MenuUsuario` (Trocar senha, Sair); no celular, a barra combinada com **Mais** (R15, R16, V3, V5)
-- [ ] T021 Componentes de `front/componentes/ui/` no estilo novo (botão, etiquetas, janela, filtros, estado)
-- [ ] T022 Páginas no estilo novo, uma por vez, sem perder função: Kanban, Cards (conferir a impressão, V2), ficha, Agenda, Ronda, Importar, Pessoas (R17, R18)
-- [ ] T023 Portões e commit da parte B
+- [X] T018 Testes de contraste (`front/estilos/tema.test.ts`) e variáveis dos dois temas em `globals.css`, com o `@media print` claro (R13, R14)
+- [X] T019 Testes e `front/estilos/tema.ts` + script anti-piscar em `app/layout.tsx` + `BotaoTema` (R12, V1)
+- [X] T020 Testes e `Moldura` nova: menu lateral, barra do topo com título e menu do usuário (a busca continua na barra de cada página) (Trocar senha, Sair); no celular, a barra combinada com **Mais** (R15, R16, V3, V5)
+- [X] T021 Componentes de `front/componentes/ui/` no estilo novo (botão, etiquetas, janela, filtros, estado)
+- [X] T022 Páginas no estilo novo, uma por vez, sem perder função: Kanban, Cards (conferir a impressão, V2), ficha, Agenda, Ronda, Importar, Pessoas (R17, R18)
+- [X] T023 Portões e commit da parte B
 - [ ] T024 [Gabriel] Conferir V1 a V5 no celular (no sol) e no computador, e imprimir /cards no tema escuro
 
 ## C. Página Início

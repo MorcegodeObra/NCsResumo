@@ -43,7 +43,6 @@ function ListaPessoas() {
   const estado = estadoDaCarga(pessoas ? "" : erro, !!pessoas, "Carregando as pessoas…");
   return (
     <>
-      <h1>Pessoas</h1>
       <form className="cadastro-pessoa" onSubmit={cadastrar} aria-label="Cadastrar pessoa">
         {(["nome", "email", "senha"] as const).map((c) => (
           <div className="campo" key={c}>
@@ -65,8 +64,8 @@ function ListaPessoas() {
       {erro && pessoas && <p role="alert" className="erro">{erro}</p>}
       {aviso && <p role="status">{aviso}</p>}
       {estado ?? (
-        <div className="tabela-rolagem">
-          <table className="tabela">
+        <div className="rolavel">
+          <table>
             <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th><span className="escondido">Ações</span></th></tr></thead>
             <tbody>
               {pessoas!.map((p) => (
