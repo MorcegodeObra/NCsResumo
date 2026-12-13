@@ -70,7 +70,7 @@ export default function PaginaImportar() {
                 <small>{gravada.ncsNovas} novas · {gravada.ncsMudaram} mudaram de situação</small>
               </li>
             </ul>
-            <Botao href="/" variante="destaque" icone={KanbanSquare}>
+            <Botao href="/kanban" variante="destaque" icone={KanbanSquare}>
               Ver o kanban
             </Botao>
           </div>

@@ -9,6 +9,7 @@ import { ServicoConclusao } from "./ServicoConclusao";
 import { ServicoEdicao } from "./ServicoEdicao";
 import { ServicoExclusao } from "./ServicoExclusao";
 import { ServicoImportacao } from "./ServicoImportacao";
+import { ServicoInicio } from "./ServicoInicio";
 import { ServicoLigacoes } from "./ServicoLigacoes";
 import { ServicoMarcacoes } from "./ServicoMarcacoes";
 import { ServicoPessoas } from "./ServicoPessoas";
@@ -17,6 +18,8 @@ import { ServicoRonda } from "./ServicoRonda";
 
 /** Raiz de composição: o único lugar que liga os serviços ao banco. Criar é barato; cada requisição monta os seus. */
 export function servicos(banco: Banco = bancoProducao(), agenda: RepositorioAgenda = new AgendaNotion()) {
+  // A agenda das rotas é a ligada à Ronda e às NCs (specs/010); ela usa o ServicoAgenda por dentro.
+  const ligacoes = new ServicoLigacoes(banco, new ServicoAgenda(banco, agenda), agenda, new ServicoRonda(banco), new LeituraPacotes(banco));
   return {
     leitura: new LeituraPacotes(banco),
     importacao: new ServicoImportacao(banco),
@@ -26,10 +29,10 @@ export function servicos(banco: Banco = bancoProducao(), agenda: RepositorioAgen
     edicao: new ServicoEdicao(banco),
     resumo: new ServicoResumo(banco),
     exclusao: new ServicoExclusao(banco),
-    // A agenda das rotas é a ligada à Ronda e às NCs (specs/010); ela usa o ServicoAgenda por dentro.
-    agenda: new ServicoLigacoes(banco, new ServicoAgenda(banco, agenda), agenda, new ServicoRonda(banco), new LeituraPacotes(banco)),
+    agenda: ligacoes,
     ronda: new ServicoRonda(banco),
     pessoas: new ServicoPessoas(banco),
+    inicio: new ServicoInicio(banco, new LeituraPacotes(banco), new ServicoRonda(banco), ligacoes),
   };
 }
 export type Servicos = ReturnType<typeof servicos>;

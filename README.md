@@ -141,6 +141,15 @@ Os botões da página **Cards** usam só os pacotes de Aberto e Corrigido que es
 - **Excluir** apaga de vez o pacote, as NCs, as marcações e a possível resolução dele. O histórico fica. Se
   o pacote ainda estiver na planilha, a próxima importação o traz de volta como novo.
 
+## Início e visual
+
+A página inicial (`/`) é o **Início**: cartões com NCs abertas, urgentes, concluídas na semana e (para o
+dono) as tarefas de hoje. No computador, também o gráfico de NCs por semana, a Ronda por pavimento
+(dono) e os cards abertos há mais tempo. O kanban fica em `/kanban`.
+
+O tema é **escuro** por padrão; o botão **Claro/Escuro** fica no menu (no celular, em **Mais**) e a
+escolha vale para aquele aparelho. A impressão sai sempre clara.
+
 ## Acesso
 
 Cada pessoa entra com o **seu e-mail e a sua senha** (specs/011). Há dois papéis, verificados no servidor:

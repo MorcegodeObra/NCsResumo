@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Agenda, NCs e acompanhamento da obra",
     start_url: "/agenda",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#1f3864",
+    background_color: "#171821",
+    theme_color: "#171821",
     lang: "pt-BR",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },

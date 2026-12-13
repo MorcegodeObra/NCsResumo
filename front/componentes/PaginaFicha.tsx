@@ -14,7 +14,7 @@ export default function PaginaFicha({ codigo }: { codigo: string }) {
   const router = useRouter();
   const p = pacotes?.find((x) => x.codigo === codigo);
   // shortcut: history.length não diz se a página anterior é deste site; se a ficha vier de um link de fora, Voltar sai do site.
-  const voltar = () => (history.length > 1 ? router.back() : router.push("/"));
+  const voltar = () => (history.length > 1 ? router.back() : router.push("/kanban"));
   return (
     <>
       <p className="no-print">

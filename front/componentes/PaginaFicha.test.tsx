@@ -31,7 +31,7 @@ describe("<PaginaFicha/> Voltar (R7)", () => {
     vi.spyOn(history, "length", "get").mockReturnValue(1);
     render(<SessaoTeste><PaginaFicha codigo="100001" /></SessaoTeste>);
     fireEvent.click(await screen.findByRole("button", { name: /Voltar/ }));
-    expect(router.push).toHaveBeenCalledWith("/");
+    expect(router.push).toHaveBeenCalledWith("/kanban");
   });
 });
 

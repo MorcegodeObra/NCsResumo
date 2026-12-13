@@ -31,7 +31,7 @@ describe("<PaginaImportar/>", () => {
       " 2 pacotes2 novos · 0 saíram · 0 voltaram",
       " 14 NCs14 novas · 0 mudaram de situação",
     ]);
-    expect(screen.getByRole("link", { name: /Ver o kanban/ }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: /Ver o kanban/ }).getAttribute("href")).toBe("/kanban");
     const corpo = JSON.parse(f.mock.calls[0][1].body);
     expect(f.mock.calls[0][0]).toBe("/api/importacoes");
     expect(corpo.autor).toBe("Maria");

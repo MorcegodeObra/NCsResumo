@@ -39,7 +39,7 @@ describe("<Moldura/> (specs/011)", () => {
     abrir();
     expect(await screen.findByText("conteúdo do dono")).toBeTruthy();
     expect([...nav().querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Kanban", "/"], ["Cards", "/cards"], ["Agenda", "/agenda"], ["Ronda", "/ronda"], ["Pessoas", "/pessoas"],
+      ["Início", "/"], ["Kanban", "/kanban"], ["Cards", "/cards"], ["Agenda", "/agenda"], ["Ronda", "/ronda"], ["Pessoas", "/pessoas"],
     ]);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Cards");
     expect(screen.getByRole("button", { name: "Ana, Dono: menu" })).toBeTruthy();
@@ -50,7 +50,7 @@ describe("<Moldura/> (specs/011)", () => {
     logado("dono");
     abrir();
     await screen.findByText("conteúdo do dono");
-    expect(itensDaBarra()).toEqual(["Kanban", "Agenda", "Ronda", "Mais"]);
+    expect(itensDaBarra()).toEqual(["Início", "Kanban", "Agenda", "Ronda", "Mais"]);
     const mais = screen.getByRole("button", { name: "Mais" });
     fireEvent.click(mais);
     expect(mais.getAttribute("aria-expanded")).toBe("true");
@@ -59,12 +59,12 @@ describe("<Moldura/> (specs/011)", () => {
     expect(within(linha).getByRole("group", { name: "Tema" })).toBeTruthy();
   });
 
-  it("equipe: só Kanban e Cards; na barra, Kanban, Cards e Mais", async () => {
+  it("equipe: Início, Kanban e Cards; na barra, os três e Mais", async () => {
     logado("equipe");
     abrir();
     await screen.findByText("conteúdo do equipe");
-    expect([...nav().querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Kanban", "Cards"]);
-    expect(itensDaBarra()).toEqual(["Kanban", "Cards", "Mais"]);
+    expect([...nav().querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Início", "Kanban", "Cards"]);
+    expect(itensDaBarra()).toEqual(["Início", "Kanban", "Cards", "Mais"]);
   });
 
   it("depois de entrar, mostra o conteúdo sem recarregar e guarda o nome", async () => {

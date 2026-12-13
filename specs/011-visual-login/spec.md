@@ -48,8 +48,8 @@ Ordem de entrega: **login** (A), **visual** (B) e **Início** (C). Cada parte po
   - **Tarefas de hoje** (só o dono): quantas há e quantas estão pendentes.
   - Cada cartão leva à página com a lista correspondente.
 - **R21** Só no computador, **NCs no tempo**: gráfico de linhas das últimas 12 semanas, com as NCs abertas e as concluídas por semana. O gráfico tem legenda, e passar o mouse ou focar uma semana mostra os números dela.
-- **R22** Só no computador e só para o dono, **Ronda por pavimento**: barras com a porcentagem de serviços liberados em cada pavimento. Clicar numa barra abre a Ronda filtrada naquele pavimento.
-- **R23** Só no computador, **Mais antigas**: as 5 NCs abertas há mais tempo, com o código, o local, os dias abertos (com uma barra proporcional) e o link para a ficha.
+- **R22** Só no computador e só para o dono, **Ronda por pavimento**: barras com a porcentagem de serviços concluídos (FVS e Fiscalização OK) em cada pavimento, com link para a Ronda.
+- **R23** Só no computador, **Mais antigas**: os 5 cards abertos há mais tempo (pela NC mais antiga de cada um), com o código, o local, os dias abertos (com uma barra proporcional) e o link para a ficha.
 - **R24** A equipe vê só o que é de NCs (R20 sem Tarefas de hoje, R21 e R23). O dono vê tudo.
 - **R25** Cada gráfico tem também um resumo em texto para o leitor de tela. Sem dados, mostra "Sem dados no período" em vez de um gráfico vazio.
 

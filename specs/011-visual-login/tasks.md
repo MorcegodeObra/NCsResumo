@@ -37,9 +37,9 @@ Entrada: [spec.md](spec.md), [plan.md](plan.md), [contracts/api.md](contracts/ap
 
 ## C. Página Início
 
-- [ ] T025 Testes e `back/dominio/inicio.ts` (`resumoInicio`): cartões, 12 semanas com zeros, semana de segunda a domingo em São Paulo, pavimentos, 5 mais antigas (R20 a R23, I3, I4)
-- [ ] T026 Testes e `ServicoInicio` + rota `GET /api/inicio`: equipe sem agenda e sem Ronda, Notion fora do ar sem derrubar a resposta (R24)
-- [ ] T027 Testes e `front/componentes/inicio/`: cartões com link, `GraficoSemanas` e `BarrasPavimento` em SVG com tabela para leitor de tela e "Sem dados no período", `MaisAntigas`; gráficos escondidos no celular (R21 a R25)
-- [ ] T028 Início em `/` e Kanban em `/kanban`; corrigir os links internos; menu com Início primeiro (R19)
-- [ ] T029 README, portões e commit da parte C
+- [X] T025 Testes e `back/dominio/inicio.ts` (`resumoInicio`): cartões, 12 semanas com zeros, semana de segunda a domingo em São Paulo, pavimentos, 5 mais antigas (R20 a R23, I3, I4)
+- [X] T026 Testes e `ServicoInicio` + rota `GET /api/inicio`: equipe sem agenda e sem Ronda, Notion fora do ar sem derrubar a resposta (R24)
+- [X] T027 Testes e `front/componentes/inicio/`: cartões com link, `GraficoSemanas` e `BarrasPavimento` em SVG com tabela para leitor de tela e "Sem dados no período", `MaisAntigas`; gráficos escondidos no celular (R21 a R25)
+- [X] T028 Início em `/` e Kanban em `/kanban`; corrigir os links internos; menu com Início primeiro (R19)
+- [X] T029 README, portões e commit da parte C
 - [ ] T030 [Gabriel] Conferir I1 a I4 como dono e como equipe

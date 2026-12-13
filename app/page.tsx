@@ -1,1 +1,1 @@
-export { default } from "@/front/componentes/Kanban";
+export { default } from "@/front/componentes/inicio/Inicio";

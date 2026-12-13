@@ -22,8 +22,8 @@ Todas as rotas que hoje leem `autor` do corpo passam a usar `quem.nome` e ignora
   cartoes: { abertas: number; urgentes: number; concluidasSemana: number;
              tarefasHoje?: { total: number; pendentes: number } };      // só o dono
   semanas: { inicio: string /* aaaa-mm-dd, segunda */; abertas: number; concluidas: number }[]; // 12, da mais antiga para a mais nova
-  pavimentos?: { pavimento: string; liberadas: number; total: number }[];  // só o dono
-  antigas: { codigo: string; local: string; dias: number }[];            // até 5
+  pavimentos?: { pavimento: string; concluidas: number; total: number }[]; // só o dono; células "Concluído" da Ronda
+  antigas: { codigo: string; local: string; dias: number }[];            // até 5 cards, pela NC mais antiga
 }
 ```
 - `abertas`: NCs visíveis em Aberto ou Corrigido. `urgentes`: as que estão em cards `urgente`. Arquivadas não contam.

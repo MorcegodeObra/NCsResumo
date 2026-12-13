@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { CalendarClock, ClipboardCheck, Ellipsis, KanbanSquare, KeyRound, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, Users, type LucideIcon } from "lucide-react";
+import { CalendarClock, ClipboardCheck, Ellipsis, House, KanbanSquare, KeyRound, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, Users, type LucideIcon } from "lucide-react";
 import Entrar from "./Entrar";
 import TrocarSenha from "./TrocarSenha";
 import BotaoTema from "./moldura/BotaoTema";
@@ -18,7 +18,8 @@ const NOME_PAPEL: Record<Papel, string> = { equipe: "Equipe", dono: "Dono" };
 type Pagina = { href: string; nome: string; icone: LucideIcon; soDono?: boolean; celular: Papel[] };
 // celular: em que barra de baixo a página aparece; as outras vão para o Mais (specs/011 R16, aprovado em 13/12/2026).
 export const PAGINAS: Pagina[] = [
-  { href: "/", nome: "Kanban", icone: KanbanSquare, celular: ["equipe", "dono"] },
+  { href: "/", nome: "Início", icone: House, celular: ["equipe", "dono"] },
+  { href: "/kanban", nome: "Kanban", icone: KanbanSquare, celular: ["equipe", "dono"] },
   { href: "/cards", nome: "Cards", icone: LayoutGrid, celular: ["equipe"] },
   { href: "/agenda", nome: "Agenda", icone: CalendarClock, soDono: true, celular: ["dono"] },
   { href: "/ronda", nome: "Ronda", icone: ClipboardCheck, soDono: true, celular: ["dono"] },
