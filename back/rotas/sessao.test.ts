@@ -9,7 +9,7 @@ import { PATCH } from "./pessoa";
 let banco: Awaited<ReturnType<typeof prepararRotas>>;
 beforeEach(async () => {
   banco = await prepararRotas();
-  await new ServicoPessoas(banco).cadastrar({ nome: "Ana", email: "ana@exemplo.test", papel: "equipe", senha: "senha-da-ana" });
+  await new ServicoPessoas(banco).cadastrar({ id: 1, nome: "Dono", papel: "dono" }, { nome: "Ana", email: "ana@exemplo.test", papel: "equipe", senha: "senha-da-ana" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();

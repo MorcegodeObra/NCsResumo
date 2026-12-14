@@ -6,18 +6,15 @@ import { diaEmSP, resumoInicio, segunda, type RespostaInicio } from "@/back/domi
 import type { Banco } from "../banco";
 import { ISO_UTC } from "../pacotes/sql";
 
-// NC que entrou concluída não conta; a que concluiu pela planilha conta 1; card que saiu ou que o dono concluiu
-// conta as NCs ainda reprovadas dele. shortcut: a NC concluída pelo dono e depois pela planilha conta duas vezes.
-const CONCLUIDAS = `
-  SELECT ${ISO_UTC("e.em")} AS em,
-    CASE WHEN e.tipo = 'nc_situacao_mudou' THEN 1
-         ELSE (SELECT count(*)::int FROM ncs n WHERE n.codigo_pacote = e.codigo_pacote AND n.situacao_item = 'REPROVADA') END AS n
-  FROM eventos e
-  WHERE e.em >= $1::date - interval '1 day'
-    AND ((e.tipo = 'nc_situacao_mudou' AND e.detalhe->>'depois' = 'concluida') OR e.tipo IN ('pacote_saiu', 'pacote_concluido'))`;
+// Início conta pacotes, como a tela Cards: uma tarefa que abre muitas NCs é um pacote só. Abre no dia da primeira NC.
 const ABERTAS = `
-  SELECT to_char(coalesce(aberta_em, criada_em::date), 'YYYY-MM-DD') AS dia FROM ncs
-  WHERE coalesce(aberta_em, criada_em::date) >= $1::date`;
+  SELECT to_char(min(coalesce(aberta_em, criada_em::date)), 'YYYY-MM-DD') AS dia FROM ncs
+  GROUP BY codigo_pacote HAVING min(coalesce(aberta_em, criada_em::date)) >= $1::date`;
+// Um pacote conta uma vez por semana, mesmo concluído pelo dono e depois pela planilha.
+const PACOTES_CONCLUIDOS = `
+  SELECT ${ISO_UTC("min(em)")} AS em FROM eventos
+  WHERE em >= $1::date - interval '1 day' AND tipo IN ('pacote_saiu', 'pacote_concluido')
+  GROUP BY codigo_pacote, date_trunc('week', em AT TIME ZONE 'America/Sao_Paulo')`;
 
 /** Junta NCs, eventos, Ronda e agenda para o Início (specs/011 R20 a R24). Ronda e agenda só para o dono. */
 export class ServicoInicio {
@@ -31,14 +28,15 @@ export class ServicoInicio {
   async resumo(dono: boolean, agora = Date.now()): Promise<RespostaInicio> {
     const hoje = diaEmSP(new Date(agora).toISOString());
     const desde = new Date(Date.parse(`${segunda(hoje)}T00:00:00Z`) - 11 * 7 * 864e5).toISOString().slice(0, 10);
-    const [pacotes, abertas, concluidas, celulas, tarefasHoje] = await Promise.all([
+    const [pacotes, abertas, pacotesConcluidos, celulas, tarefasHoje] = await Promise.all([
       this.leitura.listar(),
       this.banco.consulta<{ dia: string }>(ABERTAS, [desde]),
-      this.banco.consulta<{ em: string; n: number }>(CONCLUIDAS, [desde]),
+      this.banco.consulta<{ em: string }>(PACOTES_CONCLUIDOS, [desde]),
       dono ? this.ronda.listar() : undefined,
       dono ? this.tarefasDe(hoje) : undefined,
     ]);
-    return resumoInicio({ pacotes, abertas: abertas.map((a) => a.dia), concluidas, celulas, tarefasHoje }, hoje);
+    return resumoInicio({ pacotes, abertas: abertas.map((a) => a.dia),
+      pacotesConcluidos: pacotesConcluidos.map((p) => p.em), celulas, tarefasHoje }, hoje);
   }
 
   /** Notion fora do ar não derruba o Início: o cartão some e a tela avisa. */

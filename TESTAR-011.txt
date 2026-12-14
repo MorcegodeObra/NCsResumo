@@ -1,0 +1,82 @@
+O QUE TESTAR NA SPEC 011 (visual novo, login por e-mail, Início)
+Branch: 011-visual-login. Código pronto em 13/12/2026 (793 testes passando).
+Anote ao lado de cada item: OK ou o que deu errado. Amanhã corrigimos só o que falhar.
+
+================================================================
+1. ANTES DE TESTAR (T017), num terminal seu, nesta ordem
+================================================================
+[x] node --env-file=.env back/scripts/migrar.mjs
+      cria as tabelas de pessoas e de tentativas de login
+[ ] node --env-file=.env back/scripts/criar-dono.mjs
+      pede seu nome, e-mail e senha (mínimo 8 caracteres)
+      (se esquecer a senha: o mesmo comando com --trocar-senha)
+[ ] Fazer o deploy de preview da branch no Vercel
+[x] Entrar no preview com o seu e-mail e cadastrar a equipe em Pessoas
+[ ] Só depois de tudo OK: publicar e apagar SENHA_EQUIPE e SENHA_DONO no Vercel
+
+Atenção: sem os dois primeiros comandos ninguém consegue entrar.
+Quem estiver logado na hora da publicação vai ter de entrar de novo.
+
+================================================================
+2. LOGIN (E1 a E8)
+================================================================
+[ ] E1  Entrar com o e-mail do dono criado no terminal: cai no Início
+[ ] E2  Senha errada e e-mail que não existe: a mesma mensagem nos dois
+[ ] E3  6 senhas erradas seguidas: bloqueia, mesmo com a senha certa;
+        depois de 15 minutos volta a entrar
+[ ] E4  Cadastrar "Ana" como equipe; Ana entra e marca uma NC:
+        o histórico mostra "Ana", sem perguntar o nome
+[ ] E5  Desativar Ana enquanto ela está logada: no próximo clique
+        ela volta para o login
+[ ] E6  Ana tenta abrir /agenda ou /pessoas: é bloqueada
+[ ] E7  O dono tenta se desativar ou deixar de ser dono: recusado
+[ ] E8  Ver no histórico que as ações usam o nome de quem está logado
+[ ] Extra: Trocar senha (menu do usuário, no topo) e Sair funcionam
+[ ] Extra: em Pessoas, botão Senha redefine a senha de outra pessoa
+
+================================================================
+3. VISUAL (V1 a V5, T024)
+================================================================
+[ ] V1  Aparelho novo abre no tema escuro; trocar para Claro e
+        recarregar: continua claro
+[ ] V2  Imprimir /cards no tema escuro: folha branca, igual a antes
+[ ] V3  Celular em pé, em todas as páginas: barra embaixo, sem
+        rolagem para o lado e sem gráficos
+          Dono:   Início, Kanban, Agenda, Ronda, Mais
+                  (Mais = Cards, Pessoas, Tema, Trocar senha, Sair)
+          Equipe: Início, Kanban, Cards, Mais
+                  (Mais = Tema, Trocar senha, Sair)
+[ ] V4  Ler tudo no sol, nos dois temas (texto apagado demais? anote onde)
+[ ] V5  No computador, só com o teclado (Tab/Enter): menu, tema,
+        trocar senha e sair funcionam, com o foco visível
+[ ] Extra: passar por todas as páginas (Kanban, Cards, ficha, Agenda,
+        Ronda, Importar, Pessoas) nos dois temas e ver se algo ficou
+        ilegível, cortado ou com a cor errada
+[ ] Extra: o menu lateral recolhe e abre no computador
+
+================================================================
+4. INÍCIO (I1 a I4, T030)
+================================================================
+[ ] I1  Dono no computador: 4 cartões (NCs abertas, Urgentes,
+        Concluídas na semana, Tarefas de hoje), o gráfico de NCs no
+        tempo, a Ronda por pavimento e a tabela "Abertos há mais tempo"
+[ ] I2  Equipe no computador: 3 cartões, o gráfico e a tabela;
+        sem Tarefas de hoje e sem Ronda
+[ ] I3  Os números do gráfico batem com o que você espera
+        (passe o mouse numa semana para ver os números)
+[ ] I4  Semanas sem NC aparecem com zero e o gráfico não quebra
+[ ] Extra: clicar nos cartões leva para Cards, Kanban e Agenda
+[ ] Extra: clicar no código na tabela abre a ficha do card
+[ ] Extra: o Kanban agora fica em /kanban; links antigos para "/"
+        abrem o Início
+
+================================================================
+5. LIMITES CONHECIDOS (não são erro)
+================================================================
+- A busca continua na barra de cada página, não no topo.
+- Uma NC concluída por você no app e depois pela planilha conta duas
+  vezes no gráfico de concluídas.
+- A Ronda por pavimento mostra os serviços concluídos, não os liberados.
+- No gráfico, abertas são azuis e concluídas são âmbar (escolhidas por
+  serem fáceis de distinguir também para quem tem daltonismo).
+- O app instalado no celular continua abrindo na Agenda.

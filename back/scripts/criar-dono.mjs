@@ -3,6 +3,7 @@
 //   node --env-file=.env back/scripts/criar-dono.mjs --trocar-senha  → pede o e-mail de um dono e a senha nova
 import postgres from "postgres";
 import { createInterface } from "node:readline/promises";
+import { Writable } from "node:stream";
 import { gerarHash, senhaValida } from "../dominio/senha.ts";
 
 const url = process.env.DATABASE_URL;
@@ -11,15 +12,16 @@ if (!url) {
   process.exit(1);
 }
 const trocar = process.argv.includes("--trocar-senha");
-const rl = createInterface({ input: process.stdin, output: process.stdout });
 let mudo = false;
-// Sem eco enquanto a senha é digitada
-rl._writeToOutput = (s) => process.stdout.write(mudo ? (s.includes("\n") ? "\n" : "") : s);
+// Sem eco enquanto a senha é digitada: a saída do readline passa por aqui e é descartada quando mudo
+const saida = new Writable({ write: (c, _e, feito) => (mudo || process.stdout.write(c), feito()) });
+const rl = createInterface({ input: process.stdin, output: saida, terminal: true });
 const perguntar = async (texto, segredo = false) => {
-  process.stdout.write(texto);
+  const resposta = rl.question(texto); // o readline escreve a pergunta já aqui; só depois emudece
   mudo = segredo;
-  const r = await rl.question("");
+  const r = await resposta;
   mudo = false;
+  if (segredo) process.stdout.write("\n");
   return r.trim();
 };
 
@@ -39,6 +41,9 @@ try {
     console.log(`Senha de ${r[0].nome} redefinida.`);
   } else {
     if (!nome || nome.length > 60) throw new Error("Informe um nome de até 60 caracteres.");
+    // Dono é um só (pedido em 14/12/2026); coordenadores e colaboradores são cadastrados no site
+    const [dono] = await sql`SELECT email FROM pessoas WHERE papel = 'dono' LIMIT 1`;
+    if (dono) throw new Error(`Já existe um dono (${dono.email}). Para trocar a senha dele, use --trocar-senha.`);
     const r = await sql`INSERT INTO pessoas (nome, email, papel, senha_hash) VALUES (${nome}, ${email}, 'dono', ${hash})
                         ON CONFLICT (email) DO NOTHING RETURNING id`;
     if (!r.length) throw new Error("Já existe alguém com esse e-mail. Para trocar a senha, use --trocar-senha.");

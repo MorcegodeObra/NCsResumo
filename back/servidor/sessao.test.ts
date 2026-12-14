@@ -53,4 +53,12 @@ describe("exigirPapel", () => {
     expect(statusDe(() => exigirPapel(ana, "dono"))).toBe(403);
     expect(exigirPapel(dono, "dono")).toBe(dono);
   });
+  it("coordenador passa onde a equipe passa e nas rotas de coordenador; não nas do dono", () => {
+    const caio = { id: 3, nome: "Caio", papel: "coordenador" as const };
+    expect(exigirPapel(caio, "equipe")).toBe(caio);
+    expect(exigirPapel(caio, "coordenador")).toBe(caio);
+    expect(exigirPapel(dono, "coordenador")).toBe(dono);
+    expect(statusDe(() => exigirPapel(caio, "dono"))).toBe(403);
+    expect(statusDe(() => exigirPapel(ana, "coordenador"))).toBe(403);
+  });
 });

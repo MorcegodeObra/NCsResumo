@@ -61,6 +61,18 @@ describe("<Cards/>", () => {
     expect(screen.queryByRole("button", { name: "Resumir todos" })).toBeNull();
   });
 
+  it("Ações também copia a seleção como mensagem", async () => {
+    const escrever = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: escrever } });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pacotes })));
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Ações" }));
+    const [, doMenu] = screen.getAllByRole("button", { name: "Copiar seleção para enviar em mensagem ou WhatsApp" });
+    fireEvent.click(doMenu);
+    await screen.findByText(/cole no grupo/);
+    expect(escrever.mock.calls[0][0]).toContain("*NCs do dia");
+  });
+
   it("dono: Resumir todos usa a fila e troca os cards", async () => {
     const f = vi
       .fn()
@@ -99,7 +111,7 @@ describe("<Cards/> urgentes para o grupo", () => {
     expect(cards()).toEqual(["Pacote 100001"]);
     expect(within(painel).getByRole("button", { name: /Recorrentes/ }).getAttribute("aria-pressed")).toBe("false");
     fecharFiltros();
-    fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar seleção para enviar em mensagem ou WhatsApp" }));
     await screen.findByText(/cole no grupo/);
     expect(escrever.mock.calls[0][0]).toMatch(/^📋 \*NCs de projeto — /);
   });
@@ -113,7 +125,7 @@ describe("<Cards/> urgentes para o grupo", () => {
     fireEvent.change(screen.getByLabelText("Serviço"), { target: { value: "Elétrica" } });
     fecharFiltros();
     expect(cards()).toEqual(["Pacote 100001"]);
-    fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar seleção para enviar em mensagem ou WhatsApp" }));
     await screen.findByText(/cole no grupo/);
     expect(escrever.mock.calls[0][0]).toMatch(/^📋 \*NCs — Elétrica — /);
   });
@@ -130,7 +142,7 @@ describe("<Cards/> urgentes para o grupo", () => {
     expect(cards()).toEqual(["Pacote 100002"]);
     fecharFiltros();
     expect(screen.getByRole("button", { name: "Filtros (1 ativo)" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Copiar para WhatsApp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar seleção para enviar em mensagem ou WhatsApp" }));
     await screen.findByText(/cole no grupo/);
     const texto = escrever.mock.calls[0][0] as string;
     expect(texto).toMatch(/^🔥 \*NCs urgentes — /);

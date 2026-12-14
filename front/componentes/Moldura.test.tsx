@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/cards" }));
 const resposta = (status: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status });
 const Conteudo = () => <p>conteúdo do {usePapel()}</p>;
 const abrir = () => render(<Moldura><Conteudo /></Moldura>);
-const logado = (papel: "equipe" | "dono", ...depois: Response[]) => {
+const logado = (papel: "equipe" | "coordenador" | "dono", ...depois: Response[]) => {
   const f = vi.fn().mockResolvedValueOnce(resposta(200, { nome: "Ana", papel }));
   for (const r of depois) f.mockResolvedValueOnce(r);
   vi.stubGlobal("fetch", f);
@@ -67,6 +67,15 @@ describe("<Moldura/> (specs/011)", () => {
     expect(itensDaBarra()).toEqual(["Início", "Kanban", "Cards", "Mais"]);
   });
 
+  it("coordenador: as páginas da equipe e Pessoas, que vai para o Mais no celular", async () => {
+    logado("coordenador");
+    abrir();
+    await screen.findByText("conteúdo do coordenador");
+    expect([...nav().querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Início", "Kanban", "Cards", "Pessoas"]);
+    expect(itensDaBarra()).toEqual(["Início", "Kanban", "Cards", "Mais"]);
+    expect(screen.getByRole("button", { name: "Ana, Coordenador: menu" })).toBeTruthy();
+  });
+
   it("depois de entrar, mostra o conteúdo sem recarregar e guarda o nome", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(resposta(401, { erro: "x" })).mockResolvedValueOnce(resposta(200, { nome: "Ana", papel: "equipe" })));
     abrir();
@@ -80,7 +89,7 @@ describe("<Moldura/> (specs/011)", () => {
   it("Sair pelo menu do usuário apaga a sessão e o nome e volta para o login", async () => {
     const f = logado("equipe", resposta(200, { ok: true }));
     abrir();
-    fireEvent.click(await screen.findByRole("button", { name: "Ana, Equipe: menu" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ana, Colaborador: menu" }));
     fireEvent.click(menuUsuario().getByRole("button", { name: "Sair" }));
     expect(await screen.findByLabelText("E-mail")).toBeTruthy();
     expect([f.mock.calls[1][0], f.mock.calls[1][1].method]).toEqual(["/api/sessao", "DELETE"]);
@@ -90,7 +99,7 @@ describe("<Moldura/> (specs/011)", () => {
   it("se sair falhar, avisa e continua na página", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(resposta(200, { nome: "Ana", papel: "equipe" })).mockRejectedValue(new Error("rede")));
     abrir();
-    fireEvent.click(await screen.findByRole("button", { name: "Ana, Equipe: menu" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ana, Colaborador: menu" }));
     fireEvent.click(menuUsuario().getByRole("button", { name: "Sair" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/sair/);
     expect(screen.getByText("conteúdo do equipe")).toBeTruthy();
@@ -99,7 +108,7 @@ describe("<Moldura/> (specs/011)", () => {
   it("Trocar senha abre a janela", async () => {
     logado("equipe");
     abrir();
-    fireEvent.click(await screen.findByRole("button", { name: "Ana, Equipe: menu" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ana, Colaborador: menu" }));
     fireEvent.click(menuUsuario().getByRole("button", { name: "Trocar senha" }));
     expect(screen.getByRole("dialog", { name: "Trocar senha" })).toBeTruthy();
   });

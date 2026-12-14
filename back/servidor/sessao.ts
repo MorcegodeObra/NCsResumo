@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Papel } from "@/compartilhado/dominio/tipos";
+import { NIVEL } from "@/compartilhado/dominio/papeis";
 import { ErroHttp } from "./http";
 
 // Sessão em cookie assinado: "id.versao.expiracao.assinatura" (specs/011 research.md "Sessão e R9").
@@ -49,9 +50,9 @@ export function lerSessao(valor: string | undefined, agora = Date.now()): Sessao
   return { id: Number(id), versao: Number(versao) };
 }
 
-/** 401 sem pessoa; 403 se a rota é do dono e a pessoa é da equipe. O dono passa em tudo. */
+/** 401 sem pessoa; 403 se o papel da pessoa fica abaixo do mínimo da rota. O dono passa em tudo. */
 export function exigirPapel(quem: Quem | null, papel: Papel): Quem {
   if (!quem) throw new ErroHttp(401, "Entre para continuar.");
-  if (papel === "dono" && quem.papel !== "dono") throw new ErroHttp(403, "Só o dono pode fazer isso.");
+  if (NIVEL[quem.papel] < NIVEL[papel]) throw new ErroHttp(403, papel === "dono" ? "Só o dono pode fazer isso." : "Você não tem acesso a isso.");
   return quem;
 }

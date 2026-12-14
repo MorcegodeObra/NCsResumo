@@ -24,9 +24,9 @@ export default function Inicio() {
   const { cartoes, semanas, pavimentos, antigas } = dados!;
   const hoje = cartoes.tarefasHoje;
   const lista: Cartao[] = [
-    { href: "/cards", icone: CircleAlert, numero: String(cartoes.abertas), nome: "NCs abertas", detalhe: "Aberto e Corrigido", tom: "serie-1" },
-    { href: "/cards", icone: Flame, numero: String(cartoes.urgentes), nome: "Urgentes", detalhe: "em cards urgentes", tom: "laranja" },
-    { href: "/kanban", icone: CircleCheck, numero: String(cartoes.concluidasSemana), nome: "Concluídas na semana", detalhe: "desde segunda", tom: "verde" },
+    { href: "/cards", icone: CircleAlert, numero: String(cartoes.abertas), nome: "Pacotes abertos", detalhe: "Aberto e Corrigido", tom: "serie-1" },
+    { href: "/cards", icone: Flame, numero: String(cartoes.urgentes), nome: "Urgentes", detalhe: "pacotes urgentes", tom: "laranja" },
+    { href: "/kanban", icone: CircleCheck, numero: String(cartoes.concluidasSemana), nome: "Concluídos na semana", detalhe: "desde segunda", tom: "verde" },
   ];
   if (papel === "dono")
     lista.push(hoje

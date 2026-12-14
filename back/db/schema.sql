@@ -143,6 +143,9 @@ CREATE TABLE IF NOT EXISTS pessoas (
   criada_em     timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_email ON pessoas (email);
+-- coordenador (pedido em 14/12/2026): só alarga a lista de papéis aceitos
+ALTER TABLE pessoas DROP CONSTRAINT IF EXISTS pessoas_papel_check;
+ALTER TABLE pessoas ADD CONSTRAINT pessoas_papel_check CHECK (papel IN ('equipe', 'coordenador', 'dono'));
 
 -- (h) senhas erradas recentes, só para o bloqueio por excesso
 CREATE TABLE IF NOT EXISTS login_tentativas (

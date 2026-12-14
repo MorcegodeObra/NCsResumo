@@ -495,9 +495,11 @@ td.acoes { display:flex; gap:6px; border-top:0; padding:8px 10px; }
 /* Início (specs/011 R19 a R25) */
 .inicio { display:flex; flex-direction:column; gap:18px; }
 .cartoes-resumo { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; margin:0; padding:0; list-style:none; }
-.cartao-resumo { display:flex; flex-direction:column; gap:2px; height:100%; padding:16px; background:var(--superficie); border:1px solid var(--borda); border-radius:16px; color:var(--texto); text-decoration:none; transition:transform .12s, box-shadow .12s; }
+.cartao-resumo { display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:12px; row-gap:2px; height:100%; padding:14px 16px; background:var(--superficie); border:1px solid var(--borda); border-radius:16px; color:var(--texto); text-decoration:none; transition:transform .12s, box-shadow .12s; }
 .cartao-resumo:hover { transform:translateY(-2px); box-shadow:0 6px 18px var(--sombra); }
-.cartao-resumo strong { font-size:28px; line-height:1.1; margin-top:8px; }
+.cartao-resumo strong { font-size:30px; line-height:1; }
+.cartao-resumo > span:not(.icone-resumo), .cartao-resumo small { grid-column:1 / -1; }
+.cartao-resumo > span:not(.icone-resumo) { margin-top:6px; }
 .cartao-resumo small { color:var(--texto-2); font-size:12px; }
 .icone-resumo { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--superficie-2); }
 .tom-serie-1 .icone-resumo { color:var(--serie-1); }
@@ -530,3 +532,12 @@ td.acoes { display:flex; gap:6px; border-top:0; padding:8px 10px; }
 .antigas .idade .trilho { flex:1; }
 .antigas .cheio { background:var(--serie-2); }
 @media (max-width: 1100px) { .paineis { grid-template-columns:minmax(0, 1fr); } .paineis > .grafico { grid-row:auto; } }
+/* No computador o Início cabe na tela, como o kanban: a página não rola, cada painel rola por dentro. */
+@media (min-width: 1101px) {
+  .inicio { height:calc(100dvh - 32px - 58px); }
+  .paineis { flex:1; min-height:0; grid-template-rows:repeat(2, minmax(0, 1fr)); align-items:stretch; }
+  .paineis > .painel { min-height:0; overflow:auto; }
+  .paineis > .painel:last-child:nth-child(2) { grid-row:span 2; }
+  .grafico { display:flex; flex-direction:column; }
+  .grafico svg { flex:1 1 0; min-height:0; }
+}

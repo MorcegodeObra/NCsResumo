@@ -3,14 +3,16 @@ import { useEffect, useState } from "react";
 import { KeyRound, Power, UserPlus } from "lucide-react";
 import { sessaoApi, type Pessoa } from "@/front/lib/api";
 import type { Papel } from "@/compartilhado/dominio/tipos";
+import { alcanca, NIVEL, NOME_PAPEL, papeisAbaixo } from "@/compartilhado/dominio/papeis";
+import { usePapel } from "./Moldura";
 import Botao from "./ui/Botao";
 import { estadoDaCarga } from "./ui/Estado";
-import SoDono from "./ui/SoDono";
 
 const VAZIO = { nome: "", email: "", papel: "equipe" as Papel, senha: "" };
 
-/** Quem entra no site: o dono cadastra, muda o papel, desativa e redefine a senha (specs/011 R4, R5). */
-function ListaPessoas() {
+/** Quem entra no site: dono e coordenador cadastram, mudam o papel, desativam e redefinem a senha de quem fica abaixo (specs/011 R4, R5). */
+function ListaPessoas({ meu }: { meu: Papel }) {
+  const opcoes = papeisAbaixo(meu).map((p) => <option key={p} value={p}>{NOME_PAPEL[p]}</option>);
   const [pessoas, setPessoas] = useState<Pessoa[] | null>(null);
   const [nova, setNova] = useState(VAZIO);
   const [erro, setErro] = useState("");
@@ -55,8 +57,7 @@ function ListaPessoas() {
         <div className="campo">
           <label htmlFor="nova-papel">Papel</label>
           <select id="nova-papel" value={nova.papel} onChange={(e) => setNova({ ...nova, papel: e.target.value as Papel })}>
-            <option value="equipe">Equipe</option>
-            <option value="dono">Dono</option>
+            {opcoes}
           </select>
         </div>
         <Botao type="submit" variante="destaque" icone={UserPlus}>Cadastrar</Botao>
@@ -72,10 +73,10 @@ function ListaPessoas() {
                 <tr key={p.id} className={p.ativa ? undefined : "desativada"}>
                   <td>{p.nome}</td>
                   <td>{p.email}</td>
+                  {!alcanca(meu, p.papel) ? <><td>{NOME_PAPEL[p.papel]}</td><td>{p.ativa ? "Ativa" : "Desativada"}</td><td /></> : <>
                   <td>
                     <select aria-label={`Papel de ${p.nome}`} value={p.papel} onChange={(e) => fazer(() => sessaoApi.mudar(p.id, { papel: e.target.value as Papel }), `Papel de ${p.nome} mudado.`)}>
-                      <option value="equipe">Equipe</option>
-                      <option value="dono">Dono</option>
+                      {opcoes}
                     </select>
                   </td>
                   <td>{p.ativa ? "Ativa" : "Desativada"}</td>
@@ -85,6 +86,7 @@ function ListaPessoas() {
                       {p.ativa ? "Desativar" : "Reativar"}
                     </Botao>
                   </td>
+                  </>}
                 </tr>
               ))}
             </tbody>
@@ -96,5 +98,6 @@ function ListaPessoas() {
 }
 
 export default function Pessoas() {
-  return <SoDono><ListaPessoas /></SoDono>;
+  const meu = usePapel();
+  return NIVEL[meu] >= NIVEL.coordenador ? <ListaPessoas meu={meu} /> : <p>Só o dono e os coordenadores veem esta página.</p>;
 }

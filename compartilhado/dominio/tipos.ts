@@ -4,7 +4,7 @@ import type { LocalRonda } from "../obra/tipos";
 export type Origem = "fvs" | "fiscalizacao";
 export type SituacaoNC = "aberta" | "corrigida" | "concluida";
 export type Coluna = "aberto" | "corrigido" | "concluido";
-export type Papel = "equipe" | "dono";
+export type Papel = "equipe" | "coordenador" | "dono";
 export type Categoria = "recorrente" | "projeto";
 
 /** Pacote como sai do navegador na importação (campos já formatados). */

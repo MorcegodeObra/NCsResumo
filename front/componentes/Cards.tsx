@@ -26,6 +26,8 @@ function alternar(s: Set<string>, codigo: string) {
   return novo;
 }
 
+const COPIAR_MENSAGEM = "Copiar seleção para enviar em mensagem ou WhatsApp";
+
 export default function Cards() {
   const papel = usePapel();
   const { pacotes, erro, trocar } = usePacotes();
@@ -83,14 +85,14 @@ export default function Cards() {
         <PainelFiltros ativos={f.ativos} ver={`Ver ${achados.length} ${achados.length === 1 ? "card" : "cards"}`} aoLimpar={f.limpar}>
           <FiltrosCards f={f} base={base} naoImpressos={naoImpressos.length} servicos={servicos} grupo={(p) => grupoDoServico(p.tarefa)} />
         </PainelFiltros>
-        <MenuAcoes acoes={[...exportar.acoes(achados, escolherImpressao), papel === "dono" && { rotulo: "Resumir todos", icone: Sparkles, fazer: resumirTodos }, ...gerenciar.acoes]} />
+        <MenuAcoes acoes={[{ rotulo: COPIAR_MENSAGEM, icone: MessageCircle, fazer: () => exportar.whatsapp(achados, titulo) }, ...exportar.acoes(achados, escolherImpressao), papel === "dono" && { rotulo: "Resumir todos", icone: Sparkles, fazer: resumirTodos }, ...gerenciar.acoes]} />
       </div>
       <Etiquetas itens={f.etiquetas} />
       <div className="barra-acoes no-print">
         <p>
           <strong>{achados.length}</strong> {achados.length === 1 ? "card na tela" : "cards na tela"} — é o que sai ao imprimir, copiar ou baixar.
         </p>
-        <Botao variante="destaque" icone={MessageCircle} onClick={() => exportar.whatsapp(achados, titulo)}>Copiar para WhatsApp</Botao>
+        <Botao variante="destaque" icone={MessageCircle} onClick={() => exportar.whatsapp(achados, titulo)}>{COPIAR_MENSAGEM}</Botao>
         {progresso && <p className="cinza" aria-live="polite">{progresso}</p>}
         {aviso && <p className="aviso" aria-live="polite">{aviso}</p>}
       </div>

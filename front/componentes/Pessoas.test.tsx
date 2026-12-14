@@ -17,7 +17,7 @@ describe("<Pessoas/> (specs/011 R4)", () => {
     const f = vi.fn();
     vi.stubGlobal("fetch", f);
     render(<Pessoas />);
-    expect(screen.getByText("Só o dono vê esta página.")).toBeTruthy();
+    expect(screen.getByText("Só o dono e os coordenadores veem esta página.")).toBeTruthy();
     expect(f).not.toHaveBeenCalled();
   });
 
@@ -42,13 +42,33 @@ describe("<Pessoas/> (specs/011 R4)", () => {
     expect([f.mock.calls[3][0], JSON.parse(f.mock.calls[3][1].body)]).toEqual(["/api/pessoas/2", { ativa: false }]);
   });
 
-  it("mostra o erro do servidor (ex.: desativar a si mesmo)", async () => {
+  it("coordenador só cadastra colaborador e só mexe em quem fica abaixo dele", async () => {
+    const CAIO = { id: 4, nome: "Caio", email: "caio@exemplo.test", papel: "coordenador", ativa: true };
+    const DONO = { id: 1, nome: "Dono", email: "dono@exemplo.test", papel: "dono", ativa: true };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pessoas: [DONO, CAIO, ANA] })));
+    render(<ContextoPapel value="coordenador"><Pessoas /></ContextoPapel>);
+    await screen.findByText("ana@exemplo.test");
+    expect([...(screen.getByLabelText("Papel") as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(["Colaborador"]);
+    expect(screen.getAllByRole("button", { name: "Desativar" })).toHaveLength(1);
+    expect(screen.queryByLabelText("Papel de Caio")).toBeNull();
+    expect(screen.getByText("Coordenador")).toBeTruthy();
+  });
+
+  it("dono dá papel de coordenador ou colaborador, nunca de dono", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta(200, { pessoas: [ANA] })));
+    render(<ContextoPapel value="dono"><Pessoas /></ContextoPapel>);
+    await screen.findByText("ana@exemplo.test");
+    for (const rotulo of ["Papel", "Papel de Ana"])
+      expect([...(screen.getByLabelText(rotulo) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(["Colaborador", "Coordenador"]);
+  });
+
+  it("mostra o erro do servidor (ex.: mexer em quem não fica abaixo)", async () => {
     vi.stubGlobal("fetch", vi.fn()
       .mockResolvedValueOnce(resposta(200, { pessoas: [ANA] }))
-      .mockResolvedValueOnce(resposta(400, { erro: "Você não pode desativar a si mesmo nem deixar de ser dono." })));
+      .mockResolvedValueOnce(resposta(403, { erro: "Você só pode cadastrar ou mudar quem fica abaixo de você." })));
     render(<ContextoPapel value="dono"><Pessoas /></ContextoPapel>);
     fireEvent.click(await screen.findByRole("button", { name: "Desativar" }));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/a si mesmo/);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/abaixo de você/);
   });
 });
 

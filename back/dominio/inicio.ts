@@ -18,10 +18,10 @@ export const segunda = (dia: string) => diaIso(diaMs(dia) - ((new Date(diaMs(dia
 
 export interface EntradaInicio {
   pacotes: PacoteVisao[];
-  /** Dia (aaaa-mm-dd) em que cada NC abriu. */
+  /** Dia (aaaa-mm-dd) em que cada pacote abriu (a primeira NC dele); vai para o gráfico. */
   abertas: string[];
-  /** Instantes de conclusão, com quantas NCs cada um concluiu (research.md "Concluídas por semana"). */
-  concluidas: { em: string; n: number }[];
+  /** Instante em que cada pacote concluiu. Cartões e gráfico contam pacotes, como a tela Cards. */
+  pacotesConcluidos: string[];
   celulas?: CelulaRonda[];
   tarefasHoje?: { total: number; pendentes: number } | null;
 }
@@ -35,16 +35,16 @@ export function resumoInicio(e: EntradaInicio, hoje: string): RespostaInicio {
     if (s) s.abertas++;
   }
   let concluidasSemana = 0;
-  for (const { em, n } of e.concluidas) {
+  for (const em of e.pacotesConcluidos) {
     const dia = diaEmSP(em);
     const s = daSemana.get(segunda(dia));
-    if (s) s.concluidas += n;
-    if (dia >= estaSemana && dia <= hoje) concluidasSemana += n;
+    if (s) s.concluidas++;
+    if (dia >= estaSemana && dia <= hoje) concluidasSemana++;
   }
   const r: RespostaInicio = {
     cartoes: {
-      abertas: pendentes.reduce((t, p) => t + p.ncs.length, 0),
-      urgentes: pendentes.filter((p) => p.urgente).reduce((t, p) => t + p.ncs.length, 0),
+      abertas: pendentes.length,
+      urgentes: pendentes.filter((p) => p.urgente).length,
       concluidasSemana,
       ...(e.tarefasHoje ? { tarefasHoje: e.tarefasHoje } : {}),
     },

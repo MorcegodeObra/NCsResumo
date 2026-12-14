@@ -10,20 +10,20 @@ import MenuAcoes from "./ui/MenuAcoes";
 import { http, sessaoApi, type SessaoAtual } from "@/front/lib/api";
 import { apagarNome, guardarNome } from "@/front/lib/nome";
 import type { Papel } from "@/compartilhado/dominio/tipos";
+import { NIVEL, NOME_PAPEL } from "@/compartilhado/dominio/papeis";
 
 export const ContextoPapel = createContext<Papel>("equipe");
 export const usePapel = () => useContext(ContextoPapel);
 
-const NOME_PAPEL: Record<Papel, string> = { equipe: "Equipe", dono: "Dono" };
-type Pagina = { href: string; nome: string; icone: LucideIcon; soDono?: boolean; celular: Papel[] };
+type Pagina = { href: string; nome: string; icone: LucideIcon; minimo?: Papel; celular: Papel[] };
 // celular: em que barra de baixo a página aparece; as outras vão para o Mais (specs/011 R16, aprovado em 13/12/2026).
 export const PAGINAS: Pagina[] = [
-  { href: "/", nome: "Início", icone: House, celular: ["equipe", "dono"] },
-  { href: "/kanban", nome: "Kanban", icone: KanbanSquare, celular: ["equipe", "dono"] },
-  { href: "/cards", nome: "Cards", icone: LayoutGrid, celular: ["equipe"] },
-  { href: "/agenda", nome: "Agenda", icone: CalendarClock, soDono: true, celular: ["dono"] },
-  { href: "/ronda", nome: "Ronda", icone: ClipboardCheck, soDono: true, celular: ["dono"] },
-  { href: "/pessoas", nome: "Pessoas", icone: Users, soDono: true, celular: [] },
+  { href: "/", nome: "Início", icone: House, celular: ["equipe", "coordenador", "dono"] },
+  { href: "/kanban", nome: "Kanban", icone: KanbanSquare, celular: ["equipe", "coordenador", "dono"] },
+  { href: "/cards", nome: "Cards", icone: LayoutGrid, celular: ["equipe", "coordenador"] },
+  { href: "/agenda", nome: "Agenda", icone: CalendarClock, minimo: "dono", celular: ["dono"] },
+  { href: "/ronda", nome: "Ronda", icone: ClipboardCheck, minimo: "dono", celular: ["dono"] },
+  { href: "/pessoas", nome: "Pessoas", icone: Users, minimo: "coordenador", celular: [] },
 ];
 const CHAVE_MENU = "nc-menu-recolhido";
 
@@ -88,7 +88,7 @@ export default function Moldura({ children }: { children: React.ReactNode }) {
         </div>
       </main>
     );
-  const paginas = PAGINAS.filter((p) => !p.soDono || sessao.papel === "dono");
+  const paginas = PAGINAS.filter((p) => NIVEL[sessao.papel] >= NIVEL[p.minimo ?? "equipe"]);
   const naBarra = (p: Pagina) => p.celular.includes(sessao.papel);
   const link = (p: Pagina, classe?: string) => (
     <Link key={p.href} href={p.href} className={classe} aria-current={atual === p.href ? "page" : undefined} title={p.nome}>
